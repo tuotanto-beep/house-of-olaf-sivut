@@ -152,7 +152,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
   let txt="",on=false;
   if(days===0){on=true;
     if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);}
-    else if(n<show)txt="Ovet auki · keikka alkaa "+mmss(show-n)+" päästä";
+    else if(n<show)txt="Ovet auki · SHOWTIME "+mmss(show-n)+" päästä";
     else if(n<end)txt="Keikka käynnissä";
     else{on=false;document.getElementById("over").hidden=false;document.getElementById("cta").hidden=true;
       document.querySelector(".mbar").style.display="none";if(saving)saving.hidden=true;}
@@ -165,7 +165,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
   }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1){const ws=x=>{const y=new Date(x);y.setDate(y.getDate()-((y.getDay()+6)%7));return y};
     const w=Math.round((ws(new Date(y,m-1,d))-ws(today))/(7*864e5));if(w===0)txt="Tällä viikolla";else if(w===1)txt="Ensi viikolla";}
   live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
-  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Aikaa ostaa ennakkolippu: ","Ennakko ").replace(" · keikka alkaa"," · keikka"));}
+  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Aikaa ostaa ennakkolippu: ","Ennakko "));}
 }
 state();setInterval(state,1000);
 """
@@ -200,7 +200,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     tt = lambda t: (t or "").replace(":", ".")
     when_bits = [when]
     if e.get("doors"):
-        when_bits.append(f"ovet {tt(e['doors'])}" + (f", keikka {tt(e['showtime'])}" if e.get("showtime") else ""))
+        when_bits.append(f"ovet {tt(e['doors'])}" + (f", SHOWTIME {tt(e['showtime'])}" if e.get("showtime") else ""))
     elif e.get("showtime"):
         when_bits.append(f"klo {tt(e['showtime'])}")
     if e.get("age"):
