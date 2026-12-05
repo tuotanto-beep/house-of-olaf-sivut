@@ -95,6 +95,16 @@ h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-heig
 .status{display:inline-block;margin-bottom:1rem;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:.45em .9em;border-radius:999px;background:var(--warn);color:var(--ink)}
 .status.soldout{background:transparent;color:var(--hot);border:2px solid var(--hot)}
 .cta{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.live-tag{display:inline-flex;align-items:center;gap:.6em;background:rgba(255,91,58,.12);border:1px solid rgba(255,91,58,.5);color:var(--paper);padding:.45em .9em;border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem}
+.live-tag[hidden],.over[hidden],.saving[hidden]{display:none}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,91,58,.7);animation:pulse 1.6s infinite;flex:none}
+.pulse.fast{animation-duration:1.1s}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
+.saving{margin-top:.8rem;font-size:.95rem}.saving b{color:var(--copper-hi)}
+.over{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem}
+.over a{color:var(--copper-hi);font-weight:800}
+.btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 .cta .btn-primary{font-size:1.05rem;padding:1.15em 2em}
 .small-links{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:1.2rem}
 .small-links a,.small-links button{font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
@@ -120,10 +130,40 @@ footer{border-top:1px solid var(--line);padding:40px 0 110px;color:#9b8f81;font-
 footer a{color:#cfc4b6}
 .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 4vw calc(.75rem + env(safe-area-inset-bottom));background:rgba(13,11,10,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .mbar strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
-.mbar small{color:var(--copper);font-weight:800;letter-spacing:.12em;font-size:.7rem;text-transform:uppercase}
-.mbar .btn{padding:.85em 1.2em;font-size:.8rem}
-@media(max-width:860px){.hero{grid-template-columns:1fr}.info{grid-template-columns:1fr}.mbar{display:flex}}
+.mbar small{color:var(--copper);font-weight:800;letter-spacing:.12em;font-size:.7rem;text-transform:uppercase;display:flex;align-items:center;gap:.5em}
+.mbar small .pulse{width:7px;height:7px}
+.mbar .btn{padding:.9em 1.2em;font-size:.85rem;min-height:48px;white-space:nowrap;flex:none}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:20px;padding-top:20px}.poster{order:2}.info{grid-template-columns:1fr}.mbar{display:flex}.cta .btn-primary{width:100%;min-height:56px}h1{font-size:clamp(2.4rem,11vw,4rem)}}
 @media(max-width:420px){.facts{grid-template-columns:1fr}}
+"""
+
+STATE_JS = r"""
+/* keikkapäivän tila (sivu on staattinen, joten tila lasketaan selaimessa) */
+const ev=document.getElementById("ev"),D=ev.dataset,live=document.getElementById("live"),lab=live.querySelector("span"),
+  pulse=live.querySelector(".pulse"),mlab=document.getElementById("mlab"),saving=document.getElementById("saving");
+const at=t=>{const [y,m,d]=D.date.split("-").map(Number),x=new Date(y,m-1,d);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
+const tt=t=>(t||"").replace(":",".");
+const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
+function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),[y,m,d]=D.date.split("-").map(Number);
+  const days=Math.round((new Date(y,m-1,d)-today)/864e5),doors=at(D.doors||D.show),show=at(D.show||D.doors),end=new Date(show.getTime()+36e5);
+  let txt="",on=false;
+  if(days===0){on=true;
+    if(n<doors){const mins=Math.max(1,Math.round((doors-n)/6e4));txt=mins<=180?"Ovet aukeavat "+rel(mins)+" päästä":"Tänä iltana"+(D.doors?" · ovet "+tt(D.doors):"");}
+    else if(n<show)txt="Ovet ovat auki"+(D.show?" · keikka alkaa "+tt(D.show):"");
+    else if(n<end)txt="Keikka käynnissä";
+    else{on=false;document.getElementById("over").hidden=false;document.getElementById("cta").hidden=true;
+      document.querySelector(".mbar").style.display="none";if(saving)saving.hidden=true;}
+    document.getElementById("food").hidden=true;  /* burger-ennakko päättyy edellisenä iltana klo 24 */
+    const dl=document.getElementById("doorline");
+    if(n<doors){dl.hidden=false;dl.innerHTML="Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";if(saving)saving.hidden=false;}
+    else if(n<end){document.getElementById("cta").hidden=true;if(saving)saving.hidden=true;dl.hidden=false;
+      dl.textContent=D.sold?"Keikka on loppuunmyyty.":"Ennakkomyynti on päättynyt. Liput ovelta"+(D.doorPrice?" "+D.doorPrice:"")+", jos lippuja on jäljellä.";
+      document.querySelector(".mbar").style.display="none";}
+  }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1&&days<=6)txt="Tällä viikolla";
+  live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
+  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Ovet aukeavat ","Ovet ").replace(" · keikka alkaa"," · keikka"));}
+}
+state();setInterval(state,60000);
 """
 
 TRACK_JS = """
@@ -166,6 +206,10 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     price_line = ""
     if price:
         price_line = f"Liput {price}" + (f", ovelta {e['door_price']}, jos lippuja on jäljellä" if e.get("door_price") else "")
+    adv = re.search(r"\d+(?:,\d+)?", price or "")
+    door = re.search(r"\d+(?:,\d+)?", e.get("door_price") or "")
+    save = (float(door.group(0).replace(",", ".")) - float(adv.group(0).replace(",", "."))) if adv and door else 0
+    save_txt = (f"{save:.2f}".replace(".", ",").replace(",00", "") + " €") if save > 0 else ""
     facts_html = f'<p class="when">{a(" · ".join(when_bits))}</p>' + (f'<p class="price">{a(price_line)}</p>' if price_line else "")
 
     desc = e.get("description_long") or e.get("description") or ""
@@ -181,6 +225,8 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     desc_html = "".join(f"<p>{a(c)}</p>" for c in chunks)
 
     others = [x for x in events if x is not e and x.get("status") != "soldout"][:4]
+    nxt = next((x for x in events if x["date"] > e["date"] and x.get("status") != "soldout"
+                and x.get("venue", "House of Olaf") == "House of Olaf"), None)
     more_html = "".join(
         f'<a href="/keikat/{a(x["slug"])}/"><img src="{a(x.get("image") or "")}" alt="{a(x["artist"])}" loading="lazy">'
         f'<div><small>{a(fi_date(x["date"]))}</small><strong>{a(x["artist"])}</strong></div></a>'
@@ -229,20 +275,24 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
   <a href="/" aria-label="House of Olaf etusivu"><img src="{LOGO}" alt="House of Olaf"></a>
   <a class="back" href="/#keikat">← Kaikki keikat</a>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="ev" data-date="{e["date"]}" data-doors="{e.get("doors") or ""}" data-show="{e.get("showtime") or ""}" data-artist="{kk}" data-door-price="{a(e.get("door_price") or "")}" data-sold="{"1" if sold else ""}">
   <div class="hero">
     <div class="poster"><img src="{a(img)}" alt="{kk}" width="768" height="470"></div>
     <div>
       {'<img class="lao" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336">' if e.get("series") == "Live at Olavinlinna" else ""}
+      <span class="live-tag" id="live" hidden><i class="pulse"></i><span></span></span>
       <h1>{kk}</h1>
       {sub}
       {status}
       <div class="facts">{facts_html}</div>
-      <div class="cta">
+      <p class="over" id="over" hidden>Keikka on päättynyt.{f' Seuraava keikka: <a href="/keikat/{a(nxt["slug"])}/">{a(nxt["artist"])} {a(fi_date(nxt["date"]))} →</a>' if nxt else ' <a href="/#keikat">Katso tulevat keikat →</a>'}</p>
+      <p class="saving" id="doorline" hidden></p>
+      <div class="cta" id="cta">
         <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{buy_label} →</a>
       </div>
+      {f'<p class="saving" id="saving" hidden>Ennakkoon <b>{save_txt} halvemmalla</b> kuin ovelta ({a(e["door_price"])})</p>' if save_txt else ""}
       <div class="small-links">
-        {food}
+        <span id="food">{food}</span>
         <a href="{ics_link(e, url)}" download="{a(e['slug'])}.ics">Lisää kalenteriin</a>
         <button type="button" id="share">Jaa keikka</button>
       </div>
@@ -255,10 +305,11 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
   {f'<section><h2>Muut tulevat keikat</h2><div class="more">{more_html}</div></section>' if more_html else ""}
 </main>
 <footer><div class="wrap">House of Olaf · Asemantie 19, 57100 Savonlinna · <a href="/">houseofolaf.com</a> · <a href="https://www.instagram.com/house_of_olaf/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/houseofolaf" target="_blank" rel="noopener">Facebook</a></div></footer>
-<div class="mbar"><div><small>{a(fi_date(e["date"]))}</small><strong>{kk}</strong></div>
-  <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu-mbar'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{"Loppuunmyyty" if sold else "Liput"}</a></div>
+<div class="mbar"><div><small id="mlab">{a(fi_date(e["date"]))}</small><strong>{kk}</strong></div>
+  <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu-mbar'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{"Loppuunmyyty" if sold else ("Osta liput · " + price.replace("alk. ", "") if price else "Osta liput")}</a></div>
 <script>
 {{
+{STATE_JS}
 const b=document.getElementById("share");
 b.addEventListener("click",async()=>{{const d={{title:document.title,url:"{url}"}};
   try{{if(navigator.share){{await navigator.share(d);return}}await navigator.clipboard.writeText(d.url);b.textContent="Linkki kopioitu ✓"}}catch(e){{}}}});
