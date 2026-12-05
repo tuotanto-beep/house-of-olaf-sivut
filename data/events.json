@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05 13:03",
+  "updated": "2026-12-05 13:11",
   "events": [
     {
       "id": "120667",
@@ -386,8 +386,8 @@
       "source": "lippu.fi",
       "series": "Live at Olavinlinna",
       "date": "2027-08-21",
-      "name": "Live at Olavinlinna: Pauli Hanhiniemi & JyväskyläSinfonia",
-      "artist": "Pauli Hanhiniemi & JyväskyläSinfonia",
+      "name": "Live at Olavinlinna: Pauli Hanhiniemi & Jyväskylä Sinfonia",
+      "artist": "Pauli Hanhiniemi & Jyväskylä Sinfonia",
       "subtitle": "",
       "price": "",
       "doors": "",
@@ -397,10 +397,10 @@
       "url": "https://www.lippu.fi/artist/live-at-olavinlinna/",
       "image": "https://fullsteam.fi/fileadmin/_processed_/e/b/csm_Pauli_Hanhiniemi_20.0_Mt_-_Valokuvaaja_Salla_Seeslahti_7d3e763d34.jpg",
       "venue": "Olavinlinna",
-      "description": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä JyväskyläSinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
-      "description_long": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä JyväskyläSinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
-      "_ohje": "Kokoonpanon virallinen kirjoitusasu",
-      "slug": "pauli-hanhiniemi-jyvaskylasinfonia-2027-08-21"
+      "description": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä Jyväskylä Sinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
+      "description_long": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä Jyväskylä Sinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
+      "_ohje": "Kirjoitusasu: Jyväskylä Sinfonia erikseen (House of Olafin päätös)",
+      "slug": "pauli-hanhiniemi-jyvaskyla-sinfonia-2027-08-21"
     }
   ]
 }

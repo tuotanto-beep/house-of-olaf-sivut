@@ -19,8 +19,10 @@
   },
   {
     "date": "2027-08-21",
-    "_ohje": "Kokoonpanon virallinen kirjoitusasu",
-    "artist": "Pauli Hanhiniemi & JyväskyläSinfonia",
-    "name": "Live at Olavinlinna: Pauli Hanhiniemi & JyväskyläSinfonia"
+    "_ohje": "Kirjoitusasu: Jyväskylä Sinfonia erikseen (House of Olafin päätös)",
+    "artist": "Pauli Hanhiniemi & Jyväskylä Sinfonia",
+    "name": "Live at Olavinlinna: Pauli Hanhiniemi & Jyväskylä Sinfonia",
+    "description": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä Jyväskylä Sinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
+    "description_long": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä Jyväskylä Sinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket."
   }
 ]
