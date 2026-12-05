@@ -4,12 +4,16 @@
 <title>Sivua ei löytynyt – House of Olaf</title>
 <meta name="robots" content="noindex">
 <script>
-// Vanhat osoitteet ja menneiden keikkojen sivut -> etusivun osioihin
-(function(){var p=location.pathname.toLowerCase();
-var map=[["/keikat/","/#keikat"],["/tapahtumat","/#keikat"],["/live-at-olavinlinna","/#olavinlinna"],
-["/house-of-olaf-pikkujoulut","/#pikkujoulut"],["/ravintola","/#ravintola"],["/tilavuokraus","/#tila"],
-["/info","/#info"],["/yhteys","/#yhteys"],["/historia","/#tarina"]];
-for(var i=0;i<map.length;i++){if(p.indexOf(map[i][0])===0){location.replace(map[i][1]);return;}}})();
+// Vanhat osoitteet ja menneiden keikkojen sivut -> uusille paikoille (GitHub Pages ei tue
+// palvelinohjauksia). Polku normalisoidaan; kyselyosa (?format=ical tms.) jätetään pois.
+(function(){var p=location.pathname.toLowerCase().replace(/\/+$/,"")||"/";
+var exact={"/tapahtumat/cledos-closed-rooms": "/keikat/cledos-2026-12-05/", "/tapahtumat/viivi-herkkisten-liiga": "/keikat/viivi-2026-12-11/", "/tapahtumat/julma-henri-p-o-l-a-r-i-s-live-2026": "/keikat/julma-henri-2026-12-12/", "/tapahtumat/room-full-of-hendrix": "/keikat/room-full-of-hendrix-2027-02-13/", "/tapahtumat/petri-nygrd-1": "/keikat/petri-nygard-2027-02-19/", "/tapahtumat/sara": "/keikat/sara-2027-02-20/", "/tapahtumat/miljoonasade-1": "/keikat/miljoonasade-2027-03-19/", "/tapahtumat/turmion-ktilt-2": "/keikat/turmion-katilot-2027-03-25/", "/tapahtumat/huora-lahiobotox": "/keikat/huora-lahiobotox-2027-04-02/", "/tapahtumat/pariisin-kevt-1": "/keikat/pariisin-kevat-2027-04-16/", "/tapahtumat/noora-louhimo-inner-goddess-tour": "/keikat/noora-louhimo-2027-04-23/", "/tapahtumat/mariska-moi-moi-marjatta-levynjulkistuskiertue": "/keikat/mariska-2027-04-24/", "/tapahtumat/olga": "/keikat/olga-2027-07-23/", "/live-at-olavinlinna-2027/j-karjalainen": "/keikat/j-karjalainen-2027-08-14/"};
+if(exact[p]){location.replace(exact[p]);return;}
+var rules=[["/liput","/#keikat"],["/etusivu","/"],["/tapahtumat","/#keikat"],["/live-at-olavinlinna","/#olavinlinna"],
+["/live-at-olavinlinna-2027","/#olavinlinna"],["/keikat","/#keikat"],["/house-of-olaf-pikkujoulut-2026","/#pikkujoulut"],
+["/historia","/#tarina"],["/historia-1","/#tarina"],["/ravintola","/#ravintola"],["/tilavuokraus","/#tila"],
+["/info","/#info"],["/yhteys","/#yhteys"],["/store","/"]];
+for(var i=0;i<rules.length;i++){var r=rules[i][0];if(p===r||p.indexOf(r+"/")===0){location.replace(rules[i][1]);return;}}})();
 </script>
 <style>body{background:#0d0b0a;color:#f4ece1;font:17px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}
 a{color:#ffb066}</style>

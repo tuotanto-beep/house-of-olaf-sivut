@@ -1,4 +1,7 @@
 # Vanhat Squarespace-osoitteet uusille paikoille
+/liput                            /#keikat        301
+/etusivu                          /               301
+/store                            /               301
 /tapahtumat                       /#keikat        301
 /tapahtumat/*                     /#keikat        301
 /live-at-olavinlinna              /#olavinlinna   301

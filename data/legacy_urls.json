@@ -1,0 +1,17 @@
+{
+  "_ohje": "Vanhan Squarespace-sivun keikkaosoitteet -> keikan päivämäärä. Rakennus ohjaa osoitteen kyseisen päivän keikkasivulle, tai keikkalistaan kun keikka on mennyt. Kentässä 'venue' voi rajata paikan (Olavinlinna).",
+  "/tapahtumat/cledos-closed-rooms": {"date": "2026-12-05"},
+  "/tapahtumat/viivi-herkkisten-liiga": {"date": "2026-12-11"},
+  "/tapahtumat/julma-henri-p-o-l-a-r-i-s-live-2026": {"date": "2026-12-12"},
+  "/tapahtumat/room-full-of-hendrix": {"date": "2027-02-13"},
+  "/tapahtumat/petri-nygrd-1": {"date": "2027-02-19"},
+  "/tapahtumat/sara": {"date": "2027-02-20"},
+  "/tapahtumat/miljoonasade-1": {"date": "2027-03-19"},
+  "/tapahtumat/turmion-ktilt-2": {"date": "2027-03-25"},
+  "/tapahtumat/huora-lahiobotox": {"date": "2027-04-02"},
+  "/tapahtumat/pariisin-kevt-1": {"date": "2027-04-16"},
+  "/tapahtumat/noora-louhimo-inner-goddess-tour": {"date": "2027-04-23"},
+  "/tapahtumat/mariska-moi-moi-marjatta-levynjulkistuskiertue": {"date": "2027-04-24"},
+  "/tapahtumat/olga": {"date": "2027-07-23"},
+  "/live-at-olavinlinna-2027/j-karjalainen": {"date": "2027-08-14", "venue": "Olavinlinna"}
+}

@@ -26,6 +26,9 @@ TIK = r"https://www\.tiketti\.fi/kuvat/[^\"'\s)]+"
 LAO = r"https://(?:www\.)?(?:fullsteam|liveatolavinlinna)\.fi/fileadmin/[^\"'\s)]+"
 
 REDIRECTS = """# Vanhat Squarespace-osoitteet uusille paikoille
+/liput                            /#keikat        301
+/etusivu                          /               301
+/store                            /               301
 /tapahtumat                       /#keikat        301
 /tapahtumat/*                     /#keikat        301
 /live-at-olavinlinna              /#olavinlinna   301
@@ -93,17 +96,40 @@ NOT_FOUND = """<!DOCTYPE html>
 <title>Sivua ei löytynyt – House of Olaf</title>
 <meta name="robots" content="noindex">
 <script>
-// Vanhat osoitteet ja menneiden keikkojen sivut -> etusivun osioihin
-(function(){var p=location.pathname.toLowerCase();
-var map=[["/keikat/","/#keikat"],["/tapahtumat","/#keikat"],["/live-at-olavinlinna","/#olavinlinna"],
-["/house-of-olaf-pikkujoulut","/#pikkujoulut"],["/ravintola","/#ravintola"],["/tilavuokraus","/#tila"],
-["/info","/#info"],["/yhteys","/#yhteys"],["/historia","/#tarina"]];
-for(var i=0;i<map.length;i++){if(p.indexOf(map[i][0])===0){location.replace(map[i][1]);return;}}})();
+// Vanhat osoitteet ja menneiden keikkojen sivut -> uusille paikoille (GitHub Pages ei tue
+// palvelinohjauksia). Polku normalisoidaan; kyselyosa (?format=ical tms.) jätetään pois.
+(function(){var p=location.pathname.toLowerCase().replace(/\\/+$/,"")||"/";
+var exact=__EXACT__;
+if(exact[p]){location.replace(exact[p]);return;}
+var rules=[["/liput","/#keikat"],["/etusivu","/"],["/tapahtumat","/#keikat"],["/live-at-olavinlinna","/#olavinlinna"],
+["/live-at-olavinlinna-2027","/#olavinlinna"],["/keikat","/#keikat"],["/house-of-olaf-pikkujoulut-2026","/#pikkujoulut"],
+["/historia","/#tarina"],["/historia-1","/#tarina"],["/ravintola","/#ravintola"],["/tilavuokraus","/#tila"],
+["/info","/#info"],["/yhteys","/#yhteys"],["/store","/"]];
+for(var i=0;i<rules.length;i++){var r=rules[i][0];if(p===r||p.indexOf(r+"/")===0){location.replace(rules[i][1]);return;}}})();
 </script>
 <style>body{background:#0d0b0a;color:#f4ece1;font:17px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}
 a{color:#ffb066}</style>
 </head><body><main><h1>Sivua ei löytynyt</h1><p><a href="/">Siirry etusivulle</a> tai katso <a href="/#keikat">tulevat keikat</a>.</p></main></body></html>
 """
+
+
+def legacy_targets() -> dict:
+    """Vanhat keikkaosoitteet (data/legacy_urls.json) -> nykyinen keikkasivu tai keikkalista."""
+    import json
+    path = ROOT / "data" / "legacy_urls.json"
+    if not path.exists():
+        return {}
+    legacy = json.loads(path.read_text("utf-8"))
+    events = json.loads((ROOT / "data" / "events.json").read_text("utf-8")).get("events", [])
+    out = {}
+    for old, rule in legacy.items():
+        if old.startswith("_"):
+            continue
+        match = [e for e in events if e.get("date") == rule.get("date") and e.get("slug")
+                 and (not rule.get("venue") or e.get("venue") == rule["venue"])
+                 and (rule.get("venue") or e.get("venue", "House of Olaf") == "House of Olaf")]
+        out[old] = f"/keikat/{match[0]['slug']}/" if match else ("/#olavinlinna" if rule.get("venue") == "Olavinlinna" else "/#keikat")
+    return out
 
 
 def write_redirect_pages(out: Path) -> None:
@@ -117,7 +143,13 @@ def write_redirect_pages(out: Path) -> None:
         d = out / src
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(STUB.format(url=SITE_URL + target.lstrip("/"), target=target), "utf-8")
-    (out / "404.html").write_text(NOT_FOUND, "utf-8")
+    legacy = legacy_targets()
+    for old, target in legacy.items():
+        d = out / old.strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(STUB.format(url=SITE_URL + target.lstrip("/"), target=target), "utf-8")
+    import json
+    (out / "404.html").write_text(NOT_FOUND.replace("__EXACT__", json.dumps(legacy)), "utf-8")
     (out / ".nojekyll").write_text("", "utf-8")
     (out / "CNAME").write_text(SITE_URL.split("//")[1].strip("/") + "\n", "utf-8")
 
@@ -161,6 +193,8 @@ def main() -> int:
             html_ = localize(src.read_text("utf-8"), pattern, img_dir, used, True)
             (kout / slug / "index.html").write_text(html_, "utf-8")
             pages.append(f"{SITE_URL}keikat/{slug}/")
+        for old_dir in ("tapahtumat", "live-at-olavinlinna-2027"):  # ohjaussivut alusta
+            shutil.rmtree(out / old_dir, ignore_errors=True)
         (out / "_redirects").write_text(REDIRECTS, "utf-8")  # Netlify (siirtymäajan varalle)
         write_redirect_pages(out)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
