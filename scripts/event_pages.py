@@ -149,23 +149,25 @@ const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600)
 const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
 function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),[y,m,d]=D.date.split("-").map(Number);
   const days=Math.round((new Date(y,m-1,d)-today)/864e5),show=at(D.show||D.doors),doors=D.doors?at(D.doors):new Date(show.getTime()-36e5),end=new Date(show.getTime()+36e5);
+  const $=id=>document.getElementById(id),dl=$("doorline"),mbar=document.querySelector(".mbar"),food=$("food");
+  const hide=(...els)=>els.forEach(e=>{if(e)e.hidden=true}),show_=(...els)=>els.forEach(e=>{if(e)e.hidden=false});
   let txt="",on=false;
-  if(days===0){on=true;
-    if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);}
-    else if(n<show)txt="Ovet auki · SHOWTIME "+mmss(show-n)+" päästä";
-    else if(n<end)txt="Keikka käynnissä";
-    else{on=false;document.getElementById("over").hidden=false;document.getElementById("cta").hidden=true;
-      document.querySelector(".mbar").style.display="none";if(saving)saving.hidden=true;}
-    document.getElementById("food").hidden=true;  /* burger-ennakko päättyy edellisenä iltana klo 24 */
-    const dl=document.getElementById("doorline");
-    if(n<doors){dl.hidden=false;dl.innerHTML=(D.doorPrice&&!D.sold?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+"</b> · ":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";if(saving)saving.hidden=false;}
-    else if(n<end){document.getElementById("cta").hidden=true;if(saving)saving.hidden=true;dl.hidden=false;
-      dl.className="saving big";dl.innerHTML=D.sold?"Keikka on loppuunmyyty":"Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";
-      document.querySelector(".mbar").style.display="none";}
-  }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1){const ws=x=>{const y=new Date(x);y.setDate(y.getDate()-((y.getDay()+6)%7));return y};
+  const over=()=>{show_($("over"));hide($("cta"),saving,dl,food,$("nextgig"));if(mbar)mbar.style.display="none";};
+  if(days<0||(days===0&&n>=end)){over();}            /* keikka on mennyt */
+  else if(days===0){on=true;hide(food);              /* burger-ennakko päättyy edellisenä iltana klo 24 */
+    if(D.sold){txt="Loppuunmyyty";hide(saving);show_(dl);dl.className="saving big";dl.textContent="Keikka on loppuunmyyty – ovelta ei myydä lippuja";
+      if(n>=doors){hide($("cta"));show_($("nextgig"));if(mbar)mbar.style.display="none";}}
+    else if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);show_(saving,dl);
+      dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+(D.price?" · ennakkoon "+D.price:"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
+    else{txt=n<show?"Ovet auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
+      hide($("cta"),saving);show_(dl,$("nextgig"));if(mbar)mbar.style.display="none";
+      dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
+  }else if(D.sold){txt="Loppuunmyyty";hide(saving);}
+  else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}
+  else{const ws=x=>{const q=new Date(x);q.setDate(q.getDate()-((q.getDay()+6)%7));return q};
     const w=Math.round((ws(new Date(y,m-1,d))-ws(today))/(7*864e5));if(w===0)txt="Tällä viikolla";else if(w===1)txt="Ensi viikolla";}
   live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
-  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Aikaa ostaa ennakkolippu: ","Ennakko "));}
+  if(on&&!D.sold){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Aikaa ostaa ennakkolippu: ","Ennakko "));}
 }
 state();setInterval(state,1000);
 """
@@ -209,7 +211,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
         when_bits.append(venue)
     price_line = ""
     if price:
-        price_line = f"Liput {price}" + (f", ovelta {e['door_price']}, jos lippuja on jäljellä" if e.get("door_price") else "")
+        price_line = f"Liput {price}" + (f", ovelta {e['door_price']}, jos lippuja on jäljellä" if e.get("door_price") and not sold else "")
     adv = re.search(r"\d+(?:,\d+)?", price or "")
     door = re.search(r"\d+(?:,\d+)?", e.get("door_price") or "")
     save = (float(door.group(0).replace(",", ".")) - float(adv.group(0).replace(",", "."))) if adv and door else 0
@@ -279,7 +281,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
   <a href="/" aria-label="House of Olaf etusivu"><img src="{LOGO}" alt="House of Olaf"></a>
   <a class="back" href="/#keikat">← Kaikki keikat</a>
 </div></header>
-<main class="wrap" id="ev" data-date="{e["date"]}" data-doors="{e.get("doors") or ""}" data-show="{e.get("showtime") or ""}" data-artist="{kk}" data-door-price="{a(e.get("door_price") or "")}" data-sold="{"1" if sold else ""}">
+<main class="wrap" id="ev" data-date="{e["date"]}" data-doors="{e.get("doors") or ""}" data-show="{e.get("showtime") or ""}" data-artist="{kk}" data-door-price="{a(e.get("door_price") or "")}" data-sold="{"1" if sold else ""}" data-price="{a(price)}">
   <div class="hero">
     <div class="poster"><img src="{a(img)}" alt="{kk}" width="768" height="470"></div>
     <div>
@@ -289,6 +291,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
       {sub}
       {status}
       <div class="facts">{facts_html}</div>
+      <p class="over" id="nextgig" hidden>{f'Seuraava keikka: <a href="/keikat/{a(nxt["slug"])}/">{a(nxt["artist"])} {a(fi_date(nxt["date"]))} →</a>' if nxt else '<a href="/#keikat">Katso tulevat keikat →</a>'}</p>
       <p class="over" id="over" hidden>Keikka on päättynyt.{f' Seuraava keikka: <a href="/keikat/{a(nxt["slug"])}/">{a(nxt["artist"])} {a(fi_date(nxt["date"]))} →</a>' if nxt else ' <a href="/#keikat">Katso tulevat keikat →</a>'}</p>
       {f'<p class="saving big" id="saving" hidden>Ennakkolippu <b>{save_txt} halvemmalla</b> kuin ovelta</p>' if save_txt else ""}
       <p class="saving" id="doorline" hidden></p>

@@ -4,7 +4,8 @@ name: Päivitä keikat Tiketistä
 
 on:
   schedule:
-    - cron: "17 4,10,14,16,17 * * *"   # n. klo 6, 12, 16, 18 ja 19 Suomen aikaa (illat: tuore myyntitilanne)
+    - cron: "17 4,10,14,16,17,18 * * *"   # n. klo 6, 12, 16, 18, 19 ja 20 Suomen aikaa
+    - cron: "47 16,17,18 * * *"           # lisäksi n. klo 18.47, 19.47 ja 20.47 (tuore myyntitilanne ennen ovia)
   workflow_dispatch: {}          # "Run workflow" -nappi käsin ajoon
 
 permissions:

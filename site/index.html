@@ -87,7 +87,7 @@ header.scrolled .logo img{height:52px}
 .hero h1{font-size:clamp(4.2rem,16vw,10rem);line-height:.95;padding-top:.08em;margin:.2em 0 .15em;text-shadow:0 6px 40px rgba(0,0,0,.5);word-break:break-word}
 .hero .meta{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-weight:700;font-size:1.15rem;margin-bottom:1.8rem}
 .hero .meta span{opacity:.9}
-.hero .meta b{color:var(--copper-hi);font-weight:800}
+.hero .meta b{color:var(--paper);font-weight:800}
 .hero .cta{display:flex;gap:1rem;flex-wrap:wrap}
 .hero-side{background:rgba(13,11,10,.62);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem}
 .hero-side h3{font-size:1.1rem;font-family:var(--body);font-weight:800;letter-spacing:.2em;color:var(--muted);margin-bottom:.8rem}
@@ -730,7 +730,14 @@ function renderHero(){
 renderHero();
 /* keikkapäivänä päivitys sekunnin välein (laskuri ovien auettua) */
 if(next&&next.date===todayStr)setInterval(renderHero,1000);
-const upcoming=events.filter(nextOk(next));
+/* auki jätetty välilehti: ladataan sivu uudelleen seuraavalla rajalla (keskiyö, ovet, keikan loppu),
+   jolloin listat, kortit ja burger-tarjous vastaavat aina oikeaa hetkeä */
+const boundary=(()=>{const n=Date.now(),mid=new Date(pd(todayStr).getTime()+864e5).getTime();
+  const ts=[mid];club.filter(e=>e.date===todayStr).forEach(e=>{ts.push(doorsAt(e).getTime(),endAt(e).getTime())});
+  return Math.min(...ts.filter(t=>t>n));})();
+if(isFinite(boundary)){setTimeout(()=>location.reload(),boundary-Date.now()+1500);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()>boundary)location.reload()});}
+const upcoming=events.filter(e=>nextOk(next)(e)&&doorsAt(e)>new Date());
 document.getElementById("hero-list").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-list")).join("");
 document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-mini")).join("");
 
@@ -747,7 +754,7 @@ if(xmas){
 const PJ={promoFrom:820,seasonFrom:1101,seasonTo:1215};
 const md=(now.getMonth()+1)*100+now.getDate();
 const pjPromo=md>=PJ.promoFrom&&md<=PJ.seasonTo;
-const pjEvents=club.filter(e=>isPj(e)&&e.date.startsWith(String(now.getFullYear()))&&e.status!=="soldout");
+const pjEvents=club.filter(e=>isPj(e)&&e.date.startsWith(String(now.getFullYear()))&&e.status!=="soldout"&&doorsAt(e)>new Date());
 if(pjPromo){
   const b=document.getElementById("pikkujoulut");b.hidden=false;
   document.getElementById("pj-eyebrow").textContent="Pikkujoulukausi 1.11.–15.12.";
@@ -795,7 +802,7 @@ function card(e,i){
       </div>
       <div class="card-foot">
         <div class="price-col">${today&&(ph==="doors"||ph==="live")&&!sold&&e.door_price?`<div class="price"><small>ovelta</small>${esc(e.door_price)}</div><span class="door-price">jos lippuja on jäljellä</span>`:`<div class="price">${price?`<small>alk.</small>${esc(price)}`:""}</div>${e.door_price&&!sold?`<span class="door-price${today?" today-door":""}">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}`}</div>
-        <a class="btn btn-primary" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener" ${sold||(today&&(ph==="doors"||ph==="live"))?'aria-disabled="true"':""}>${sold?"Loppuunmyyty":(today&&(ph==="doors"||ph==="live")?"Liput ovelta":(today&&i<3?"Osta liput tälle illalle":"Osta liput"))}</a>
+        <a class="btn btn-primary" data-keikka="${esc(e.artist)}" ${sold||(today&&(ph==="doors"||ph==="live"))?'aria-disabled="true" tabindex="-1"':`href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener"`}>${sold?"Loppuunmyyty":(today&&(ph==="doors"||ph==="live")?"Liput ovelta":(today&&i<3?"Osta liput tälle illalle":"Osta liput"))}</a>
       </div>
     </div></article>`;
 }
