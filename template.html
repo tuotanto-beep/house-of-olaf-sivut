@@ -102,6 +102,7 @@ header.scrolled .logo img{height:52px}
 .save-big{display:block;font-family:var(--display);font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.1;color:var(--paper);text-transform:uppercase;letter-spacing:.01em;margin-bottom:.35rem}
 .save-big b{color:var(--copper-hi);font-weight:400}
 .save-note{display:block;font-size:.88rem;opacity:.85}
+.door-big{display:block;font-weight:800;font-size:1.15rem;margin:.1rem 0 .3rem}
 .trust[hidden]{display:none}
 .sold-tonight{display:flex;align-items:center;gap:.6em;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hot);margin-bottom:.8rem}
 .rel{color:var(--muted);font-weight:600}
@@ -190,6 +191,7 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .card .btn{position:relative;z-index:2}
 .price-col{display:flex;flex-direction:column}
 .price-col .door-price{font-size:.75rem;color:var(--muted);font-weight:600}
+.price-col .door-price.today-door{color:var(--paper);font-weight:800;font-size:.85rem}
 .price small{margin-right:.3em}
 @media(max-width:860px){.card.feat{grid-column:auto}.card.feat .card-img{aspect-ratio:768/470}.card.feat h3{font-size:1.85rem}}
 @media(max-width:600px){
@@ -687,10 +689,10 @@ function renderHero(){
   /* hinta ja ennakkoetu */
   const pr=document.getElementById("hero-price"), adv=priceNum(next.price), door=priceNum(next.door_price), save=door-adv;
   const doorsTxt=next.doors?` klo ${tt(next.doors)}`:"";
-  if(ph==="doors"){pr.hidden=false;pr.innerHTML=next.status==="soldout"?"Keikka on loppuunmyyty."
-      :`Ennakkomyynti on päättynyt. Liput ovelta${next.door_price?" "+esc(next.door_price):""}, jos lippuja on jäljellä.`;}
+  if(ph==="doors"){pr.hidden=false;pr.innerHTML=next.status==="soldout"?'<span class="save-big">Keikka on loppuunmyyty</span>'
+      :`<span class="save-big">Liput ovelta <b>${next.door_price?esc(next.door_price):""}</b></span><span class="save-note">jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</span>`;}
   else if(next.price&&ph!=="live"){pr.hidden=false;
-    pr.innerHTML=isToday?`${save>0?`<span class="save-big">Ennakkolippu <b>${fmtEur(save)} halvemmalla</b> kuin ovelta</span>`:""}<span class="save-note">Liput ennakkoon ${esc(next.price)} · ennakkomyynti päättyy, kun ovet aukeavat${doorsTxt}</span>`
+    pr.innerHTML=isToday?`${save>0?`<span class="save-big">Ennakkolippu <b>${fmtEur(save)} halvemmalla</b> kuin ovelta</span>`:""}${next.door_price?`<span class="door-big">Ovelta ${esc(next.door_price)} · ennakkoon ${esc(next.price)}</span>`:""}<span class="save-note">Ennakkomyynti päättyy, kun ovet aukeavat${doorsTxt}</span>`
       :`Ennakkoon ${esc(next.price)}${next.door_price?` · ovelta ${esc(next.door_price)}, jos lippuja on jäljellä`:""}`;}else pr.hidden=true;
   /* ostonappi: keikan alettua ohjataan seuraavaan keikkaan (Tiketin verkkomyynnin päättymisaikaa ei tiedetä) */
   const buy=document.getElementById("hero-buy"), alt=document.getElementById("hero-alt");
@@ -783,7 +785,7 @@ function card(e,i){
         ${e.food&&!today?`<a class="food" data-keikka="${esc(e.artist)}" href="${esc(tix(FOOD_URL,"card-food"))}" target="_blank" rel="noopener">${ICON.food}${dt===1?"Ruokailu 19,90 € – tänään klo 24 asti":"Ruokailu 19,90 €"}</a>`:""}
       </div>
       <div class="card-foot">
-        <div class="price-col"><div class="price">${price?`<small>alk.</small>${esc(price)}`:""}</div>${e.door_price?`<span class="door-price">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}</div>
+        <div class="price-col">${today&&(ph==="doors"||ph==="live")&&!sold&&e.door_price?`<div class="price"><small>ovelta</small>${esc(e.door_price)}</div><span class="door-price">jos lippuja on jäljellä</span>`:`<div class="price">${price?`<small>alk.</small>${esc(price)}`:""}</div>${e.door_price&&!sold?`<span class="door-price${today?" today-door":""}">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}`}</div>
         <a class="btn btn-primary" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener" ${sold||(today&&(ph==="doors"||ph==="live"))?'aria-disabled="true"':""}>${sold?"Loppuunmyyty":(today&&(ph==="doors"||ph==="live")?"Liput ovelta":(today&&i<3?"Osta liput tälle illalle":"Osta liput"))}</a>
       </div>
     </div></article>`;
