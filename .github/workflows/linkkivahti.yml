@@ -1,0 +1,25 @@
+# Linkkivahti: tarkistaa joka aamu, että sivun linkit, kuvat ja ohjaukset toimivat.
+# Jos jokin on rikki, ajo epäonnistuu ja GitHub lähettää ilmoituksen sähköpostiin.
+name: Linkkivahti
+
+on:
+  schedule:
+    - cron: "23 5 * * *"   # n. klo 7.23 Suomen aikaa
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["scripts/check_links.py", ".github/workflows/linkkivahti.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tarkista linkit
+        run: python3 scripts/check_links.py

@@ -15,6 +15,7 @@ muutoksen itsestään.
 | `static/` | Kiinteät tiedostot, esim. Live at Olavinlinna -logo |
 | `data/overrides.json` | Korjaukset Tiketin tietoihin tapahtuma-id:n mukaan (esim. showtime, artistin nimi) |
 | `.github/workflows/update-events.yml` | Ajastettu keikkahaku (n. klo 6, 12 ja 16) |
+| `scripts/check_links.py` + `.github/workflows/linkkivahti.yml` | Linkkivahti: tarkistaa joka aamu linkit, kuvat ja ohjaukset; rikkinäisestä tulee GitHubin sähköposti-ilmoitus |
 | `netlify.toml` | Netlifyn asetukset: julkaisukansio `site/` |
 | `SIIRTO.md` | Suunnitelma siirrosta Squarespacesta ja domainin vaihdosta |
 
