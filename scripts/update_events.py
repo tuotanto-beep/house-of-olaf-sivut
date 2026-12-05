@@ -84,9 +84,15 @@ def clean_text(raw: str) -> dict:
     # Tiketin teksteistä puuttuu usein välilyönti lauseiden välistä ("klo 9.Vuonna")
     paras = [re.sub(r"(?<=[a-zäöå0-9)][.!?])(?=[A-ZÄÖÅ])", " ", p) for p in paras]
     # vanhentuneet myyntiinlähtölauseet pois ("Liput tulevat myyntiin torstaina 21.5. klo 9.")
-    onsale = r"(?:[^.!?]|\d\.)*\b\w*[Ll]iput\b(?:[^.!?]|\d\.)*\bmyyntiin\b(?:[^.!?]|\d\.)*?(?:klo\s*\d{1,2}(?:[.:]\d{2})?)?[.!?](?=\s|$)"
-    paras = [re.sub(onsale, "", p).strip() for p in paras]
-    paras = [re.sub(r"(^|(?<=[.!?]))\s*klo\s*\d{1,2}(?:[.:]\d{2})?\.(?=\s|$)", "", p).strip() for p in paras]
+    onsale_klo = r"(?:[^.!?]|\d\.)*\b\w*[Ll]iput\b(?:[^.!?]|\d\.)*\bmyyntiin\b[^!?]{0,90}?klo\s*\d{1,2}(?:[.:]\d{2})?\.(?=\s|$)"
+    onsale = r"(?:[^.!?]|\d\.)*\b\w*[Ll]iput\b(?:[^.!?]|\d\.)*\bmyyntiin\b(?:[^.!?]|\d\.)*?[.!?](?=\s|$)"
+    paras = [re.sub(onsale, "", re.sub(onsale_klo, "", p)).strip() for p in paras]
+    # jäänteet kuten "lokakuuta klo 9." tai "klo 9." lauseen alussa
+    paras = [re.sub(r"(^|(?<=[.!?]))\s*(?:[a-zäö]+kuuta\s+)?klo\s*\d{1,2}(?:[.:]\d{2})?\.(?=\s|$)", "", p).strip() for p in paras]
+    # englanninkieliset vakiotekstit ja aikataulurivit (ajat näkyvät sivulla erikseen)
+    paras = [re.sub(r"\s*(?:Age restriction details|Basic ticket price|Tickets at the door|There is step-free|Event has accessible|The customer's assistant)[^.€]*(?:[.€]|$)", "", p).strip() for p in paras]
+    paras = [re.sub(r"\s*Aikataulu:.*$", "", p).strip() for p in paras]
+    paras = [re.sub(r"\s{2,}", " ", p) for p in paras]
     paras = [p for p in paras if len(p) > 40]
     long = " ".join(paras[:8])
     long = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", long, count=1, flags=re.I)
