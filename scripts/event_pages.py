@@ -101,6 +101,7 @@ h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-heig
 .pulse.fast{animation-duration:1.1s}
 @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
 .saving{margin-top:.8rem;font-size:.95rem}.saving b{color:var(--copper-hi)}
+.saving.big{font-family:var(--display);font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.1;text-transform:uppercase;margin:.2rem 0 1rem}.saving.big b{font-weight:400}
 .over{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem}
 .over a{color:var(--copper-hi);font-weight:800}
 .btn:active{transform:scale(.97)}
@@ -144,12 +145,13 @@ const ev=document.getElementById("ev"),D=ev.dataset,live=document.getElementById
 const at=t=>{const [y,m,d]=D.date.split("-").map(Number),x=new Date(y,m-1,d);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
 const tt=t=>(t||"").replace(":",".");
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+"h ":"")+(h||m?m+"min ":"")+s+"sek"};
 const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
 function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),[y,m,d]=D.date.split("-").map(Number);
   const days=Math.round((new Date(y,m-1,d)-today)/864e5),show=at(D.show||D.doors),doors=D.doors?at(D.doors):new Date(show.getTime()-36e5),end=new Date(show.getTime()+36e5);
   let txt="",on=false;
   if(days===0){on=true;
-    if(n<doors){txt="Tänä iltana · ovet aukeavat "+mmss(doors-n)+" päästä";}
+    if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);}
     else if(n<show)txt="Ovet auki · keikka alkaa "+mmss(show-n)+" päästä";
     else if(n<end)txt="Keikka käynnissä";
     else{on=false;document.getElementById("over").hidden=false;document.getElementById("cta").hidden=true;
@@ -162,7 +164,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
       document.querySelector(".mbar").style.display="none";}
   }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1&&days<=6)txt="Tällä viikolla";
   live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
-  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Tänä iltana · ovet aukeavat ","Ovet ").replace(" · keikka alkaa"," · keikka"));}
+  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Aikaa ostaa ennakkolippu: ","Ennakko ").replace(" · keikka alkaa"," · keikka"));}
 }
 state();setInterval(state,1000);
 """
@@ -287,11 +289,11 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
       {status}
       <div class="facts">{facts_html}</div>
       <p class="over" id="over" hidden>Keikka on päättynyt.{f' Seuraava keikka: <a href="/keikat/{a(nxt["slug"])}/">{a(nxt["artist"])} {a(fi_date(nxt["date"]))} →</a>' if nxt else ' <a href="/#keikat">Katso tulevat keikat →</a>'}</p>
+      {f'<p class="saving big" id="saving" hidden>Ennakkolippu <b>{save_txt} halvemmalla</b> kuin ovelta</p>' if save_txt else ""}
       <p class="saving" id="doorline" hidden></p>
       <div class="cta" id="cta">
         <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{buy_label} →</a>
       </div>
-      {f'<p class="saving" id="saving" hidden>Ennakkoon <b>{save_txt} halvemmalla</b> kuin ovelta ({a(e["door_price"])})</p>' if save_txt else ""}
       <div class="small-links">
         <span id="food">{food}</span>
         <a href="{ics_link(e, url)}" download="{a(e['slug'])}.ics">Lisää kalenteriin</a>

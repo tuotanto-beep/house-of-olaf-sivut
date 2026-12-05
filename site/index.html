@@ -102,8 +102,11 @@ header.scrolled .logo img{height:52px}
 .hero h1.long{font-size:clamp(3rem,10vw,7.5rem)}
 .tonight{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--paper);margin-bottom:1.6rem;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
 .hero .meta{text-shadow:0 1px 10px rgba(0,0,0,.7)}
-.trust{margin-top:.9rem;font-size:.92rem;color:var(--paper);opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.trust{margin:0 0 1.2rem;font-size:.92rem;color:var(--paper);opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .trust b{color:var(--copper-hi)}
+.save-big{display:block;font-family:var(--display);font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.1;color:var(--paper);text-transform:uppercase;letter-spacing:.01em;margin-bottom:.35rem}
+.save-big b{color:var(--copper-hi);font-weight:400}
+.save-note{display:block;font-size:.88rem;opacity:.85}
 .trust[hidden]{display:none}
 .sold-tonight{display:flex;align-items:center;gap:.6em;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hot);margin-bottom:.8rem}
 .rel{color:var(--muted);font-weight:600}
@@ -393,12 +396,12 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <h1 id="hero-title">House of Olaf</h1>
       <div class="meta" id="hero-meta"></div>
       <div class="tonight" id="tonight" hidden></div>
+      <p class="trust" id="hero-price" hidden></p>
       <div class="cta">
         <a class="btn btn-primary" id="hero-buy" href="#keikat">Osta liput Tiketistä
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-ghost" id="hero-alt" href="#keikat">Kaikki keikat</a>
       </div>
-      <p class="trust" id="hero-price" hidden></p>
       <a class="food-link" id="hero-food" href="https://www.tiketti.fi/house-of-olaf-ruokailut" target="_blank" rel="noopener" hidden></a>
       <div class="hero-mini" id="hero-mini"></div>
     </div>
@@ -648,6 +651,7 @@ const doorsAt=e=>e.doors?timeOf(e,e.doors):new Date(startOf(e).getTime()-60*6e4)
 const endAt=e=>new Date(startOf(e).getTime()+60*6e4);
 const daysTo=e=>Math.round((pd(e.date)-pd(todayStr))/864e5);
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+"h ":"")+(h||m?m+"min ":"")+s+"sek"};
 const rel=m=>m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;
 const priceNum=s=>+(String(s||"").replace(/[^\d,]/g,"").replace(",","."))||0;
 const fmtEur=n=>(Math.round(n*100)/100).toFixed(2).replace(".",",").replace(",00","")+" €";
@@ -678,7 +682,7 @@ function renderHero(){
     (st?`<span style="color:var(--warn)">${st[1]}</span>`:"");
   const t=document.getElementById("tonight");t.hidden=false;
   const d=doorsAt(next),mins=Math.max(1,Math.round((d-n)/6e4));
-  t.textContent=(ph==="day"||ph==="soon")?`Ovet aukeavat ${mmss(d-n)} päästä`
+  t.textContent=(ph==="day"||ph==="soon")?`Aikaa ostaa ennakkolippu: ${hms(d-n)}`
     :ph==="doors"?`Keikka alkaa ${mmss(startOf(next)-n)} päästä`
     :ph==="live"?`${next.artist} on lavalla nyt`
     :[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"keikka "+tt(next.showtime)].filter(Boolean).join(" · ");
@@ -688,7 +692,7 @@ function renderHero(){
   if(ph==="doors"){pr.hidden=false;pr.innerHTML=next.status==="soldout"?"Keikka on loppuunmyyty."
       :`Ennakkomyynti on päättynyt. Liput ovelta${next.door_price?" "+esc(next.door_price):""}, jos lippuja on jäljellä.`;}
   else if(next.price&&ph!=="live"){pr.hidden=false;
-    pr.innerHTML=isToday?`Ennakkomyynti päättyy, kun ovet aukeavat${doorsTxt}${save>0?` · ennakkoon <b>${fmtEur(save)} halvemmalla</b> kuin ovelta`:""}`
+    pr.innerHTML=isToday?`${save>0?`<span class="save-big">Ennakkolippu <b>${fmtEur(save)} halvemmalla</b> kuin ovelta</span>`:""}<span class="save-note">Liput ennakkoon ${esc(next.price)} · ennakkomyynti päättyy, kun ovet aukeavat${doorsTxt}</span>`
       :`Ennakkoon ${esc(next.price)}${next.door_price?` · ovelta ${esc(next.door_price)}, jos lippuja on jäljellä`:""}`;}else pr.hidden=true;
   /* ostonappi: keikan alettua ohjataan seuraavaan keikkaan (Tiketin verkkomyynnin päättymisaikaa ei tiedetä) */
   const buy=document.getElementById("hero-buy"), alt=document.getElementById("hero-alt");
@@ -704,7 +708,7 @@ function renderHero(){
   if(so&&so!==next){sot.hidden=false;sot.innerHTML=`<i class="pulse"></i>Tänä iltana ${esc(so.artist)} – loppuunmyyty`;}else sot.hidden=true;
   /* alapalkki */
   const lab=document.getElementById("mbar-label");
-  const labTxt={day:`Ovet ${mmss(d-n)} päästä`,soon:`Ovet ${mmss(d-n)} päästä`,doors:`Ovet auki · keikka ${mmss(startOf(next)-n)} päästä`,live:"Keikka käynnissä"}[ph]
+  const labTxt={day:`Ennakko ${hms(d-n)}`,soon:`Ennakko ${hms(d-n)}`,doors:`Ovet auki · keikka ${mmss(startOf(next)-n)} päästä`,live:"Keikka käynnissä"}[ph]
     ||((daysTo(next)===1?"Huomenna · ":"Seuraava · ")+fmt(next.date));
   lab.innerHTML=(isToday?'<i class="pulse"></i>':"")+esc(st&&!isToday?st[1]:labTxt);lab.classList.toggle("warn",!!st&&!isToday);
   const moved=(ph==="doors"||ph==="live")&&after;
