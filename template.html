@@ -6,6 +6,7 @@
 <title>House of Olaf – Keikat Savonlinnan veturitalleilla</title>
 <!--__META__-->
 <script type="application/ld+json">/*__JSONLD__*/[]</script>
+<!--__ANALYTICS__-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -154,6 +155,9 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .card.feat .card-img{aspect-ratio:16/8}
 .card.feat h3{font-size:2.6rem}
 .card.target{border-color:var(--copper);box-shadow:0 0 0 2px var(--copper)}
+.more-link{position:relative;z-index:2;font-size:.85rem;font-weight:700;color:var(--muted);text-decoration:none;align-self:flex-start;padding:.3rem 0}
+.more-link:hover{color:var(--copper-hi)}
+@media(max-width:600px){.card.row .more-link{display:none}}
 .more summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--muted);position:relative;z-index:2;list-style:none;padding:.3rem 0;display:inline-block}
 .more summary::-webkit-details-marker{display:none}
 .more summary::after{content:" +";color:var(--copper)}
@@ -663,7 +667,7 @@ const nextOk=n=>e=>e!==n&&e.status!=="soldout";
 
 /* hero */
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
-  <a class="mini" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
+  <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
     <div class="mini-date"><b>${dm(e.date)}</b><small>${DAYS[x.getDay()].toUpperCase()}</small></div>
     <div><div class="mini-name">${esc(e.artist)}</div><div class="mini-sub">${esc(e.venue||"House of Olaf")}${e.price?" · "+esc(e.price):""}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
     <span class="arrow">→</span></a>`};
@@ -677,7 +681,7 @@ if(next){
     (!isToday&&next.showtime?`<span>Show ${esc(next.showtime)}</span>`:"")+
     (next.price?`<span>${esc(next.price)}${next.door_price?` <span class="door-price">(ovelta ${esc(next.door_price)})</span>`:""}</span>`:"")+
     (st?`<span style="color:var(--warn)">${st[1]}</span>`:"");
-  const buy=document.getElementById("hero-buy");buy.href=tix(next.url,"hero");buy.target="_blank";buy.rel="noopener";
+  const buy=document.getElementById("hero-buy");buy.href=tix(next.url,"hero");buy.dataset.keikka=next.artist;buy.target="_blank";buy.rel="noopener";
   const c=document.getElementById("count");
   if(isToday){
     c.hidden=true;const t=document.getElementById("tonight");t.hidden=false;
@@ -691,7 +695,7 @@ if(next){
   if(next.food){const f=document.getElementById("hero-food");f.hidden=false;f.href=tix(FOOD_URL,"hero-food");f.innerHTML=ICON.food+"Lisää burger-ateria 19,90 € ennakkoon";}
   document.getElementById("mbar-label").textContent=isToday?"Tänä iltana":"Seuraava · "+fmt(next.date)+(st?" · "+st[1]:"");
   document.getElementById("mbar-name").textContent=next.artist;
-  const mb=document.getElementById("mbar-buy");mb.href=tix(next.url,"mbar");mb.target="_blank";mb.rel="noopener";
+  const mb=document.getElementById("mbar-buy");mb.href=tix(next.url,"mbar");mb.dataset.keikka=next.artist;mb.target="_blank";mb.rel="noopener";
 }else{document.getElementById("count").hidden=true}
 const upcoming=events.filter(nextOk(next));
 document.getElementById("hero-list").innerHTML=upcoming.slice(0,4).map(e=>mini(e,"hero-list")).join("");
@@ -706,7 +710,7 @@ const m=now.getMonth(), xmas=(m===10&&now.getDate()>=15)||(m===11&&now.getDate()
 if(xmas){
   const g=document.getElementById("lahja");g.hidden=false;
   const ideas=club.filter(e=>e.date.slice(0,4)>String(now.getFullYear())&&e.status!=="soldout").sort((a,b)=>(isNew(b)-isNew(a))||a.date.localeCompare(b.date)).slice(0,4);
-  document.getElementById("gift-ideas").innerHTML=ideas.length?'<h3>LAHJAKSI LIPPU KEVÄÄN KEIKALLE</h3>'+ideas.map(e=>`<a href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join(""):"";
+  document.getElementById("gift-ideas").innerHTML=ideas.length?'<h3>LAHJAKSI LIPPU KEVÄÄN KEIKALLE</h3>'+ideas.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join(""):"";
   document.querySelectorAll(".xmas-off").forEach(el=>el.remove());
   const nav=document.querySelector(".nav ul");nav.insertAdjacentHTML("afterbegin",'<li><a href="#lahja">Lahjakortit</a></li>');
 }
@@ -721,7 +725,7 @@ if(pjPromo){
   const b=document.getElementById("pikkujoulut");b.hidden=false;
   document.getElementById("pj-eyebrow").textContent="Pikkujoulukausi "+now.getFullYear()+" · 1.11.–15.12.";
   document.getElementById("pj-list").innerHTML=pjEvents.length
-    ?'<h3>PIKKUJOULUKAUDEN KEIKAT</h3>'+pjEvents.map(e=>`<a href="${esc(tix(e.url,"pikkujoulut"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}${e.food?' <small>+ burger-ateria</small>':""}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join("")
+    ?'<h3>PIKKUJOULUKAUDEN KEIKAT</h3>'+pjEvents.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"pikkujoulut"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}${e.food?' <small>+ burger-ateria</small>':""}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join("")
     :'<h3>PIKKUJOULUKAUDEN KEIKAT</h3><p>Kauden keikat julkaistaan pian. Kysy ryhmätarjousta jo nyt!</p>';
   document.querySelector(".nav ul").insertAdjacentHTML("afterbegin",'<li><a href="#pikkujoulut">Pikkujoulut</a></li>');
 }
@@ -751,19 +755,19 @@ function card(e,i){
         <div class="card-when"><b>${dm(e.date)}</b><small>${DAYS[x.getDay()]}${x.getFullYear()!==now.getFullYear()?" "+x.getFullYear():""}</small></div>
         <div>
           <span class="row-date">${fmt(e.date)}</span>
-          <h3><a class="stretch" href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener" style="text-decoration:none">${esc(e.artist)}</a></h3>
+          <h3><a class="stretch" href="${e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"card"))}"${e.slug?"":' target="_blank" rel="noopener"'} style="text-decoration:none">${esc(e.artist)}</a></h3>
           ${e.subtitle?`<div class="card-sub">${esc(e.subtitle)}</div>`:""}
         </div>
       </div>
       <div class="card-info">
         ${e.doors?`<span>${ICON.clock}Ovet ${esc(e.doors)}${e.showtime?" · show "+esc(e.showtime):""}</span>`:""}
         ${e.age?`<span>${ICON.id}${esc(e.age)}</span>`:""}
-        ${e.food?`<a class="food" href="${esc(tix(FOOD_URL,"card-food"))}" target="_blank" rel="noopener">${ICON.food}Varaa burger-ateria</a>`:""}
+        ${e.food?`<a class="food" data-keikka="${esc(e.artist)}" href="${esc(tix(FOOD_URL,"card-food"))}" target="_blank" rel="noopener">${ICON.food}Varaa burger-ateria</a>`:""}
       </div>
-      ${e.description?`<details class="more"><summary>Lue lisää</summary><p>${esc(e.description)}</p></details>`:""}
+      ${e.slug?`<a class="more-link" href="/keikat/${esc(e.slug)}/">Lue lisää keikasta →</a>`:""}
       <div class="card-foot">
         <div class="price-col"><div class="price">${price?`<small>alk.</small>${esc(price)}`:""}</div>${e.door_price?`<span class="door-price">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}</div>
-        <a class="btn btn-primary" href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener" ${sold?'aria-disabled="true"':""}>${sold?"Loppuunmyyty":"Osta liput"}</a>
+        <a class="btn btn-primary" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener" ${sold?'aria-disabled="true"':""}>${sold?"Loppuunmyyty":"Osta liput"}</a>
       </div>
     </div></article>`;
 }
@@ -778,7 +782,7 @@ if(DATA.updated)document.getElementById("updated").innerHTML=`<i></i>Keikkatiedo
 
 /* olavinlinna */
 document.getElementById("olav-dates").innerHTML=olav.map(e=>{const x=pd(e.date);const time=e.showtime?" · klo "+e.showtime:e.doors?" · ovet "+e.doors:"";return `
-  <a class="olav-date" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">
+  <a class="olav-date" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">
     <b>${dm(e.date)}</b>
     <div><strong>${esc(e.artist)}</strong><span>${DAYS_LONG[x.getDay()]}${time} · ${esc(e.age||"")}</span>${e.description?`<p>${esc(e.description)}</p>`:""}</div>
     <span class="btn btn-primary">Liput</span></a>`}).join("")||'<p class="lead">Vuoden 2027 ohjelma julkistetaan pian.</p>';
@@ -795,6 +799,13 @@ render();
 const deep=()=>{const t=location.hash.startsWith("#k-")&&document.getElementById(location.hash.slice(1));if(t){t.classList.add("target","in");t.scrollIntoView({block:"center"})}};
 addEventListener("hashchange",deep);deep();
 }
+</script>
+<script>
+document.addEventListener("click",function(ev){var a=ev.target.closest("a[href]");if(!a)return;var h=a.href,n=null;
+if(/tiketti\.fi\/.*(ruokailu|burger)/.test(h))n="Ruokailuklikki";else if(/lahjakortti/.test(h))n="Lahjakorttiklikki";
+else if(/tiketti\.fi|lippu\.fi/.test(h))n="Lippuklikki";else if(h.indexOf("mailto:")===0)n="Sahkopostiklikki";else if(h.indexOf("tel:")===0)n="Puhelinklikki";
+if(!n)return;var m=h.match(/utm_campaign=([^&]+)/),p={paikka:m?m[1]:"muu",keikka:a.getAttribute("data-keikka")||""};
+try{if(window.umami)umami.track(n,p);else if(window.plausible)plausible(n,{props:p});}catch(e){}});
 </script>
 </body>
 </html>

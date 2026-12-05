@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05 12:02",
+  "updated": "2026-12-05 12:51",
   "events": [
     {
       "id": "120667",
@@ -23,7 +23,9 @@
       "food": true,
       "door_price": "29,50 €",
       "showtime": "22:00",
-      "description": "Näyttävän paluun tänä vuonna keikkalavoille tehnyt Cledos suuntaa lokakuussa Closed Rooms -klubikiertueelle ympäri Suomen. Osalla kiertueen keikoista nähdään avaajana suuressa nosteessa oleva artisti Dw! Dw on noussut nopeasti kotimaisen rap-musiikin kiinnostavimpien nimien joukkoon erottuvan musiikillisen ja…"
+      "description_long": "Näyttävän paluun tänä vuonna keikkalavoille tehnyt Cledos suuntaa lokakuussa Closed Rooms -klubikiertueelle ympäri Suomen. Osalla kiertueen keikoista nähdään avaajana suuressa nosteessa oleva artisti Dw! Dw on noussut nopeasti kotimaisen rap-musiikin kiinnostavimpien nimien joukkoon erottuvan musiikillisen ja visuaalisen tyylinsä ansiosta. Cledoksen kanssa viime perjantaina julkaistu uusi biisi ENEMMÄ nousi heti Suomen Spotify Top 50 -listan sijalle neljä. Myös Dw:n aiemmin elokuussa julkaistu PALOKUNTA -hitti löytyy edelleen listan sijalta kaksi. Keikka on ikärajaton. Sali jaettu ikärajattomaan ja K-18-alueeseen. Age restriction details 18+ ja All ages -areas are separated.",
+      "description": "Näyttävän paluun tänä vuonna keikkalavoille tehnyt Cledos suuntaa lokakuussa Closed Rooms -klubikiertueelle ympäri Suomen. Osalla kiertueen keikoista nähdään avaajana suuressa nosteessa oleva artisti Dw! Dw on noussut nopeasti kotimaisen rap-musiikin kiinnostavimpien nimien joukkoon erottuvan musiikillisen ja…",
+      "slug": "cledos-2026-12-05"
     },
     {
       "id": "118360",
@@ -46,7 +48,9 @@
       "food": true,
       "door_price": "35,00 €",
       "showtime": "21:00",
-      "description": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Herkkisten Liiga…"
+      "description_long": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös UMK:ssa ihastuttanut VIIVI on raivannut tiensä suomalaisen pop-kentän kärkeen ja vakiinnuttanut paikkansa siellä. VIIVIn musiikin ytimessä on väkevä ja erottuva laulutulkinta, vahvan tarttumapinnan omaavat tekstit ja mahtipontiset kertosäkeet. Triplaplatinaa striimanneet hitit USA ja Lääke ovat tehneet VIIVIstä koko kansan tunteman artistin.",
+      "description": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös…",
+      "slug": "viivi-2026-12-11"
     },
     {
       "id": "120778",
@@ -69,7 +73,9 @@
       "food": false,
       "door_price": "27,50 €",
       "showtime": "22:00",
-      "description": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään P O L A R I S LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu P O L A R I S on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen…"
+      "description_long": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään P O L A R I S LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu P O L A R I S on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen Suomeen ja siitä tähän päivään. Teoksessa henkilökohtainen muisti limittyy sukupolvikokemukseen. Keskiössä ovat mieheksi kasvaminen, omaan historiaan astuminen ja aiemmin tiedostamattoman liittäminen osaksi omaa tarinaa. Vuonna 2007 Al Qaida Finland albumilla laajempaan tietoisuuteen noussut Julma Henri on rakentanut yli kaksikymmentä vuotta omaa, valtavirrasta riippumatonta maailmaansa suomalaisen underground rapin ytimessä. P O L A R I S LIVE tuo yli kaksikymmentävuotisen uran yhteen uuden albumin maailman kanssa.",
+      "description": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään P O L A R I S LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu P O L A R I S on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen…",
+      "slug": "julma-henri-2026-12-12"
     },
     {
       "id": "122958",
@@ -93,7 +99,9 @@
       "food": true,
       "door_price": "35 €",
       "showtime": "19:00",
-      "description": "Room Full Of Hendrix juhlistaa Jimi Hendrixin Suomen-vierailun 60-vuotispäivää jatkamalla ’60 Years Of Jimi Hendrix’ -juhlakiertuetta keväällä 2027. Kitaralegenda Jimi Hendrixin historiallisesta ja ainutkertaisesta Helsingin Kulttuuritalon konsertista tulee toukokuussa 2027 kuluneeksi tasan 60 vuotta. Merkkivuoden…"
+      "description_long": "Room Full Of Hendrix juhlistaa Jimi Hendrixin Suomen-vierailun 60-vuotispäivää jatkamalla ’60 Years Of Jimi Hendrix’ -juhlakiertuetta keväällä 2027. Kitaralegenda Jimi Hendrixin historiallisesta ja ainutkertaisesta Helsingin Kulttuuritalon konsertista tulee toukokuussa 2027 kuluneeksi tasan 60 vuotta. Merkkivuoden kunniaksi yleisön ja median ylistämä Room Full Of Hendrix jatkaa syksyllä alkanutta ’60 Years Of Jimi Hendrix’-juhlakiertuetta keväällä 2027. Alkuperäisen Jimi Hendrix Experience -trion tavoin voimatrion tehoon luottavassa yhtyeessä soittavat Juho \"Kihara\" Pitkänen (kitara ja laulu), Hannu Sormunen (basso ja laulu) sekä Jarkko Rantanen (rummut ja taustalaulu). Menestyksekkäitä loppuunmyytyjä kiertueita tehnyt kolmikko tarjoaa aistillista bluespsykedeliaa ja hikisen rock-spektaakkelin, jossa autenttinen äänimaailma, visuaalisuus ja jopa aidot suitsukkeet vievät yleisön suoraan 1960-luvun lopun klubitunnelmaan. Aikataulu:Ovet 18.00Showtime 19.00",
+      "description": "Room Full Of Hendrix juhlistaa Jimi Hendrixin Suomen-vierailun 60-vuotispäivää jatkamalla ’60 Years Of Jimi Hendrix’ -juhlakiertuetta keväällä 2027. Kitaralegenda Jimi Hendrixin historiallisesta ja ainutkertaisesta Helsingin Kulttuuritalon konsertista tulee toukokuussa 2027 kuluneeksi tasan 60 vuotta. Merkkivuoden…",
+      "slug": "room-full-of-hendrix-2027-02-13"
     },
     {
       "id": "121072",
@@ -117,7 +125,9 @@
       "food": false,
       "door_price": "25 €",
       "showtime": "22:00",
-      "description": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Lokakuun alussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Savonlinnan syksy saa kaivattua lämpöä, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin.…"
+      "description_long": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Lokakuun alussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Savonlinnan syksy saa kaivattua lämpöä, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin. Tämä ilta ei ole ujostelijoille – luvassa on naurua, hikinen tanssilattia ja räävitöntä meininkiä!",
+      "description": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Lokakuun alussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Savonlinnan syksy saa kaivattua lämpöä, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin.…",
+      "slug": "petri-nygard-2027-02-19"
     },
     {
       "id": "120592",
@@ -141,7 +151,9 @@
       "food": true,
       "door_price": "35,00 €",
       "showtime": "21:00",
-      "description": ""
+      "description_long": "",
+      "description": "",
+      "slug": "sara-2027-02-20"
     },
     {
       "id": "122194",
@@ -164,7 +176,9 @@
       "food": true,
       "door_price": "39,50 €",
       "showtime": "21:00",
-      "description": "Miljoonasade kiertää keväällä Suomen klubeja. Syksyllä 2027 Jyväskylässä saa ensi-illan Lelukaupan häät -musikaali. Suomen ainoa Miljoonasade-bändi päätti sunnuntaina 22. marraskuuta Lapsuuden sankarit -konserttisalikiertueensa loppuunmyytyyn Turun Logomoon. Rundin 20 keikalle osallistui yhteensä 12 000 katsojaa ja…"
+      "description_long": "Miljoonasade kiertää keväällä Suomen klubeja. Syksyllä 2027 Jyväskylässä saa ensi-illan Lelukaupan häät -musikaali. Suomen ainoa Miljoonasade-bändi päätti sunnuntaina 22. marraskuuta Lapsuuden sankarit -konserttisalikiertueensa loppuunmyytyyn Turun Logomoon. Rundin 20 keikalle osallistui yhteensä 12 000 katsojaa ja keikoista 13 myytiin loppuun. – Kiertueella oli yleisön poikkeuksellisen lämmin osallistuminen konsertteihin. Jokainen keikka päättyi aplodeihin seisaaltaan, lavalle lensi pehmoleluja kasarimalliin ja some kukki, Heikki Salo hymyilee. Suomirockin kruununjalokiven loisto jatkuu maaliskuussa 2027, kun erittäin vahvasti elävä rockyhtye suuntaa keikoille klubiympäristöihin. Sateentekijät-kiertue alkaa Turusta 13. maaliskuuta ja jatkuu toukokuulle asti. – Tulemme etsimään ja esittämään niitä hienoja Miljoonasade-biisejä, jotka jostain syystä ovat jääneet taka-alalle tai joita ei ole voitu vaikkapa viimeisimmällä kiertueella soittaa - niitähän riittää. Ja tietysti menobiisit ja hitit messiin, Salo lupaa.",
+      "description": "Miljoonasade kiertää keväällä Suomen klubeja. Syksyllä 2027 Jyväskylässä saa ensi-illan Lelukaupan häät -musikaali. Suomen ainoa Miljoonasade-bändi päätti sunnuntaina 22. marraskuuta Lapsuuden sankarit -konserttisalikiertueensa loppuunmyytyyn Turun Logomoon. Rundin 20 keikalle osallistui yhteensä 12 000 katsojaa ja…",
+      "slug": "miljoonasade-2027-03-19"
     },
     {
       "id": "122537",
@@ -187,7 +201,9 @@
       "venue": "House of Olaf",
       "food": true,
       "door_price": "39,50 €",
-      "description": "Lokakuussa 2026 ilmestynyt Resodance-albumi vie Turmion Kätilöt Suomen keikkalavoille. Esiintymiset liittyvät bändin 12. studioalbumiin, joka ilmestyi 23. lokakuuta. Resodance-pitkäsoitolla Turmion Kätilöt vie tunnistettavan tyylinsä sähköiseen ääripisteeseen, jota edustaa myös heinäkuun lopussa ilmestynyt single…"
+      "description_long": "Lokakuussa 2026 ilmestynyt Resodance-albumi vie Turmion Kätilöt Suomen keikkalavoille. Esiintymiset liittyvät bändin 12. studioalbumiin, joka ilmestyi 23. lokakuuta. Resodance-pitkäsoitolla Turmion Kätilöt vie tunnistettavan tyylinsä sähköiseen ääripisteeseen, jota edustaa myös heinäkuun lopussa ilmestynyt single Raivotarjonta. – Raivotarjonta ei etene – se hengittää. Levottomien rytmien ja riisuttujen harmonioiden varaan rakentuva kappale ammentaa vaikutteita 1990-luvun lopun ja 2000-luvun alun kylmästä ja armottomasta konemusiikista, jossa yksinkertaisuus muuttuu murskaavaksi jännitteen, kontrastien ja puhtaan painon kautta, Turmion Kätilöt -solisti MC Raaka Pee kuvailee. Uunituore single Lunastakaa jatkaa Kätilöille ominaista kieron mustan huumorin, raskaan industrial metalin ja elektronisen sykkeen loistavaa yhteiseloa. – Lunastakaa-sanoitus syntyi uutisjutuista, jotka käsittelivät vallan väärinkäyttöä ja hyväksikäyttöä sekä kysymyksiä siitä, kuinka pahasti ihminen voidaan rikkoa ja voiko tapahtuneelle koskaan saada oikeutta tai hyvitystä. Myöhemmin joku löysi sanoituksesta myös itseironisemman tulkinnan: artistit muuttavat itsensä hyödykkeiksi rahan, näkyvyyden tai hyväksynnän vastineeksi. Se sopii tähän maailmaan pelottavan hyvin, viisun sanoittanut toinen laulaja Shag-U toteaa. Basic ticket price at the door: 39,50 €",
+      "description": "Lokakuussa 2026 ilmestynyt Resodance-albumi vie Turmion Kätilöt Suomen keikkalavoille. Esiintymiset liittyvät bändin 12. studioalbumiin, joka ilmestyi 23. lokakuuta. Resodance-pitkäsoitolla Turmion Kätilöt vie tunnistettavan tyylinsä sähköiseen ääripisteeseen, jota edustaa myös heinäkuun lopussa ilmestynyt single…",
+      "slug": "turmion-katilot-2027-03-25"
     },
     {
       "id": "121933",
@@ -212,7 +228,9 @@
       "food": true,
       "door_price": "33 €",
       "showtime": "20:00",
-      "description": "Punkrock-yhtye Huora ja räppiä heviriffeihin yhdistelevä Lähiöbotox lähtevät kymmenen keikkaa käsittävälle yhteiskiertueelle alkuvuodesta 2027. Lauantaina 20. helmikuuta Turun Teatrosta käynnistyvällä kiertueella juhlistetaan molempien yhtyeiden alkuvuodesta ilmestyviä uusia albumeita, ja jokaisena iltana kuullaan…"
+      "description_long": "Punkrock-yhtye Huora ja räppiä heviriffeihin yhdistelevä Lähiöbotox lähtevät kymmenen keikkaa käsittävälle yhteiskiertueelle alkuvuodesta 2027. Lauantaina 20. helmikuuta Turun Teatrosta käynnistyvällä kiertueella juhlistetaan molempien yhtyeiden alkuvuodesta ilmestyviä uusia albumeita, ja jokaisena iltana kuullaan kummaltakin bändiltä täysimittainen keikka. Aiemmin julkistettu Helsingin Tavastian keikka perjantaina 26. helmikuuta myytiin nopeasti loppuun, ja suuren kysynnän vuoksi yhtyeet esiintyvät Tavastialla myös seuraavana iltana, lauantaina 27. helmikuuta. lokakuuta klo 9. Räyhäkkäästi riffittelevä ja kantaaottava Huora on yksi maamme energisimmistä livebändeistä. Bändin edellinen albumi \"Neljä Huolenaikaa\" nousi listojen kärkikahinoihin ja sai kevään 2025 Emma-gaalassa peräti kolme Emma-ehdokkuutta. Yhtye odottaa alkavaa kiertuetta malttamattomana: ”Musiikin tekeminen on parasta mitä voi aikuisena ystävien kesken tehdä. Ja ryyppääminen. Ja keikkabussissa ryyppääminen. Ja Lähiöbotoxin kanssa ryyp… Me ja Botoxit päästään pitkästä aikaa soittamaan teille ne biisit, jotka jo osaatte, sekä ne uudet rallit, joita ollaan molemmat väsätty. Lämpimästi tervetuloa moshaamaan huolet helvettiin, luvassa on alkuvuoden kovimmat bileet! 🔥🫶🏻” Kiertueen toisena kärkinimenä nähtävä Lähiöbotox tunnetaan niin ikään hurjasta live-energiastaan. Yhtyeen nousua on siivittänyt ahkeran keikkailun ohella Ylen kanavilla ensi-iltansa saanut African Metal Tour -dokumenttisarja. Räpin ja metallin raja-aitoja kaatava bändi on huomioitu myös Emma-ehdokkuuksilla sekä Vuoden metalli -palkinnolla vuoden…",
+      "description": "Punkrock-yhtye Huora ja räppiä heviriffeihin yhdistelevä Lähiöbotox lähtevät kymmenen keikkaa käsittävälle yhteiskiertueelle alkuvuodesta 2027. Lauantaina 20. helmikuuta Turun Teatrosta käynnistyvällä kiertueella juhlistetaan molempien yhtyeiden alkuvuodesta ilmestyviä uusia albumeita, ja jokaisena iltana kuullaan…",
+      "slug": "huora-lahiobotox-2027-04-02"
     },
     {
       "id": "122052",
@@ -234,8 +252,10 @@
       "venue": "House of Olaf",
       "food": true,
       "door_price": "36,50 €",
+      "description_long": "Pariisin Kevät julkaisee pian albumillisen uutta musiikkia ja starttaa levynjulkistuskiertueen maaliskuussa. Yhdeksättä albumiaan  parhaillaan valmisteleva yhtye on luonut omaa, unenomaista musiikillista maailmaansa jo vuodesta 2007. Melankolisella, mutta tanssittavalla musiikillaan heti ensimmäisistä hiteistä alkaen vakuuttanut Pariisin Kevät on pitänyt kuuntelijoita otteessaan erityisesti solisti Arto Tuunelan omaleimaisen lyriikan avulla. Uudistumiskykyinen ja silti ajaton Pariisin Kevät on palkittu lukuisia kertoja ja vakiinnuttanut samalla asemansa kotimaisella musiikkikentällä. Yhtye on myös suvereeni livebändi, jonka keikat ilahduttavat edelleen välittömyydellään ja sähköisyydellään. Tulevalla levynjulkistuskiertueella kuullaan luonnollisesti uutta musiikkia kuitenkaan mittavan uran varrelta muistettavia hittejä unohtamatta. \"Aloitettiin syyskuun 1. päivä albumin äänitykset ja sovittiin, että kolmen kuukauden päästä ollaan valmiita. Nyt, kolme kuukautta myöhemmin, ollaan lähes valmiita, yhä jotakuinkin järjissämme ja ennen muuta innoissamme uudesta musiikista. Ihanaa päästä soittamaan uusia biisejä pian!\" kertoo Arto Tuunela. Yhtyeen kevätkiertue starttaa Tavastialta 19.3. ja jatkuu aina vappuun saakka kattaen Suomen tärkeimmät venuet ja kaupungit Savonlinnasta Seinäjoelle ja Oulusta Vihtiin. joulukuuta klo 9. Pariisin Kevät on Arto Tuunela, Artturi Taira, Ilari Kivelä ja Antti Pouta.",
       "description": "Pariisin Kevät julkaisee pian albumillisen uutta musiikkia ja starttaa levynjulkistuskiertueen maaliskuussa. Yhdeksättä albumiaan  parhaillaan valmisteleva yhtye on luonut omaa, unenomaista musiikillista maailmaansa jo vuodesta 2007. Melankolisella, mutta tanssittavalla musiikillaan heti ensimmäisistä hiteistä alkaen…",
-      "showtime": "21:00"
+      "showtime": "21:00",
+      "slug": "pariisin-kevat-2027-04-16"
     },
     {
       "id": "121996",
@@ -259,7 +279,9 @@
       "food": true,
       "door_price": "39,50 €",
       "showtime": "20:00",
-      "description": "Noora Louhimo julkaisee uuden albuminsa keväällä 2027 ja juhlistaa 20-vuotista laulajan uraansa Inner Goddess -kevätkiertueellaan ympäri Suomen!"
+      "description_long": "Noora Louhimo julkaisee uuden albuminsa keväällä 2027 ja juhlistaa 20-vuotista laulajan uraansa Inner Goddess -kevätkiertueellaan ympäri Suomen! Louhimon maaliskuussa 2027 julkaistavalla albumilla teemana on  voimaantuminen, elämänilo sekä rohkeus mennä kohti pelkoja ja unelmia. Nämä teemat ovat läsnä myös keikkalavoilla – tarjolla on musiikillisesti monipuolinen, ihmisläheinen ja iloa räiskyvä show, jossa Noora lennättää uskomattoman äänensä voimalla sinut uusiin sfääreihin. Louhimon yhdessä kitaristi-tuottaja Samuli Erkkilän kanssa kirjoittama ja tuottama albumi on Louhimon ensimmäinen pop-albumi, jolla hän tekee selväksi monipuolisuutensa laulajana, artistina ja säveltäjänä. Albumi on herkullinen yhdistelmä nostalgiaa, moderniutta, voimaa, herkkyyttä ja täyttä mahtipontista Noora Louhimoa. Tämä jumalatar-energiaa ja voimaa uhkuva albumi ei jätä myöskään rock-musiikin ystäviä kylmäksi, sillä rock on aina vahvasti läsnä Louhimon musiikissa ja tekemisessä. Keikoilla kuullaan Louhimon uutta ja vanhaa tuotantoa sekä hänelle rakkaita kappaleita 20-vuotisen uransa varrelta kahdeksanhenkisen yhtyeensä säestyksellä. Lämpimästi tervetuloa!",
+      "description": "Noora Louhimo julkaisee uuden albuminsa keväällä 2027 ja juhlistaa 20-vuotista laulajan uraansa Inner Goddess -kevätkiertueellaan ympäri Suomen!",
+      "slug": "noora-louhimo-2027-04-23"
     },
     {
       "id": "122580",
@@ -282,8 +304,10 @@
       "venue": "House of Olaf",
       "food": true,
       "door_price": "38 €",
+      "description_long": "Yksi Suomen palkituimmista lauluntekijöistä tekee levynjulkaisukiertueen hänen maaliskuussa julkaistavan Moi moi Marjatta -nimisen albuminsa tiimoilta. Kiertueella kuullaan lauluja uudelta levyltä sekä suurimpia hittejä 25-vuotisen uran varrelta. basso - Harri Rantanenkoskettimet - Janne Puurtinenkitara - Varre Vartiainen, Peter Engbergrummut - Juha Räsänen",
       "description": "Yksi Suomen palkituimmista lauluntekijöistä tekee levynjulkaisukiertueen hänen maaliskuussa julkaistavan Moi moi Marjatta -nimisen albuminsa tiimoilta. Kiertueella kuullaan lauluja uudelta levyltä sekä suurimpia hittejä 25-vuotisen uran varrelta. basso - Harri Rantanenkoskettimet - Janne Puurtinenkitara - Varre…",
-      "showtime": "21:00"
+      "showtime": "21:00",
+      "slug": "mariska-2027-04-24"
     },
     {
       "id": "122525",
@@ -305,8 +329,10 @@
       "venue": "House of Olaf",
       "food": false,
       "door_price": "32,50 €",
+      "description_long": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 - edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
       "description": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 - edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
-      "showtime": "22:00"
+      "showtime": "22:00",
+      "slug": "olga-2027-07-23"
     },
     {
       "id": "olavinlinna-2027-08-13",
@@ -326,7 +352,8 @@
       "image": "https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b9470f2d-d985-4273-be2a-6d91bbaea0ea/LiveAtOlavinlinna_Sonata_1080x1350_Light.jpg?format=1000w",
       "venue": "Olavinlinna",
       "description": "",
-      "subtitle": ""
+      "subtitle": "",
+      "slug": "sonata-arctica-stratovarius-2027-08-13"
     },
     {
       "id": "olavinlinna-2027-08-14",
@@ -347,7 +374,8 @@
       "venue": "Olavinlinna",
       "description": "Suomen kaikkien aikojen suosituimpiin laulaja-lauluntekijöihin lukeutuva J. Karjalainen viettää juhlavuotta. Juhlakesä 2027 -kiertueella kuullaan lauluja ja tulkintoja, jotka ovat vakiinnuttaneet paikkansa suomalaisessa äänimaisemassa.",
       "showtime": "17:45",
-      "subtitle": ""
+      "subtitle": "",
+      "slug": "j-karjalainen-2027-08-14"
     }
   ]
 }

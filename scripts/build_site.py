@@ -37,6 +37,9 @@ REDIRECTS = """# Vanhat Squarespace-osoitteet uusille paikoille
 /yhteys                           /#yhteys        301
 /historia                         /#tarina        301
 /historia-1                       /#tarina        301
+
+# Menneen keikan sivu -> keikkalista (vain jos sivua ei enää ole)
+/keikat/*                         /#keikat        302
 """
 
 BANNER = (
@@ -73,45 +76,57 @@ def local_image(url: str, img_dir: Path) -> str:
     return f"img/{path.name}"
 
 
-def main() -> int:
-    artifact = "--artifact" in sys.argv
-    out = ROOT / ("artifact" if artifact else "site")
-    img_dir = out / "img"
-    img_dir.mkdir(parents=True, exist_ok=True)
-    page = (ROOT / "build" / "index.html").read_text("utf-8")
-
-    pattern = f"{SQS}|{TIK}" if artifact else SQS
-    urls = sorted(set(re.findall(pattern, page)), key=len, reverse=True)
-    used = set()
-    for u in urls:
+def localize(page: str, pattern: str, img_dir: Path, used: set, absolute: bool) -> str:
+    """Vaihtaa sivun kuvaosoitteet paikallisiksi (tuotannossa täysi osoite, jotta
+    kuvat toimivat myös alasivuilla, hakukoneissa ja somejaoissa)."""
+    for u in sorted(set(re.findall(pattern, page)), key=len, reverse=True):
         try:
             rel = local_image(u, img_dir)
         except Exception as e:  # kuva puuttuu -> jätetään alkuperäinen osoite
             print("ohitettu:", u, e)
             continue
         used.add(rel.split("/")[-1])
-        if not artifact:
-            # hakukoneiden ja somejakojen kuvat tarvitsevat täyden osoitteen
-            page = page.replace(f'content="{u}"', f'content="{SITE_URL}{rel}"')
-        page = page.replace(u, rel)
-    for old in img_dir.iterdir():  # poista kuvat, joita sivu ei enää käytä
-        if old.name not in used:
-            old.unlink()
+        page = page.replace(u, f"{SITE_URL}{rel}" if absolute else rel)
+    return page
 
+
+def main() -> int:
+    import shutil
+    artifact = "--artifact" in sys.argv
+    out = ROOT / ("artifact" if artifact else "site")
+    img_dir = out / "img"
+    img_dir.mkdir(parents=True, exist_ok=True)
+    pattern = f"{SQS}|{TIK}" if artifact else SQS
+    used = set()
+
+    page = localize((ROOT / "build" / "index.html").read_text("utf-8"), pattern, img_dir, used, not artifact)
+    pages = [SITE_URL]
     if artifact:
         page = page.replace("<body>", "<body>\n" + BANNER, 1)
         page = page.replace("header.top{position:fixed;inset:0 0 auto 0;",
                             "header.top{position:sticky;top:0;margin-bottom:-76px;", 1)
     else:
+        # keikkasivut rakennetaan joka kerta alusta, jolloin menneet poistuvat
+        kout = out / "keikat"
+        shutil.rmtree(kout, ignore_errors=True)
+        for src in sorted((ROOT / "build" / "keikat").glob("*/index.html")):
+            slug = src.parent.name
+            (kout / slug).mkdir(parents=True, exist_ok=True)
+            html_ = localize(src.read_text("utf-8"), pattern, img_dir, used, True)
+            (kout / slug / "index.html").write_text(html_, "utf-8")
+            pages.append(f"{SITE_URL}keikat/{slug}/")
         (out / "_redirects").write_text(REDIRECTS, "utf-8")
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
+        urls = "".join(f"<url><loc>{u}</loc><changefreq>daily</changefreq></url>" for u in pages)
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            f"<url><loc>{SITE_URL}</loc><changefreq>daily</changefreq></url></urlset>\n", "utf-8")
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', "utf-8")
     (out / "index.html").write_text(page, "utf-8")
+    for old in img_dir.iterdir():  # poista kuvat, joita mikään sivu ei enää käytä
+        if old.name not in used:
+            old.unlink()
     size = sum(p.stat().st_size for p in img_dir.iterdir())
-    print(f"{out.name}/: {len(used)} kuvaa ({size/1e6:.1f} MB)")
+    print(f"{out.name}/: {len(pages)} sivua, {len(used)} kuvaa ({size/1e6:.1f} MB)")
     return 0
 
 

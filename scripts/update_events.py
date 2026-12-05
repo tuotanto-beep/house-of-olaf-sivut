@@ -24,6 +24,8 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import event_pages
+
 VENUE_ID = "2864"
 VENUE_URL = "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864"
 BASE = "https://www.tiketti.fi"
@@ -79,6 +81,18 @@ def clean_text(raw: str) -> dict:
             paras.append(line)
     if paras and re.search(r"(HOUSE OF OLAF|House of Olafissa)\s.*\d{1,2}\.\d{1,2}\.\d{4}!?$", paras[0]):
         paras = paras[1:]  # otsikkorivi "ARTISTI House of Olafissa pe 1.1.2027!"
+    # Tiketin teksteistä puuttuu usein välilyönti lauseiden välistä ("klo 9.Vuonna")
+    paras = [re.sub(r"(?<=[a-zäöå0-9)][.!?])(?=[A-ZÄÖÅ])", " ", p) for p in paras]
+    # vanhentuneet myyntiinlähtölauseet pois ("Liput tulevat myyntiin torstaina 21.5. klo 9.")
+    onsale = r"(?:[^.!?]|\d\.)*\b\w*[Ll]iput\b(?:[^.!?]|\d\.)*\bmyyntiin\b(?:[^.!?]|\d\.)*?(?:klo\s*\d{1,2}(?:[.:]\d{2})?)?[.!?](?=\s|$)"
+    paras = [re.sub(onsale, "", p).strip() for p in paras]
+    paras = [re.sub(r"(^|(?<=[.!?]))\s*klo\s*\d{1,2}(?:[.:]\d{2})?\.(?=\s|$)", "", p).strip() for p in paras]
+    paras = [p for p in paras if len(p) > 40]
+    long = " ".join(paras[:8])
+    long = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", long, count=1, flags=re.I)
+    if len(long) > 1600:
+        long = long[:1600].rsplit(" ", 1)[0] + "…"
+    out["description_long"] = long
     desc = " ".join(paras[:2])
     # ensimmäinen lause on usein mainosotsikko "ARTISTI House of Olafissa pe 1.1.2027!"
     desc = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", desc, count=1, flags=re.I)
@@ -175,7 +189,7 @@ def json_ld(events: list) -> list:
             },
             "performer": {"@type": "PerformingGroup", "name": e["artist"]},
             "organizer": {"@type": "Organization", "name": "House of Olaf", "url": SITE_URL},
-            "url": e["url"],
+            "url": f"{SITE_URL}keikat/{e['slug']}/" if e.get("slug") else e["url"],
         }
         if e.get("image"):
             ld["image"] = [e["image"]]
@@ -221,6 +235,23 @@ def meta_tags(events: list) -> str:
     return "\n".join(tags)
 
 
+def analytics_snippet() -> str:
+    """Tilastotyökalun skripti data/site_config.json:n mukaan (tyhjä = ei seurantaa)."""
+    path = ROOT / "data" / "site_config.json"
+    if not path.exists():
+        return ""
+    cfg = json.loads(path.read_text("utf-8")).get("analytics", {})
+    prov = (cfg.get("provider") or "").lower()
+    if prov == "umami" and cfg.get("website_id"):
+        return (f'<script defer src="https://cloud.umami.is/script.js" '
+                f'data-website-id="{html.escape(cfg["website_id"])}"></script>')
+    if prov == "plausible":
+        return (f'<script defer data-domain="{html.escape(cfg.get("domain") or "houseofolaf.com")}" '
+                'src="https://plausible.io/js/script.js"></script>\n'
+                '<script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script>')
+    return ""
+
+
 def apply_overrides(events: list) -> None:
     path = ROOT / "data" / "overrides.json"
     if not path.exists():
@@ -241,6 +272,8 @@ def main() -> int:
         events += [e for e in manual if e["date"] >= today]
     apply_overrides(events)
     events.sort(key=lambda e: e["date"])
+    for e in events:
+        e["slug"] = event_pages.slugify(e)
 
     # "updated" = milloin keikkatiedot viimeksi muuttuivat. Jos mikään ei muuttunut,
     # vanha aika säilyy, jolloin repoon ei tule turhaa muutosta eikä Netlify julkaise turhaan.
@@ -261,12 +294,25 @@ def main() -> int:
     def safe(obj):
         return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
+    analytics = analytics_snippet()
+    lean = {"updated": stamp, "events": [{k: v for k, v in e.items() if k != "description_long"} for e in events]}
     page = (ROOT / "template.html").read_text("utf-8")
-    page = page.replace("/*__EVENTS__*/null", safe(payload))
+    page = page.replace("<!--__ANALYTICS__-->", analytics)
+    page = page.replace("/*__EVENTS__*/null", safe(lean))
     page = page.replace("/*__JSONLD__*/[]", safe(json_ld(events)))
     page = page.replace("<!--__META__-->", meta_tags(events))
     (ROOT / "build").mkdir(exist_ok=True)
     (ROOT / "build" / "index.html").write_text(page, "utf-8")
+
+    # keikkasivut: build/keikat/<slug>/index.html
+    import shutil
+    kdir = ROOT / "build" / "keikat"
+    shutil.rmtree(kdir, ignore_errors=True)
+    lds = json_ld(events)
+    for e, ld in zip(events, lds):
+        out = kdir / e["slug"]
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "index.html").write_text(event_pages.render(e, events, SITE_URL, analytics, ld), "utf-8")
     print(f"{len(events)} tulevaa tapahtumaa, päivitetty {payload['updated']}")
     return 0
 

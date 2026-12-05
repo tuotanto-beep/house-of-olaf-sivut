@@ -1,0 +1,8 @@
+{
+  "_ohje": "Tilastotyökalu. provider: \"umami\" tai \"plausible\". Umami: website_id Umamin asetuksista. Plausible: riittää provider ja domain. Tyhjä provider = ei seurantaa.",
+  "analytics": {
+    "provider": "",
+    "website_id": "",
+    "domain": "houseofolaf.com"
+  }
+}

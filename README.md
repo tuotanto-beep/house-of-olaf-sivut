@@ -8,6 +8,8 @@ muutoksen itsestään.
 |---|---|
 | `template.html` | Sivun ulkoasu ja toiminnallisuus. **Muokkaa tätä**, ei `site/index.html`:ää. |
 | `scripts/update_events.py` | Hakee keikat Tiketin House of Olaf -sivulta → `data/events.json` ja `build/index.html` |
+| `scripts/event_pages.py` | Keikkasivut `houseofolaf.com/keikat/<artisti>-<pvm>/` (oma otsikko, jakokuva, Google-tapahtumamerkintä, kalenterilinkki) |
+| `data/site_config.json` | Tilastotyökalun asetus (Umami tai Plausible). Tyhjä = ei seurantaa. |
 | `scripts/build_site.py` | Tekee julkaistavan sivun kansioon `site/` (kuvat, uudelleenohjaukset, sivukartta). `--artifact` tekee luonnoslinkin version. |
 | `data/manual_events.json` | Live at Olavinlinna -konsertit (Lippu.fi), ylläpidetään käsin |
 | `data/overrides.json` | Korjaukset Tiketin tietoihin tapahtuma-id:n mukaan (esim. showtime, artistin nimi) |
@@ -23,6 +25,19 @@ muutoksen itsestään.
    samalla. Menneet keikat poistuvat itsestään.
 
 Haun voi ajaa heti: GitHub → **Actions** → *Päivitä keikat Tiketistä* → **Run workflow**.
+
+## Keikkasivut
+
+Jokainen tuleva keikka saa automaattisesti oman sivun. Keikkakortin otsikko ja "Lue lisää"
+vievät sinne, Osta liput -nappi suoraan Tikettiin. Menneet keikat poistuvat ja niiden osoite
+ohjautuu keikkalistaan.
+
+## Tilastot
+
+Seuranta on evästeetön (ei evästebanneria). Sivun katselujen lisäksi kirjataan tapahtumat
+`Lippuklikki`, `Ruokailuklikki`, `Lahjakorttiklikki`, `Sahkopostiklikki` ja `Puhelinklikki`
+tiedoilla `paikka` (missä kohtaa sivua) ja `keikka` (artisti). Käyttöönotto: täytä
+`data/site_config.json` ja aja keikkahaku (tai odota seuraavaa ajastettua ajoa).
 
 ## Kausittaiset nostot (automaattiset)
 

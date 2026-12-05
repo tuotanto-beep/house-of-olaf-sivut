@@ -11,3 +11,6 @@
 /yhteys                           /#yhteys        301
 /historia                         /#tarina        301
 /historia-1                       /#tarina        301
+
+# Menneen keikan sivu -> keikkalista (vain jos sivua ei enää ole)
+/keikat/*                         /#keikat        302

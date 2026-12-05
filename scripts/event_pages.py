@@ -1,0 +1,256 @@
+"""Keikkakohtaiset sivut: houseofolaf.com/keikat/<artisti>-<pvm>/
+
+Kutsutaan update_events.py:stä. Jokainen tuleva keikka saa oman sivun, jolla on
+oma otsikko, jakokuva, Googlen tapahtumamerkintä, koko esittely, lippunappi,
+ruokailu, kalenterilinkki ja muut tulevat keikat. Menneiden keikkojen sivut
+poistuvat seuraavassa ajossa (build_site.py rakentaa kansion alusta).
+"""
+import datetime as dt
+import html
+import json
+import re
+import unicodedata
+from urllib.parse import quote
+
+DAYS = ["ma", "ti", "ke", "to", "pe", "la", "su"]
+DAYS_LONG = ["Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai", "Sunnuntai"]
+STATUS = {"few": "Vähän lippuja jäljellä", "last": "Viimeiset liput", "soldout": "Loppuunmyyty"}
+LOGO = ("https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/"
+        "b2a0dbce-c937-461b-8488-a9dde7f5d073/HofO_rough.png?format=300w")
+FOOD_URL = "https://www.tiketti.fi/house-of-olaf-ruokailut"
+a = html.escape
+
+
+def slugify(e: dict) -> str:
+    s = unicodedata.normalize("NFKD", e["artist"].lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:50].strip("-")
+    return f"{s or 'keikka'}-{e['date']}"
+
+
+def tix(url: str, place: str) -> str:
+    if not re.search(r"tiketti\.fi|lippu\.fi", url or ""):
+        return url
+    return url + ("&" if "?" in url else "?") + f"utm_source=houseofolaf&utm_medium=referral&utm_campaign={place}"
+
+
+def fi_date(d: str, long=False) -> str:
+    x = dt.date.fromisoformat(d)
+    day = (DAYS_LONG if long else DAYS)[x.weekday()]
+    return f"{day} {x.day}.{x.month}.{x.year}"
+
+
+def ics_link(e: dict, url: str) -> str:
+    """Kalenteritiedosto data-linkkinä (ei vaadi palvelinta)."""
+    d = dt.date.fromisoformat(e["date"])
+    t = e.get("showtime") or e.get("doors") or "20:00"
+    h, m = map(int, t.split(":"))
+    start = f"{d:%Y%m%d}T{h:02d}{m:02d}00"
+    end_h = min(h + 3, 23)
+    end = f"{d:%Y%m%d}T{end_h:02d}{m:02d}00"
+    loc = "Olavinlinna, Savonlinna" if e.get("venue") == "Olavinlinna" else "House of Olaf, Asemantie 19, 57100 Savonlinna"
+    ics = "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//House of Olaf//keikat//FI",
+        "BEGIN:VEVENT", f"UID:{slugify(e)}@houseofolaf.com",
+        f"DTSTAMP:{dt.datetime.utcnow():%Y%m%dT%H%M%SZ}",
+        f"DTSTART;TZID=Europe/Helsinki:{start}", f"DTEND;TZID=Europe/Helsinki:{end}",
+        f"SUMMARY:{e['artist']} – {e.get('venue') or 'House of Olaf'}",
+        f"LOCATION:{loc}", f"DESCRIPTION:Liput: {e['url']}\\nLisätietoja: {url}", f"URL:{url}",
+        "END:VEVENT", "END:VCALENDAR", ""])
+    return "data:text/calendar;charset=utf-8," + quote(ics)
+
+
+CSS = """
+:root{--ink:#0d0b0a;--ink-2:#17130f;--paper:#f4ece1;--muted:#b5a898;--line:rgba(244,236,225,.14);--copper:#e8873a;--copper-hi:#ffb066;--warn:#f2c14e;--hot:#ff5b3a;--display:"Anton",Impact,sans-serif;--body:"Archivo",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{overflow-x:clip}
+body{background:var(--ink);color:var(--paper);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--copper-hi);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(13,11,10,.9);backdrop-filter:blur(12px)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:1rem}
+.nav img{height:54px;width:auto}
+.nav a.back{font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;opacity:.85}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:800 .95rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:1.05em 1.6em;border-radius:999px;border:1.5px solid transparent;cursor:pointer;background:none;color:var(--paper)}
+.btn-primary{background:var(--copper);color:var(--ink);box-shadow:0 10px 40px -10px rgba(232,135,58,.8)}
+.btn-primary:hover{background:var(--copper-hi)}
+.btn-ghost{border-color:var(--line)}.btn-ghost:hover{border-color:var(--paper)}
+.btn[aria-disabled=true]{background:#2a241f;color:#b9ad9f;border:1px dashed #5a4f45;box-shadow:none;pointer-events:none}
+.hero{padding:clamp(32px,6vw,72px) 0;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+.poster{border-radius:14px;overflow:hidden;box-shadow:0 40px 80px -30px #000;border:1px solid var(--line)}
+.eyebrow{font-weight:800;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--copper)}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1.02;font-size:clamp(2.8rem,7vw,5.2rem);margin:.35rem 0 .3rem;text-wrap:balance}
+.sub{color:var(--muted);font-size:1.15rem;margin-bottom:1.2rem}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1.2rem 0 1.6rem}
+.fact{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+.fact small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fact b{font-size:1.1rem}
+.status{display:inline-block;margin-bottom:1rem;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:.45em .9em;border-radius:999px;background:var(--warn);color:var(--ink)}
+.status.soldout{background:transparent;color:var(--hot);border:2px solid var(--hot)}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.cta .btn-primary{font-size:1.05rem;padding:1.15em 2em}
+.small-links{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:1.2rem}
+.small-links a,.small-links button{font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
+.small-links a:hover,.small-links button:hover{text-decoration:underline}
+.trust{font-size:.85rem;color:var(--muted);margin-top:1rem}
+section{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
+h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(2rem,4vw,3rem);line-height:1.05;margin-bottom:1.2rem}
+.desc p{max-width:68ch;color:#e6ddd2}
+.desc p+p{margin-top:.9rem}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.info div{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem}
+.info h3{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--copper);margin-bottom:.4rem}
+.info p{font-size:.95rem;color:#d9cfc3}
+.info a{color:var(--copper-hi)}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.more a{display:block;background:var(--ink-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;transition:border-color .2s,transform .2s}
+.more a:hover{border-color:var(--copper);transform:translateY(-3px)}
+.more img{aspect-ratio:768/470;object-fit:cover;width:100%}
+.more div{padding:.8rem 1rem}
+.more small{color:var(--copper-hi);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.75rem}
+.more strong{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.4rem;line-height:1.1}
+footer{border-top:1px solid var(--line);padding:40px 0 110px;color:#9b8f81;font-size:.9rem}
+footer a{color:#cfc4b6}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 4vw calc(.75rem + env(safe-area-inset-bottom));background:rgba(13,11,10,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.mbar strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+.mbar small{color:var(--copper);font-weight:800;letter-spacing:.12em;font-size:.7rem;text-transform:uppercase}
+.mbar .btn{padding:.85em 1.2em;font-size:.8rem}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.info{grid-template-columns:1fr}.mbar{display:flex}}
+@media(max-width:420px){.facts{grid-template-columns:1fr}}
+"""
+
+TRACK_JS = """
+document.addEventListener("click",function(ev){var a=ev.target.closest("a[href]");if(!a)return;var h=a.href,n=null;
+if(/tiketti\\.fi\\/.*(ruokailu|burger)/.test(h))n="Ruokailuklikki";else if(/lahjakortti/.test(h))n="Lahjakorttiklikki";
+else if(/tiketti\\.fi|lippu\\.fi/.test(h))n="Lippuklikki";else if(h.indexOf("mailto:")===0)n="Sahkopostiklikki";else if(h.indexOf("tel:")===0)n="Puhelinklikki";
+if(!n)return;var m=h.match(/utm_campaign=([^&]+)/),p={paikka:m?m[1]:"muu",keikka:a.getAttribute("data-keikka")||""};
+try{if(window.umami)umami.track(n,p);else if(window.plausible)plausible(n,{props:p});}catch(e){}});
+"""
+
+
+def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: dict) -> str:
+    url = f"{site_url}keikat/{e['slug']}/"
+    venue = e.get("venue") or "House of Olaf"
+    when = fi_date(e["date"], long=True)
+    sold = e.get("status") == "soldout"
+    st = STATUS.get(e.get("status"))
+    price = (e.get("price") or "").replace("alk. ", "alk. ")
+    title = f"{e['artist']} – {venue}, Savonlinna {fi_date(e['date'])}"
+    meta_desc = (e.get("description") or f"{e['artist']} {venue}ssa {when}. Osta liput Tiketistä.")[:300]
+    img = e.get("image") or ""
+    kk = a(e["artist"])
+
+    facts = [("Päivä", when)]
+    if e.get("doors"):
+        facts.append(("Ovet", e["doors"]))
+    if e.get("showtime"):
+        facts.append(("Show", e["showtime"]))
+    if price:
+        facts.append(("Liput", price + (f" (ovelta {e['door_price']})" if e.get("door_price") else "")))
+    if e.get("age"):
+        facts.append(("Ikäraja", e["age"]))
+    facts.append(("Paikka", venue))
+    facts_html = "".join(f'<div class="fact"><small>{a(k)}</small><b>{a(v)}</b></div>' for k, v in facts)
+
+    desc = e.get("description_long") or e.get("description") or ""
+    paras = [p.strip() for p in re.split(r"(?<=[.!?])\s{1,}(?=[A-ZÄÖÅ0-9])", desc) if p.strip()]
+    chunks, cur = [], ""
+    for p in paras:  # kootaan 2–3 lauseen kappaleiksi
+        cur = (cur + " " + p).strip()
+        if len(cur) > 260:
+            chunks.append(cur)
+            cur = ""
+    if cur:
+        chunks.append(cur)
+    desc_html = "".join(f"<p>{a(c)}</p>" for c in chunks)
+
+    others = [x for x in events if x is not e and x.get("status") != "soldout"][:4]
+    more_html = "".join(
+        f'<a href="/keikat/{a(x["slug"])}/"><img src="{a(x.get("image") or "")}" alt="{a(x["artist"])}" loading="lazy">'
+        f'<div><small>{a(fi_date(x["date"]))}</small><strong>{a(x["artist"])}</strong></div></a>'
+        for x in others)
+
+    buy_label = "Loppuunmyyty" if sold else ("Osta liput (Lippu.fi)" if "lippu.fi" in e["url"] else "Osta liput")
+    buy_attr = ' aria-disabled="true"' if sold else ""
+    food = (f'<a href="{a(tix(FOOD_URL, "keikkasivu-ruoka"))}" target="_blank" rel="noopener" data-keikka="{kk}">'
+            f'Varaa burger-ateria 19,90 € ennakkoon</a>') if e.get("food") else ""
+    ld = json.dumps(json_ld_one, ensure_ascii=False).replace("</", "<\\/")
+    sub = f'<p class="sub">{a(e["subtitle"])}</p>' if e.get("subtitle") else ""
+    status = f'<span class="status{" soldout" if sold else ""}">{a(st)}</span>' if st else ""
+    vend = "Lippu.fi" if "lippu.fi" in e["url"] else "Tiketti.fi"
+
+    return f"""<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{a(title)}</title>
+<meta name="description" content="{a(meta_desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fi_FI">
+<meta property="og:site_name" content="House of Olaf">
+<meta property="og:title" content="{a(title)}">
+<meta property="og:description" content="{a(meta_desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{a(img)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{ld}</script>
+{analytics}
+<style>{CSS}</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="/" aria-label="House of Olaf etusivu"><img src="{LOGO}" alt="House of Olaf"></a>
+  <a class="back" href="/#keikat">← Kaikki keikat</a>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="poster"><img src="{a(img)}" alt="{kk}" width="768" height="470"></div>
+    <div>
+      <p class="eyebrow">{a(venue)} · Savonlinna</p>
+      <h1>{kk}</h1>
+      {sub}
+      {status}
+      <div class="facts">{facts_html}</div>
+      <div class="cta">
+        <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{buy_label} →</a>
+      </div>
+      <div class="small-links">
+        {food}
+        <a href="{ics_link(e, url)}" download="{a(e['slug'])}.ics">Lisää kalenteriin</a>
+        <button type="button" id="share">Jaa keikka</button>
+      </div>
+      <p class="trust">Virallinen lipunmyynti: {vend}</p>
+    </div>
+  </div>
+  {f'<section class="desc"><h2>Keikasta</h2>{desc_html}</section>' if desc_html else ""}
+  <section>
+    <h2>Hyvä tietää</h2>
+    <div class="info">
+      <div><h3>Sijainti</h3><p>{"Olavinlinna, Savonlinna" if venue == "Olavinlinna" else "House of Olaf, Asemantie 19, 57100 Savonlinna. Pihassa runsaasti parkkitilaa."}<br>
+        <a href="https://maps.google.com/?q={quote("Olavinlinna, Savonlinna" if venue == "Olavinlinna" else "House of Olaf, Asemantie 19, 57100 Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a></p></div>
+      <div><h3>Esteettömyys</h3><p>Esteetön sisäänkäynti ja WC. Avustajat pääsääntöisesti maksutta. <a href="/#info">Lue lisää →</a></p></div>
+      <div><h3>Ryhmät</h3><p>Isot ryhmät ja ruoka + keikka -paketit: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a></p></div>
+    </div>
+  </section>
+  {f'<section><h2>Muut tulevat keikat</h2><div class="more">{more_html}</div></section>' if more_html else ""}
+</main>
+<footer><div class="wrap">House of Olaf · Asemantie 19, 57100 Savonlinna · <a href="/">houseofolaf.com</a> · <a href="https://www.instagram.com/house_of_olaf/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/houseofolaf" target="_blank" rel="noopener">Facebook</a></div></footer>
+<div class="mbar"><div><small>{a(fi_date(e["date"]))}</small><strong>{kk}</strong></div>
+  <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu-mbar'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{"Loppuunmyyty" if sold else "Liput"}</a></div>
+<script>
+{{
+const b=document.getElementById("share");
+b.addEventListener("click",async()=>{{const d={{title:document.title,url:"{url}"}};
+  try{{if(navigator.share){{await navigator.share(d);return}}await navigator.clipboard.writeText(d.url);b.textContent="Linkki kopioitu ✓"}}catch(e){{}}}});
+}}
+{TRACK_JS}
+</script>
+</body>
+</html>
+"""
