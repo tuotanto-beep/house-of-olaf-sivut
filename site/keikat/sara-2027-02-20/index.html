@@ -67,7 +67,8 @@ h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-heig
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 .cta .btn-primary{font-size:1.05rem;padding:1.15em 2em}
 .small-links{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:1.2rem}
-.small-links a,.small-links button{font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
+.notice{color:var(--warn);font-weight:700;margin:-.6rem 0 1rem}
+.small-links a,.small-links button{min-height:44px;display:inline-flex;align-items:center;font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
 .small-links a:hover,.small-links button:hover{text-decoration:underline}
 .trust{font-size:.85rem;color:var(--muted);margin-top:1rem}
 section{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
@@ -111,7 +112,8 @@ footer a{color:#cfc4b6}
       <h1>Sara</h1>
       
       
-      <div class="facts"><p class="when">Lauantai 20.2.2027 · ovet 20.00, SHOWTIME 21.00 · K-18</p><p class="price">Liput alk. 29,50 €, ovelta 35 €, jos lippuja on jäljellä</p></div>
+      
+      <div class="facts"><p class="when">Lauantai 20.2.2027 · Ovet 20.00 · SHOWTIME 21.00 · K-18</p><p class="price">Liput alk. 29,50 €, ovelta 35 €, jos lippuja on jäljellä</p></div>
       <p class="over" id="nextgig" hidden>Seuraava keikka: <a href="/keikat/miljoonasade-2027-03-19/">Miljoonasade pe 19.3.2027 →</a></p>
       <p class="over" id="over" hidden>Keikka on päättynyt. Seuraava keikka: <a href="/keikat/miljoonasade-2027-03-19/">Miljoonasade pe 19.3.2027 →</a></p>
       <p class="saving big" id="saving" hidden>Ennakkolippu <b>5,50 € halvemmalla</b> kuin ovelta</p>
@@ -121,14 +123,14 @@ footer a{color:#cfc4b6}
       </div>
       <div class="small-links">
         <span id="food"><a href="https://www.tiketti.fi/house-of-olaf-ruokailut?utm_source=houseofolaf&amp;utm_medium=referral&amp;utm_campaign=keikkasivu-ruoka" target="_blank" rel="noopener" data-keikka="Sara">Varaa burger-ateria 19,90 € ennakkoon</a></span>
-        <a href="data:text/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0AVERSION%3A2.0%0D%0APRODID%3A-//House%20of%20Olaf//keikat//FI%0D%0ABEGIN%3AVEVENT%0D%0AUID%3Asara-2027-02-20%40houseofolaf.com%0D%0ADTSTAMP%3A20260907T000000Z%0D%0ADTSTART%3BTZID%3DEurope/Helsinki%3A20270220T210000%0D%0ADTEND%3BTZID%3DEurope/Helsinki%3A20270220T230000%0D%0ASUMMARY%3ASara%20%E2%80%93%20House%20of%20Olaf%0D%0ALOCATION%3AHouse%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna%0D%0ADESCRIPTION%3ALiput%3A%20https%3A//www.tiketti.fi/sara-house-of-olaf-savonlinna-lippuja/120592%5CnLis%C3%A4tietoja%3A%20https%3A//houseofolaf.com/keikat/sara-2027-02-20/%0D%0AURL%3Ahttps%3A//houseofolaf.com/keikat/sara-2027-02-20/%0D%0AEND%3AVEVENT%0D%0AEND%3AVCALENDAR%0D%0A" download="sara-2027-02-20.ics">Lisää kalenteriin</a>
+        <a href="data:text/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0AVERSION%3A2.0%0D%0APRODID%3A-//House%20of%20Olaf//keikat//FI%0D%0ABEGIN%3AVEVENT%0D%0AUID%3Asara-2027-02-20%40houseofolaf.com%0D%0ADTSTAMP%3A20260907T000000Z%0D%0ADTSTART%3BTZID%3DEurope/Helsinki%3A20270220T210000%0D%0ADTEND%3BTZID%3DEurope/Helsinki%3A20270221T000000%0D%0ASUMMARY%3ASara%20%E2%80%93%20House%20of%20Olaf%0D%0ALOCATION%3AHouse%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna%0D%0ADESCRIPTION%3ALiput%3A%20https%3A//www.tiketti.fi/sara-house-of-olaf-savonlinna-lippuja/120592%5CnLis%C3%A4tietoja%3A%20https%3A//houseofolaf.com/keikat/sara-2027-02-20/%0D%0AURL%3Ahttps%3A//houseofolaf.com/keikat/sara-2027-02-20/%0D%0AEND%3AVEVENT%0D%0AEND%3AVCALENDAR%0D%0A" download="sara-2027-02-20.ics">Lisää kalenteriin</a>
         <button type="button" id="share">Jaa keikka</button>
       </div>
     </div>
   </div>
   
   <section class="info-line">
-    <p>House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>. <a href="https://maps.google.com/?q=House%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna" target="_blank" rel="noopener">Avaa kartalla →</a></p>
+    <p>Liput Tiketti.fi:stä ja R-kioskeilta, ovelta ennen keikkaa jos lippuja on jäljellä. House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>. <a href="https://maps.google.com/?q=House%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna" target="_blank" rel="noopener">Avaa kartalla →</a></p>
   </section>
   <section><h2>Muut tulevat keikat</h2><div class="more"><a href="/keikat/cledos-2026-12-05/"><img src="https://www.tiketti.fi/kuvat/EV120667_7_768x470_cledos_lauantai.jpg" alt="Cledos" loading="lazy"><div><small>la 5.12.2026</small><strong>Cledos</strong></div></a><a href="/keikat/viivi-2026-12-11/"><img src="https://www.tiketti.fi/kuvat/EV118360_7_768x470_.jpg" alt="VIIVI" loading="lazy"><div><small>pe 11.12.2026</small><strong>VIIVI</strong></div></a><a href="/keikat/julma-henri-2026-12-12/"><img src="https://www.tiketti.fi/kuvat/EV120778_7_768x470_julma_henritiketti.jpg" alt="Julma Henri" loading="lazy"><div><small>la 12.12.2026</small><strong>Julma Henri</strong></div></a><a href="/keikat/room-full-of-hendrix-2027-02-13/"><img src="https://www.tiketti.fi/kuvat/EV122958_7_768x470_image0.jpg" alt="Room Full of Hendrix" loading="lazy"><div><small>la 13.2.2027</small><strong>Room Full of Hendrix</strong></div></a></div></section>
 </main>
@@ -158,7 +160,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
       if(n>=doors){hide($("cta"));show_($("nextgig"));if(mbar)mbar.style.display="none";}}
     else if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);show_(saving,dl);
       dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+(D.price?" · ennakkoon "+D.price:"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
-    else{txt=n<show?"Ovet auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
+    else{txt=n<show?"Ovet ovat auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
       hide($("cta"),saving);show_(dl,$("nextgig"));if(mbar)mbar.style.display="none";
       dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
   }else if(D.sold){txt="Loppuunmyyty";hide(saving);}

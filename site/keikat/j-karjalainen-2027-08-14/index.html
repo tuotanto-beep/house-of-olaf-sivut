@@ -67,7 +67,8 @@ h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-heig
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 .cta .btn-primary{font-size:1.05rem;padding:1.15em 2em}
 .small-links{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:1.2rem}
-.small-links a,.small-links button{font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
+.notice{color:var(--warn);font-weight:700;margin:-.6rem 0 1rem}
+.small-links a,.small-links button{min-height:44px;display:inline-flex;align-items:center;font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
 .small-links a:hover,.small-links button:hover{text-decoration:underline}
 .trust{font-size:.85rem;color:var(--muted);margin-top:1rem}
 section{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
@@ -109,6 +110,7 @@ footer a{color:#cfc4b6}
       <img class="lao" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336">
       <span class="live-tag" id="live" hidden><i class="pulse"></i><span></span></span>
       <h1>J. Karjalainen</h1>
+      
       
       
       <div class="facts"><p class="when">Lauantai 14.8.2027 · klo 17.45 · Ikärajaton · Olavinlinna</p></div>
@@ -158,7 +160,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
       if(n>=doors){hide($("cta"));show_($("nextgig"));if(mbar)mbar.style.display="none";}}
     else if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);show_(saving,dl);
       dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+(D.price?" · ennakkoon "+D.price:"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
-    else{txt=n<show?"Ovet auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
+    else{txt=n<show?"Ovet ovat auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
       hide($("cta"),saving);show_(dl,$("nextgig"));if(mbar)mbar.style.display="none";
       dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
   }else if(D.sold){txt="Loppuunmyyty";hide(saving);}

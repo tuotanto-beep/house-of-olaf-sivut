@@ -46,8 +46,8 @@ def ics_link(e: dict, url: str) -> str:
     t = e.get("showtime") or e.get("doors") or "20:00"
     h, m = map(int, t.split(":"))
     start = f"{d:%Y%m%d}T{h:02d}{m:02d}00"
-    end_h = min(h + 3, 23)
-    end = f"{d:%Y%m%d}T{end_h:02d}{m:02d}00"
+    end_dt = dt.datetime(d.year, d.month, d.day, h, m) + dt.timedelta(hours=3)
+    end = f"{end_dt:%Y%m%dT%H%M%S}"
     loc = "Olavinlinna, Savonlinna" if e.get("venue") == "Olavinlinna" else "House of Olaf, Asemantie 19, 57100 Savonlinna"
     ics = "\r\n".join([
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//House of Olaf//keikat//FI",
@@ -108,7 +108,8 @@ h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-heig
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 .cta .btn-primary{font-size:1.05rem;padding:1.15em 2em}
 .small-links{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:1.2rem}
-.small-links a,.small-links button{font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
+.notice{color:var(--warn);font-weight:700;margin:-.6rem 0 1rem}
+.small-links a,.small-links button{min-height:44px;display:inline-flex;align-items:center;font:700 .9rem var(--body);color:var(--copper-hi);text-decoration:none;background:none;border:0;cursor:pointer;padding:.4rem 0}
 .small-links a:hover,.small-links button:hover{text-decoration:underline}
 .trust{font-size:.85rem;color:var(--muted);margin-top:1rem}
 section{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
@@ -159,7 +160,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
       if(n>=doors){hide($("cta"));show_($("nextgig"));if(mbar)mbar.style.display="none";}}
     else if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);show_(saving,dl);
       dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+(D.price?" · ennakkoon "+D.price:"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
-    else{txt=n<show?"Ovet auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
+    else{txt=n<show?"Ovet ovat auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
       hide($("cta"),saving);show_(dl,$("nextgig"));if(mbar)mbar.style.display="none";
       dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
   }else if(D.sold){txt="Loppuunmyyty";hide(saving);}
@@ -202,7 +203,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     tt = lambda t: (t or "").replace(":", ".")
     when_bits = [when]
     if e.get("doors"):
-        when_bits.append(f"ovet {tt(e['doors'])}" + (f", SHOWTIME {tt(e['showtime'])}" if e.get("showtime") else ""))
+        when_bits.append(f"Ovet {tt(e['doors'])}" + (f" · SHOWTIME {tt(e['showtime'])}" if e.get("showtime") else ""))
     elif e.get("showtime"):
         when_bits.append(f"klo {tt(e['showtime'])}")
     if e.get("age"):
@@ -249,7 +250,8 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
         info_html = ('Olavinlinna, Savonlinna. Kaikki konsertit ovat ikärajattomia. Liput ja lisätiedot Lippu.fi:stä. '
                      f'<a href="https://maps.google.com/?q={quote("Olavinlinna, Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a>')
     else:
-        info_html = ('House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. '
+        info_html = ('Liput Tiketti.fi:stä ja R-kioskeilta, ovelta ennen keikkaa jos lippuja on jäljellä. '
+                     'House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. '
                      'Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>. '
                      f'<a href="https://maps.google.com/?q={quote("House of Olaf, Asemantie 19, 57100 Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a>')
 
@@ -289,6 +291,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
       <span class="live-tag" id="live" hidden><i class="pulse"></i><span></span></span>
       <h1>{kk}</h1>
       {sub}
+      {f'<p class="notice">{a(e["notice"])}</p>' if e.get("notice") else ""}
       {status}
       <div class="facts">{facts_html}</div>
       <p class="over" id="nextgig" hidden>{f'Seuraava keikka: <a href="/keikat/{a(nxt["slug"])}/">{a(nxt["artist"])} {a(fi_date(nxt["date"]))} →</a>' if nxt else '<a href="/#keikat">Katso tulevat keikat →</a>'}</p>

@@ -20,5 +20,13 @@
     "_lahde": "Tiketti: Noora Louhimo Inner Goddess Tour",
     "artist": "Noora Louhimo",
     "subtitle": "Inner Goddess Tour"
+  },
+  "121072": {
+    "_lahde_notice": "Tiketti: tapahtuma siirtynyt 16.10.2026, liput käyvät, palautus 15.12.2026 mennessä",
+    "notice": "Siirretty keikka (alkuperäinen 16.10.2026): vanhat liput käyvät sellaisinaan. Palautus 15.12.2026 mennessä Tiketin lomakkeella."
+  },
+  "121933": {
+    "_lahde_subtitle": "Tiketti: Aikataulu Ovet 19:00, Lähiöbotox 20.00, Huora 21:30",
+    "subtitle": "Lähiöbotox klo 20.00 · Huora klo 21.30"
   }
 }

@@ -381,6 +381,14 @@ def main() -> int:
     page = page.replace("/*__EVENTS__*/null", safe(lean))
     page = page.replace("/*__JSONLD__*/[]", safe(json_ld(events)))
     page = page.replace("<!--__META__-->", meta_tags(events))
+    # kausittaiset valikkolinkit valmiiksi HTML:ään (ei sivun hyppimistä latauksessa); sama ehto kuin sivun JS:ssä
+    today_md = int(dt.datetime.now(TZ).strftime("%m%d"))
+    nav = ""
+    if 820 <= today_md <= 1215:
+        nav += '<li><a href="#pikkujoulut">Pikkujoulut</a></li>'
+    if 1115 <= today_md <= 1224:
+        nav += '<li><a href="#lahja">Lahjakortit</a></li>'
+    page = page.replace("<!--__NAV_SEASON__-->", nav)
     (ROOT / "build").mkdir(exist_ok=True)
     (ROOT / "build" / "index.html").write_text(page, "utf-8")
 

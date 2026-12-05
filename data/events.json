@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05 13:39",
+  "updated": "2026-12-05 19:47",
   "events": [
     {
       "id": "120667",
@@ -127,6 +127,7 @@
       "showtime": "22:00",
       "description_long": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Lokakuun alussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Savonlinnan syksy saa kaivattua lämpöä, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin. Tämä ilta ei ole ujostelijoille – luvassa on naurua, hikinen tanssilattia ja räävitöntä meininkiä!",
       "description": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Lokakuun alussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Savonlinnan syksy saa kaivattua lämpöä, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin.…",
+      "notice": "Siirretty keikka (alkuperäinen 16.10.2026): vanhat liput käyvät sellaisinaan. Palautus 15.12.2026 mennessä Tiketin lomakkeella.",
       "slug": "petri-nygard-2027-02-19"
     },
     {
@@ -211,7 +212,7 @@
       "date": "2027-04-02",
       "name": "Huora & Lähiöbotox",
       "artist": "Huora & Lähiöbotox",
-      "subtitle": "",
+      "subtitle": "Lähiöbotox klo 20.00 · Huora klo 21.30",
       "price": "alk. 28 €",
       "doors": "19:00",
       "age": "K-18",
