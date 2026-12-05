@@ -1,0 +1,10 @@
+# Netlify julkaisee kansion site/ sellaisenaan. Keikat päivittää GitHub Action
+# (.github/workflows/update-events.yml), joka tallentaa uuden sivun repoon.
+[build]
+  publish = "site"
+  command = ""
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

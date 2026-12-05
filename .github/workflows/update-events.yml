@@ -1,0 +1,35 @@
+# Hakee keikat Tiketistä kolmesti päivässä ja tallentaa muutokset repoon.
+# Netlify julkaisee sivun automaattisesti aina, kun repo muuttuu.
+name: Päivitä keikat Tiketistä
+
+on:
+  schedule:
+    - cron: "17 4,10,14 * * *"   # n. klo 6, 12 ja 16 Suomen aikaa
+  workflow_dispatch: {}          # "Run workflow" -nappi käsin ajoon
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hae keikat ja rakenna sivu
+        run: |
+          pip install --quiet pillow
+          python3 scripts/update_events.py
+          python3 scripts/build_site.py
+      - name: Tallenna muutokset
+        run: |
+          git add -A data site
+          if git diff --cached --quiet; then
+            echo "Ei muutoksia."; exit 0
+          fi
+          git config user.name "keikkabotti"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Keikat päivitetty Tiketistä"
+          git push

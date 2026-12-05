@@ -1,0 +1,43 @@
+[
+  {
+    "id": "olavinlinna-2027-08-13",
+    "source": "lippu.fi",
+    "series": "Live at Olavinlinna",
+    "date": "2027-08-13",
+    "name": "Live at Olavinlinna: Sonata Arctica & Stratovarius",
+    "artist": "Sonata Arctica & Stratovarius",
+    "price": "",
+    "doors": "",
+    "age": "Ikärajaton",
+    "status": "available",
+    "genres": [
+      "Metal/Heavy"
+    ],
+    "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22480304/",
+    "image": "https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b9470f2d-d985-4273-be2a-6d91bbaea0ea/LiveAtOlavinlinna_Sonata_1080x1350_Light.jpg?format=1000w",
+    "venue": "Olavinlinna",
+    "description": "",
+    "subtitle": ""
+  },
+  {
+    "id": "olavinlinna-2027-08-14",
+    "source": "lippu.fi",
+    "series": "Live at Olavinlinna",
+    "date": "2027-08-14",
+    "name": "Live at Olavinlinna: J. Karjalainen",
+    "artist": "J. Karjalainen",
+    "price": "",
+    "doors": "",
+    "age": "Ikärajaton",
+    "status": "available",
+    "genres": [
+      "Rock"
+    ],
+    "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22468360/",
+    "image": "https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1796196231486-U05OYMMHMWBXAXAKJISJ/IMG_7189.jpg?format=1000w",
+    "venue": "Olavinlinna",
+    "description": "Suomen kaikkien aikojen suosituimpiin laulaja-lauluntekijöihin lukeutuva J. Karjalainen viettää juhlavuotta. Juhlakesä 2027 -kiertueella kuullaan lauluja ja tulkintoja, jotka ovat vakiinnuttaneet paikkansa suomalaisessa äänimaisemassa.",
+    "showtime": "17:45",
+    "subtitle": ""
+  }
+]

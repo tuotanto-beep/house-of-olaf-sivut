@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Hakee House of Olafin tulevat keikat Tiketistä ja rakentaa sivun.
+
+Ajo:  python3 scripts/update_events.py
+Tuottaa:  data/events.json  ja  build/index.html  (template.html + keikkadata,
+hakukonemerkinnät ja jakokuvat). Julkaistava sivu tehdään sen jälkeen
+komennolla  python3 scripts/build_site.py  (kansio site/).
+
+Tiketin paikkasivu lataa kaiken tapahtumadatan yhdestä JSON-tiedostosta,
+jonka osoite (md5-tunniste) vaihtuu datan päivittyessä. Skripti lukee
+ensin paikkasivulta tämänhetkisen tunnisteen ja hakee sitten datan.
+
+Käsin ylläpidettävät tiedostot:
+- data/manual_events.json  Live at Olavinlinna -konsertit (Lippu.fi)
+- data/overrides.json      korjaukset Tiketin tietoihin tapahtuma-id:n mukaan
+                           (esim. showtime, artistin nimi, alaotsikko)
+"""
+import datetime as dt
+import html
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+VENUE_ID = "2864"
+VENUE_URL = "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864"
+BASE = "https://www.tiketti.fi"
+SITE_URL = "https://www.houseofolaf.com/"
+TZ = ZoneInfo("Europe/Helsinki")
+ROOT = Path(__file__).resolve().parent.parent
+UA = "Mozilla/5.0 (compatible; HouseOfOlafSiteBot/1.0)"
+
+INDICATOR = {"g": "available", "y": "few", "r": "last", "b": "soldout"}
+AVAILABILITY = {
+    "available": "https://schema.org/InStock",
+    "few": "https://schema.org/LimitedAvailability",
+    "last": "https://schema.org/LimitedAvailability",
+    "soldout": "https://schema.org/SoldOut",
+}
+VENUES = {
+    "House of Olaf": {"streetAddress": "Asemantie 19", "postalCode": "57100"},
+    "Olavinlinna": {"streetAddress": "Olavinlinna", "postalCode": "57130"},
+}
+
+
+def get(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+BOILER = re.compile(
+    r"^(Aikataulu|Ovet|Show|Liput|Lippu|Peruslippu|Tickets|Saavutettavuus|Esteettömyys|"
+    r"Accessibility|Tapahtuma on siirtynyt|Alkuperäiselle|Olaf Burger|\*\*\*|Ikäraja|Valitse|House of Olafissa on|Lipun ostaneiden)",
+    re.I,
+)
+
+
+def clean_text(raw: str) -> dict:
+    """Poimii Tiketin vapaatekstistä esittelyn, showtimen ja ovihinnan."""
+    t = raw.replace("\xa0", " ")
+    out = {"food": "Olaf Burger" in t}
+    m = re.search(r"(?:Peruslippu\s+)?ovel(?:la|ta)\s*:?\s*([\d]+(?:[.,]\d{1,2})?)\s*€", t, re.I)
+    if m:
+        out["door_price"] = m.group(1).replace(".", ",") + " €"
+    m = re.search(r"Show(?:time)?\s*(?:klo)?\s*:?\s*(\d{1,2}[:.]\d{2})", t, re.I)
+    if not m:  # "Aikataulu: Ovet 19:00 Lähiöbotox 20.00 ..." -> ensimmäinen aika ovien jälkeen
+        m = re.search(r"Ovet[^\d]{0,12}\d{1,2}[:.]\d{2}\D{1,60}?(\d{1,2}[:.]\d{2})", t)
+    if m:
+        out["showtime"] = m.group(1).replace(".", ":")
+    # Esittely: tavalliset kappaleet ilman vakiolauseita
+    paras = []
+    for line in t.split("\n"):
+        line = re.split(r"Saavutettavuus|Accessibility|Esteettömyys", line)[0].strip()
+        line = re.sub(r"Peruslippu ovel\w*:?\s*[\d.,]+\s*€\s*(,?\s*jos jäljellä\.?)?", "", line).strip()
+        if len(line) > 60 and not BOILER.match(line) and "€" not in line[:40]:
+            paras.append(line)
+    if paras and re.search(r"(HOUSE OF OLAF|House of Olafissa)\s.*\d{1,2}\.\d{1,2}\.\d{4}!?$", paras[0]):
+        paras = paras[1:]  # otsikkorivi "ARTISTI House of Olafissa pe 1.1.2027!"
+    desc = " ".join(paras[:2])
+    # ensimmäinen lause on usein mainosotsikko "ARTISTI House of Olafissa pe 1.1.2027!"
+    desc = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", desc, count=1, flags=re.I)
+    if len(desc) > 320:
+        desc = desc[:320].rsplit(" ", 1)[0] + "…"
+    out["description"] = desc
+    return out
+
+
+def split_name(name: str, short: str) -> tuple:
+    """'Room Full of Hendrix - 60 Years Of ...' -> ('Room Full of Hendrix', '60 Years Of ...')"""
+    if " - " in name:
+        a, b = name.split(" - ", 1)
+        return a.strip(), b.strip()
+    if short and short != name and name.startswith(short):
+        return short, name[len(short):].strip(" -–:")
+    return short or name, ""
+
+
+def fetch_tiketti() -> list:
+    page = get(VENUE_URL)
+    m = re.search(r'data_md5\s*=\s*"([0-9a-f]{32})"', page)
+    if not m:
+        raise RuntimeError("Tiketin datatunnistetta ei löytynyt paikkasivulta")
+    data = json.loads(get(f"{BASE}/tapahtumat/d/{m.group(1)}"))
+    keys = data["keys"]
+    genres = {}
+    for cat in data.get("tags", {}).get("1", {}).values():
+        for sid, s in (cat.get("styles") or {}).items():
+            genres[sid] = s["name"]
+
+    today = dt.datetime.now(TZ).date().isoformat()
+    events = []
+    for row in data["events"]:
+        e = dict(zip(keys, row))
+        if str(e["locationID"]) != VENUE_ID:
+            continue
+        if e["parentchild_typeID"] != "normal" or e["start_date"] < today:
+            continue
+        if "lahjakortti" in e["name"].lower():
+            continue
+        name = html.unescape(e["name"])
+        artist, subtitle = split_name(name, html.unescape(e.get("short_name") or ""))
+        doors = re.search(r"(\d{1,2}[:.]\d{2})", e.get("timeinfo") or "")
+        img = e.get("img_url") or ""
+        ev = {
+            "id": e["eventID"],
+            "source": "tiketti",
+            "date": e["start_date"],
+            "name": name,
+            "artist": artist,
+            "subtitle": subtitle,
+            "price": html.unescape(e.get("priceinfo") or ""),
+            "doors": doors.group(1).replace(".", ":") if doors else "",
+            "age": e.get("ageinfo") or "",
+            "status": INDICATOR.get(e.get("indicator"), "available"),
+            "on_sale_since": (e.get("activation_date_net") or "")[:10],
+            "genres": sorted({genres[t] for t in e.get("tags", []) if t in genres}),
+            "url": BASE + e["url"],
+            "image": img.replace("_300x184", "_768x470"),  # isompi versio samasta kuvasta
+            "venue": "House of Olaf",
+        }
+        ev.update(clean_text(e.get("texts") or ""))
+        events.append(ev)
+    return events
+
+
+def iso_start(e: dict) -> str:
+    t = e.get("showtime") or e.get("doors")
+    d = dt.date.fromisoformat(e["date"])
+    if not t:
+        return d.isoformat()
+    h, mi = map(int, t.split(":"))
+    return dt.datetime(d.year, d.month, d.day, h, mi, tzinfo=TZ).isoformat()
+
+
+def json_ld(events: list) -> list:
+    out = []
+    for e in events:
+        venue = e.get("venue") or "House of Olaf"
+        addr = VENUES.get(venue, VENUES["House of Olaf"])
+        ld = {
+            "@context": "https://schema.org",
+            "@type": "MusicEvent",
+            "name": f"{e['artist']} – {venue}, Savonlinna",
+            "startDate": iso_start(e),
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": {
+                "@type": "Place",
+                "name": venue,
+                "address": {"@type": "PostalAddress", "addressLocality": "Savonlinna",
+                            "addressCountry": "FI", **addr},
+            },
+            "performer": {"@type": "PerformingGroup", "name": e["artist"]},
+            "organizer": {"@type": "Organization", "name": "House of Olaf", "url": SITE_URL},
+            "url": e["url"],
+        }
+        if e.get("image"):
+            ld["image"] = [e["image"]]
+        if e.get("description"):
+            ld["description"] = e["description"]
+        if e.get("doors"):
+            d = dt.date.fromisoformat(e["date"])
+            h, mi = map(int, e["doors"].split(":"))
+            ld["doorTime"] = dt.datetime(d.year, d.month, d.day, h, mi, tzinfo=TZ).isoformat()
+        offer = {"@type": "Offer", "url": e["url"], "priceCurrency": "EUR",
+                 "availability": AVAILABILITY.get(e.get("status"), AVAILABILITY["available"])}
+        p = re.search(r"\d+(?:[.,]\d+)?", e.get("price") or "")
+        if p:
+            offer["price"] = p.group(0).replace(",", ".")
+        if e.get("on_sale_since"):
+            offer["validFrom"] = e["on_sale_since"]
+        ld["offers"] = offer
+        out.append(ld)
+    return out
+
+
+def meta_tags(events: list) -> str:
+    club = [e for e in events if e.get("venue", "House of Olaf") == "House of Olaf"]
+    nxt = ", ".join(f"{e['artist']} {int(e['date'][8:])}.{int(e['date'][5:7])}." for e in club[:4])
+    desc = ("Keikat Savonlinnan vuonna 1908 rakennetuissa veturitalleissa. "
+            + (f"Tulossa: {nxt}. " if nxt else "") + "Osta liput Tiketistä.")
+    img = next((e["image"] for e in club if e.get("image")), "")
+    title = "House of Olaf – keikat ja liput, Savonlinna"
+    a = html.escape
+    tags = [
+        f'<meta name="description" content="{a(desc)}">',
+        f'<link rel="canonical" href="{SITE_URL}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="fi_FI">',
+        '<meta property="og:site_name" content="House of Olaf">',
+        f'<meta property="og:title" content="{a(title)}">',
+        f'<meta property="og:description" content="{a(desc)}">',
+        f'<meta property="og:url" content="{SITE_URL}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ]
+    if img:
+        tags.append(f'<meta property="og:image" content="{a(img)}">')
+    return "\n".join(tags)
+
+
+def apply_overrides(events: list) -> None:
+    path = ROOT / "data" / "overrides.json"
+    if not path.exists():
+        return
+    ov = json.loads(path.read_text("utf-8"))
+    for e in events:
+        for k, v in ov.get(str(e["id"]), {}).items():
+            if not k.startswith("_"):
+                e[k] = v
+
+
+def main() -> int:
+    events = fetch_tiketti()
+    today = dt.datetime.now(TZ).date().isoformat()
+    manual_path = ROOT / "data" / "manual_events.json"
+    if manual_path.exists():
+        manual = json.loads(manual_path.read_text("utf-8"))
+        events += [e for e in manual if e["date"] >= today]
+    apply_overrides(events)
+    events.sort(key=lambda e: e["date"])
+
+    payload = {"updated": dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M"), "events": events}
+    (ROOT / "data").mkdir(exist_ok=True)
+    (ROOT / "data" / "events.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2), "utf-8")
+
+    def safe(obj):
+        return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+    page = (ROOT / "template.html").read_text("utf-8")
+    page = page.replace("/*__EVENTS__*/null", safe(payload))
+    page = page.replace("/*__JSONLD__*/[]", safe(json_ld(events)))
+    page = page.replace("<!--__META__-->", meta_tags(events))
+    (ROOT / "build").mkdir(exist_ok=True)
+    (ROOT / "build" / "index.html").write_text(page, "utf-8")
+    print(f"{len(events)} tulevaa tapahtumaa, päivitetty {payload['updated']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

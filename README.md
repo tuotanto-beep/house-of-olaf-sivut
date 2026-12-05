@@ -1,0 +1,39 @@
+# House of Olaf – kotisivut
+
+Sivu julkaistaan Netlifyssä kansiosta `site/`. Keikat haetaan Tiketistä
+automaattisesti kolmesti päivässä (GitHub Actions), ja Netlify julkaisee
+muutoksen itsestään.
+
+| Tiedosto | Mitä se tekee |
+|---|---|
+| `template.html` | Sivun ulkoasu ja toiminnallisuus. **Muokkaa tätä**, ei `site/index.html`:ää. |
+| `scripts/update_events.py` | Hakee keikat Tiketin House of Olaf -sivulta → `data/events.json` ja `build/index.html` |
+| `scripts/build_site.py` | Tekee julkaistavan sivun kansioon `site/` (kuvat, uudelleenohjaukset, sivukartta). `--artifact` tekee luonnoslinkin version. |
+| `data/manual_events.json` | Live at Olavinlinna -konsertit (Lippu.fi), ylläpidetään käsin |
+| `data/overrides.json` | Korjaukset Tiketin tietoihin tapahtuma-id:n mukaan (esim. showtime, artistin nimi) |
+| `.github/workflows/update-events.yml` | Ajastettu keikkahaku (n. klo 6, 12 ja 16) |
+| `netlify.toml` | Netlifyn asetukset: julkaisukansio `site/` |
+| `SIIRTO.md` | Suunnitelma siirrosta Squarespacesta ja domainin vaihdosta |
+
+## Miten keikat päivittyvät
+
+1. Uusi keikka laitetaan myyntiin Tikettiin, kuten nytkin.
+2. Seuraavalla ajokerralla se ilmestyy sivulle "Uutuus"-merkillä (14 päivää).
+3. Myyntitilanne (vähän lippuja / viimeiset / loppuunmyyty), hinnat ja ajat päivittyvät
+   samalla. Menneet keikat poistuvat itsestään.
+
+Haun voi ajaa heti: GitHub → **Actions** → *Päivitä keikat Tiketistä* → **Run workflow**.
+
+## Kausittaiset nostot (automaattiset)
+
+- **Pikkujoulut**: myynti näkyy 20.8.–15.12., kauden keikat 1.11.–15.12.
+  (`PJ`-arvot `template.html`:ssä)
+- **Joululahjat**: lahjakorttiosio 15.11.–24.12.
+
+## Paikallinen ajo
+
+```
+pip install pillow
+python3 scripts/update_events.py
+python3 scripts/build_site.py
+```

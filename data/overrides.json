@@ -1,0 +1,21 @@
+{
+  "_ohje": "Korjaukset Tiketin tietoihin. Avain = Tiketin tapahtuma-id (näkyy lippulinkin lopussa). Kentät korvaavat Tiketistä haetut arvot.",
+  "122525": {
+    "_lahde": "houseofolaf.com/tapahtumat",
+    "showtime": "22:00"
+  },
+  "122052": {
+    "_lahde": "houseofolaf.com/tapahtumat",
+    "showtime": "21:00"
+  },
+  "122580": {
+    "_lahde": "houseofolaf.com/tapahtumat",
+    "showtime": "21:00",
+    "subtitle": "Moi moi Marjatta -levynjulkaisukiertue"
+  },
+  "121996": {
+    "_lahde": "Tiketti: Noora Louhimo Inner Goddess Tour",
+    "artist": "Noora Louhimo",
+    "subtitle": "Inner Goddess Tour"
+  }
+}
