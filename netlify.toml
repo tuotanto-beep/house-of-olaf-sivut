@@ -3,6 +3,10 @@
 [build]
   publish = "site"
   command = ""
+  # Jokainen julkaisu kuluttaa Netlifyn krediittejä (ilmaistasolla 15/julkaisu, 300/kk).
+  # Julkaistaan vain, kun itse sivu (site/) muuttuu – ei esim. oikolukulokin tai
+  # skriptien muutoksista. Komento palauttaa 0 = ohita julkaisu.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site/ netlify.toml"
 
 [[headers]]
   for = "/img/*"
