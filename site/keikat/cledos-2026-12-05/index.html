@@ -141,13 +141,14 @@ const ev=document.getElementById("ev"),D=ev.dataset,live=document.getElementById
   pulse=live.querySelector(".pulse"),mlab=document.getElementById("mlab"),saving=document.getElementById("saving");
 const at=t=>{const [y,m,d]=D.date.split("-").map(Number),x=new Date(y,m-1,d);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
 const tt=t=>(t||"").replace(":",".");
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
 function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),[y,m,d]=D.date.split("-").map(Number);
-  const days=Math.round((new Date(y,m-1,d)-today)/864e5),doors=at(D.doors||D.show),show=at(D.show||D.doors),end=new Date(show.getTime()+36e5);
+  const days=Math.round((new Date(y,m-1,d)-today)/864e5),show=at(D.show||D.doors),doors=D.doors?at(D.doors):new Date(show.getTime()-36e5),end=new Date(show.getTime()+36e5);
   let txt="",on=false;
   if(days===0){on=true;
     if(n<doors){const mins=Math.max(1,Math.round((doors-n)/6e4));txt=mins<=180?"Ovet aukeavat "+rel(mins)+" päästä":"Tänä iltana"+(D.doors?" · ovet "+tt(D.doors):"");}
-    else if(n<show)txt="Ovet ovat auki"+(D.show?" · keikka alkaa "+tt(D.show):"");
+    else if(n<show)txt="Ovet auki · keikka alkaa "+mmss(show-n)+" päästä";
     else if(n<end)txt="Keikka käynnissä";
     else{on=false;document.getElementById("over").hidden=false;document.getElementById("cta").hidden=true;
       document.querySelector(".mbar").style.display="none";if(saving)saving.hidden=true;}
@@ -161,7 +162,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
   live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
   if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Ovet aukeavat ","Ovet ").replace(" · keikka alkaa"," · keikka"));}
 }
-state();setInterval(state,60000);
+state();setInterval(state,1000);
 
 const b=document.getElementById("share");
 b.addEventListener("click",async()=>{const d={title:document.title,url:"https://houseofolaf.com/keikat/cledos-2026-12-05/"};

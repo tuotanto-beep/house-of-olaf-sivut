@@ -91,7 +91,7 @@ header.scrolled .logo img{height:52px}
 .mini .arrow{opacity:.5}
 .scroll-cue{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.3em;font-weight:800;color:var(--muted);text-transform:uppercase;text-decoration:none}
 .hero h1.long{font-size:clamp(3rem,10vw,7.5rem)}
-.tonight{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--paper);margin-bottom:1.6rem;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
+.tonight{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--paper);margin-bottom:1.6rem;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
 .hero .meta{text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .trust{margin-top:.9rem;font-size:.92rem;color:var(--paper);opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .trust b{color:var(--copper-hi)}
@@ -635,9 +635,10 @@ const club=events.filter(e=>e.series!=="Live at Olavinlinna");
 const olav=events.filter(e=>e.series==="Live at Olavinlinna");
 /* keikkapäivän aikataulu: ovet, keikka, "ohi" = tunti keikan alusta (silloin etusivu siirtyy seuraavaan) */
 const timeOf=(e,t)=>{const x=pd(e.date);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
-const doorsAt=e=>timeOf(e,e.doors||e.showtime);
+const doorsAt=e=>e.doors?timeOf(e,e.doors):new Date(startOf(e).getTime()-60*6e4);  /* oletus: ovet tuntia ennen */
 const endAt=e=>new Date(startOf(e).getTime()+60*6e4);
 const daysTo=e=>Math.round((pd(e.date)-pd(todayStr))/864e5);
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const rel=m=>m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;
 const priceNum=s=>+(String(s||"").replace(/[^\d,]/g,"").replace(",","."))||0;
 const fmtEur=n=>(Math.round(n*100)/100).toFixed(2).replace(".",",").replace(",00","")+" €";
@@ -669,7 +670,7 @@ function renderHero(){
   const t=document.getElementById("tonight");t.hidden=false;
   const d=doorsAt(next),mins=Math.max(1,Math.round((d-n)/6e4));
   t.textContent=ph==="soon"?`Ovet aukeavat ${rel(mins)} päästä`
-    :ph==="doors"?(next.showtime?`Keikka alkaa klo ${tt(next.showtime)}`:"Ovet ovat auki")
+    :ph==="doors"?`Keikka alkaa ${mmss(startOf(next)-n)} päästä`
     :ph==="live"?`${next.artist} on lavalla nyt`
     :[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"keikka "+tt(next.showtime)].filter(Boolean).join(" · ");
   /* hinta ja ennakkoetu */
@@ -694,18 +695,19 @@ function renderHero(){
   if(so&&so!==next){sot.hidden=false;sot.innerHTML=`<i class="pulse"></i>Tänä iltana ${esc(so.artist)} – loppuunmyyty`;}else sot.hidden=true;
   /* alapalkki */
   const lab=document.getElementById("mbar-label");
-  const labTxt={day:`Tänä iltana · ovet ${tt(next.doors)}`,soon:`Ovet ${rel(mins)} päästä`,doors:`Ovet auki${next.showtime?" · keikka "+tt(next.showtime):""}`,live:"Keikka käynnissä"}[ph]
+  const labTxt={day:`Tänä iltana · ovet ${tt(next.doors)}`,soon:`Ovet ${rel(mins)} päästä`,doors:`Ovet auki · keikka ${mmss(startOf(next)-n)} päästä`,live:"Keikka käynnissä"}[ph]
     ||((daysTo(next)===1?"Huomenna · ":"Seuraava · ")+fmt(next.date));
   lab.innerHTML=(isToday?'<i class="pulse"></i>':"")+esc(st&&!isToday?st[1]:labTxt);lab.classList.toggle("warn",!!st&&!isToday);
   const moved=(ph==="doors"||ph==="live")&&after;
-  if(moved)lab.innerHTML='<i class="pulse"></i>'+esc(ph==="doors"?"Ovet auki · ennakko päättynyt":"Keikka käynnissä")+" · seuraava "+esc(fmt(after.date));
+  if(moved)lab.innerHTML='<i class="pulse"></i>'+esc(ph==="doors"?`Keikka alkaa ${mmss(startOf(next)-n)} päästä`:"Keikka käynnissä")+" · seuraava "+esc(fmt(after.date));
   document.getElementById("mbar-name").textContent=moved?after.artist:next.artist;
   const mb=document.getElementById("mbar-buy"), tgt=moved?after:next;
   mb.href=tix(tgt.url,"mbar");mb.dataset.keikka=tgt.artist;mb.target="_blank";mb.rel="noopener";
   const pnum=(tgt.price||"").replace(/^alk\.\s*/i,"");mb.textContent=tgt.status==="soldout"?"Loppuunmyyty":(pnum?`Osta liput · ${pnum}`:"Osta liput");
 }
 renderHero();
-if(next&&next.date===todayStr)setInterval(renderHero,60000);
+/* keikkapäivänä päivitys sekunnin välein (laskuri ovien auettua) */
+if(next&&next.date===todayStr)setInterval(renderHero,1000);
 const upcoming=events.filter(nextOk(next));
 document.getElementById("hero-list").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-list")).join("");
 document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-mini")).join("");
