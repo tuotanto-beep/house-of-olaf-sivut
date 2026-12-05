@@ -52,7 +52,7 @@ def ics_link(e: dict, url: str) -> str:
     ics = "\r\n".join([
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//House of Olaf//keikat//FI",
         "BEGIN:VEVENT", f"UID:{slugify(e)}@houseofolaf.com",
-        f"DTSTAMP:{dt.datetime.utcnow():%Y%m%dT%H%M%SZ}",
+        f"DTSTAMP:{(e.get('on_sale_since') or e['date']).replace('-', '')}T000000Z",  # pysyvä: ei turhia muutoksia
         f"DTSTART;TZID=Europe/Helsinki:{start}", f"DTEND;TZID=Europe/Helsinki:{end}",
         f"SUMMARY:{e['artist']} – {e.get('venue') or 'House of Olaf'}",
         f"LOCATION:{loc}", f"DESCRIPTION:Liput: {e['url']}\\nLisätietoja: {url}", f"URL:{url}",

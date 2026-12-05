@@ -77,6 +77,51 @@ def local_image(url: str, img_dir: Path) -> str:
     return f"img/{path.name}"
 
 
+STUB = """<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<title>House of Olaf</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="0; url={target}">
+<script>location.replace("{target}")</script>
+</head><body><p>Sivu on siirtynyt: <a href="{target}">{url}</a></p></body></html>
+"""
+
+NOT_FOUND = """<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sivua ei löytynyt – House of Olaf</title>
+<meta name="robots" content="noindex">
+<script>
+// Vanhat osoitteet ja menneiden keikkojen sivut -> etusivun osioihin
+(function(){var p=location.pathname.toLowerCase();
+var map=[["/keikat/","/#keikat"],["/tapahtumat","/#keikat"],["/live-at-olavinlinna","/#olavinlinna"],
+["/house-of-olaf-pikkujoulut","/#pikkujoulut"],["/ravintola","/#ravintola"],["/tilavuokraus","/#tila"],
+["/info","/#info"],["/yhteys","/#yhteys"],["/historia","/#tarina"]];
+for(var i=0;i<map.length;i++){if(p.indexOf(map[i][0])===0){location.replace(map[i][1]);return;}}})();
+</script>
+<style>body{background:#0d0b0a;color:#f4ece1;font:17px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}
+a{color:#ffb066}</style>
+</head><body><main><h1>Sivua ei löytynyt</h1><p><a href="/">Siirry etusivulle</a> tai katso <a href="/#keikat">tulevat keikat</a>.</p></main></body></html>
+"""
+
+
+def write_redirect_pages(out: Path) -> None:
+    """GitHub Pages ei tue _redirects-tiedostoa: vanhoille osoitteille tehdään
+    ohjaussivut ja 404.html ohjaa loput (esim. menneiden keikkojen sivut)."""
+    for line in REDIRECTS.splitlines():
+        parts = line.split()
+        if len(parts) != 3 or parts[0].startswith("#") or "*" in parts[0]:
+            continue
+        src, target = parts[0].strip("/"), parts[1]
+        d = out / src
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(STUB.format(url=SITE_URL + target.lstrip("/"), target=target), "utf-8")
+    (out / "404.html").write_text(NOT_FOUND, "utf-8")
+    (out / ".nojekyll").write_text("", "utf-8")
+    (out / "CNAME").write_text(SITE_URL.split("//")[1].strip("/") + "\n", "utf-8")
+
+
 def localize(page: str, pattern: str, img_dir: Path, used: set, absolute: bool) -> str:
     """Vaihtaa sivun kuvaosoitteet paikallisiksi (tuotannossa täysi osoite, jotta
     kuvat toimivat myös alasivuilla, hakukoneissa ja somejaoissa)."""
@@ -116,7 +161,8 @@ def main() -> int:
             html_ = localize(src.read_text("utf-8"), pattern, img_dir, used, True)
             (kout / slug / "index.html").write_text(html_, "utf-8")
             pages.append(f"{SITE_URL}keikat/{slug}/")
-        (out / "_redirects").write_text(REDIRECTS, "utf-8")
+        (out / "_redirects").write_text(REDIRECTS, "utf-8")  # Netlify (siirtymäajan varalle)
+        write_redirect_pages(out)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
         urls = "".join(f"<url><loc>{u}</loc><changefreq>daily</changefreq></url>" for u in pages)
         (out / "sitemap.xml").write_text(
