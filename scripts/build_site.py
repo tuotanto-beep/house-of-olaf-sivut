@@ -198,11 +198,19 @@ def main() -> int:
         (out / "_redirects").write_text(REDIRECTS, "utf-8")  # Netlify (siirtymäajan varalle)
         write_redirect_pages(out)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
+        pages.insert(1, f"{SITE_URL}en/")
         urls = "".join(f"<url><loc>{u}</loc><changefreq>daily</changefreq></url>" for u in pages)
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', "utf-8")
     (out / "index.html").write_text(page, "utf-8")
+    if not artifact:  # englanninkielinen etusivu /en/
+        from translate_en import to_english
+        en, missing = to_english(page)
+        for m in missing:
+            print("EN: käännös puuttuu (päivitä scripts/translate_en.py):", m[:80])
+        (out / "en").mkdir(exist_ok=True)
+        (out / "en" / "index.html").write_text(en, "utf-8")
     # kiinteät tiedostot (esim. Live at Olavinlinna -logo) kansiosta static/
     shutil.rmtree(out / "static", ignore_errors=True)
     if (ROOT / "static").exists():

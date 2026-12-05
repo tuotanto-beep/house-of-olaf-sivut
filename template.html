@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>House of Olaf – Keikat Savonlinnan veturitalleilla</title>
 <!--__META__-->
+<link rel="alternate" hreflang="fi" href="https://houseofolaf.com/">
+<link rel="alternate" hreflang="en" href="https://houseofolaf.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://houseofolaf.com/">
 <script type="application/ld+json">/*__JSONLD__*/[]</script>
 <!--__ANALYTICS__-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,6 +60,11 @@ header.scrolled .logo img{height:52px}
 .nav ul a:hover{opacity:1;color:var(--copper-hi)}
 .nav .btn{padding:.8em 1.3em;font-size:.82rem;min-height:44px}
 @media(max-width:900px){.nav ul{display:none}}
+.nav-r{display:flex;align-items:center;gap:.8rem}
+@media(max-width:1240px){.nav ul{gap:1.1rem}.nav ul a{font-size:.74rem;letter-spacing:.07em}.nav .logo img{height:56px}}
+@media(max-width:1060px){.nav ul{gap:.8rem}.nav ul a{font-size:.68rem;letter-spacing:.04em}}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .7em;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:800;font-size:.78rem;letter-spacing:.12em;opacity:.85}
+.lang:hover{opacity:1;color:var(--copper-hi)}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
@@ -338,6 +346,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 .foot p,.foot a{font-size:.95rem;color:#cfc4b6;text-decoration:none;line-height:1.8}
 .foot a:hover{color:var(--copper-hi)}
 .copy{margin-top:3rem;font-size:.8rem;color:#9b8f81}
+.olav-org{margin-top:.9rem;font-size:.92rem;color:var(--muted);max-width:60ch}
 .partners{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line)}
 .partners h4{margin-bottom:1rem}
 .partners div{display:flex;flex-wrap:wrap;gap:2rem;align-items:center}
@@ -381,7 +390,8 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <li><a href="#info">Info</a></li>
       <li><a href="#yhteys">Yhteystiedot</a></li>
     </ul>
-    <a class="btn btn-primary" href="#keikat">Liput</a>
+    <div class="nav-r"><a class="lang" href="/en/" hreflang="en" lang="en" aria-label="In English">EN</a>
+    <a class="btn btn-primary" href="#keikat">Liput</a></div>
   </div>
 </header>
 
@@ -457,6 +467,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <div class="reveal">
       <h2 class="olav-title"><img class="olav-logo" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336"></h2>
       <p class="lead">Elokuussa konsertit siirtyvät Olavinlinnaan. Kaikki konsertit ovat ikärajattomia, ja liput myy <a href="https://www.lippu.fi/artist/live-at-olavinlinna/" target="_blank" rel="noopener" style="color:var(--copper-hi)">Lippu.fi</a>.</p>
+      <p class="olav-org">Live at Olavinlinna -konserttien vastuullinen järjestäjä on Fullsteam Agency Oy. House of Olaf toimii paikallisena tuotantokumppanina Savonlinnassa.</p>
       <div class="olav-dates" id="olav-dates"></div>
     </div>
     <div class="olav-photos reveal" id="olav-photos"></div>

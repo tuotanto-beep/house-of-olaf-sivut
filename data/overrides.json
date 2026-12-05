@@ -23,7 +23,8 @@
   },
   "121072": {
     "_lahde_notice": "Tiketti: tapahtuma siirtynyt 16.10.2026, liput käyvät, palautus 15.12.2026 mennessä",
-    "notice": "Siirretty keikka (alkuperäinen 16.10.2026): vanhat liput käyvät sellaisinaan. Palautus 15.12.2026 mennessä Tiketin lomakkeella."
+    "notice": "Siirretty keikka (alkuperäinen 16.10.2026): vanhat liput käyvät sellaisinaan. Palautus 15.12.2026 mennessä Tiketin lomakkeella.",
+    "notice_en": "Rescheduled gig (originally 16 Oct 2026): original tickets remain valid."
   },
   "121933": {
     "_lahde_subtitle": "Tiketti: Aikataulu Ovet 19:00, Lähiöbotox 20.00, Huora 21:30",
