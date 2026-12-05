@@ -68,6 +68,7 @@ header.scrolled .logo img{height:52px}
 .hero-inner{padding:140px 0 120px;display:grid;grid-template-columns:1.5fr 1fr;gap:3rem;align-items:end}
 .hero .tag{display:inline-flex;align-items:center;gap:.6em;background:rgba(13,11,10,.55);border:1px solid var(--line);backdrop-filter:blur(6px);
   padding:.5em 1em;border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+.pulse[hidden]{display:none}
 .pulse{width:9px;height:9px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,91,58,.7);animation:pulse 1.6s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
 .hero h1{font-size:clamp(4.2rem,16vw,10rem);line-height:.95;padding-top:.08em;margin:.2em 0 .15em;text-shadow:0 6px 40px rgba(0,0,0,.5);word-break:break-word}
@@ -373,7 +374,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
   <div class="hero-bg" style="background-image:url('https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1662379391047-QYKUVQ9K0A1KM2EZZJ9Z/284396321_105307052205749_7049098466589532989_n.jpg?format=2500w')"></div>
   <div class="wrap hero-inner">
     <div id="hero-main">
-      <span class="tag"><span id="hero-tag">Seuraava keikka</span></span>
+      <span class="tag"><i class="pulse" id="hero-pulse" hidden></i><span id="hero-tag">Seuraava keikka</span></span>
       <h1 id="hero-title">House of Olaf</h1>
       <div class="meta" id="hero-meta"></div>
       <div class="tonight" id="tonight" hidden></div>
@@ -638,6 +639,7 @@ const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
 if(next){
   const isToday=next.date===todayStr, x=pd(next.date), st=STATUS[next.status];
   document.getElementById("hero-tag").textContent=isToday?"Tänä iltana":"Seuraava keikka";
+  document.getElementById("hero-pulse").hidden=!isToday;  // vilkkuva pallo vain keikkapäivänä
   const h=document.getElementById("hero-title");h.textContent=next.artist;if(next.artist.length>14)h.classList.add("long");
   document.getElementById("hero-meta").innerHTML=
     (isToday?"":`<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b></span>`)+
