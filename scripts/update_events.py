@@ -242,7 +242,18 @@ def main() -> int:
     apply_overrides(events)
     events.sort(key=lambda e: e["date"])
 
-    payload = {"updated": dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M"), "events": events}
+    # "updated" = milloin keikkatiedot viimeksi muuttuivat. Jos mikään ei muuttunut,
+    # vanha aika säilyy, jolloin repoon ei tule turhaa muutosta eikä Netlify julkaise turhaan.
+    stamp = dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
+    prev_path = ROOT / "data" / "events.json"
+    if prev_path.exists():
+        try:
+            prev = json.loads(prev_path.read_text("utf-8"))
+            if prev.get("events") == events and prev.get("updated"):
+                stamp = prev["updated"]
+        except ValueError:
+            pass
+    payload = {"updated": stamp, "events": events}
     (ROOT / "data").mkdir(exist_ok=True)
     (ROOT / "data" / "events.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), "utf-8")
