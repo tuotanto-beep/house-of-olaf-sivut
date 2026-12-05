@@ -7,7 +7,7 @@
 | Osa | Missä | Huom. |
 |---|---|---|
 | Sivun koodi | GitHub `tuotanto-beep/house-of-olaf-sivut` | `template.html` + skriptit |
-| Hostaus | Netlify, projekti `magnificent-custard-0549c3` | julkaisee kansion `site/`, näkyvyys Public |
+| Hostaus | Netlify (siirtymässä GitHub Pagesiin, ks. alla) | julkaisee kansion `site/` |
 | Keikkapäivitys | GitHub Actions, n. klo 6, 12, 16 | tallentaa vain, jos keikat muuttuvat |
 | Domainin rekisteröijä | Squarespace Domains (ent. Google Domains) | **älä lopeta domainia** |
 | DNS | Squarespacen nimipalvelimet (vaihdettu 5.12.2026 vanhoilta NS1-palvelimilta) | Squarespace → Domains → DNS Settings |
@@ -35,6 +35,26 @@ Pääosoite on `https://houseofolaf.com` (ilman www:tä). `www` ja `http://` ohj
 `site/_redirects` (tuotetaan `scripts/build_site.py`:ssä): /tapahtumat, /yhteys, /info,
 /ravintola, /tilavuokraus, /historia, /live-at-olavinlinna-2027, /house-of-olaf-pikkujoulut-2026
 → etusivun vastaaviin osioihin.
+
+
+## KESKEN: siirto Netlifystä GitHub Pagesiin (DNS-vaihto 6.12.2026)
+
+Syy: Netlifyn ilmaistaso pysäyttää sivun, kun 300 krediittiä/kk loppuu (15 per julkaisu).
+GitHub Pages on ilmainen eikä julkaisuja rajoiteta. Valmista: `.github/workflows/pages.yml`,
+404.html + ohjaussivut, CNAME; GitHub → Settings → Pages: Source = GitHub Actions, custom domain
+houseofolaf.com (tehty 5.12.).
+
+1. Squarespace → Domains → houseofolaf.com → DNS Settings → Custom records:
+   - poista `A @ 75.2.60.5` ja `CNAME www magnificent-custard-0549c3.netlify.app`
+   - lisää `A @ 185.199.108.153`, `A @ 185.199.109.153`, `A @ 185.199.110.153`, `A @ 185.199.111.153`
+     ja `CNAME www tuotanto-beep.github.io`
+   - ÄLÄ koske Google Workspace -lohkoon (MX), SPF:ään, DKIMiin (google._domainkey) tai DMARCiin.
+2. Tarkista, että DNS osoittaa GitHubiin (esim. https://dns.google/resolve?name=houseofolaf.com&type=A).
+3. GitHub → Settings → Pages: kun varmenne on valmis (15–60 min), ruksaa **Enforce HTTPS**.
+4. Tarkista https://houseofolaf.com, www-ohjaus, /liput ja vanhat /tapahtumat/…-osoitteet.
+5. Netlify: pysäytä julkaisut (Build settings → Stop builds) ja muuta `netlify.toml` → `ignore = "exit 0"`.
+   Projektin voi poistaa Netlifystä noin viikon päästä.
+6. Päivitä tämä tiedosto: hostaus = GitHub Pages.
 
 ## Jäljellä
 
