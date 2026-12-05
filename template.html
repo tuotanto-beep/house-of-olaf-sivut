@@ -640,6 +640,9 @@ const olav=events.filter(e=>e.series==="Live at Olavinlinna");
 const timeOf=(e,t)=>{const x=pd(e.date);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
 const doorsAt=e=>e.doors?timeOf(e,e.doors):new Date(startOf(e).getTime()-60*6e4);  /* oletus: ovet tuntia ennen */
 const endAt=e=>new Date(startOf(e).getTime()+60*6e4);
+/* kalenteriviikko maanantaista sunnuntaihin: 0 = tämä viikko, 1 = ensi viikko */
+const weekStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const weeksTo=e=>Math.round((weekStart(pd(e.date))-weekStart(pd(todayStr)))/(7*864e5));
 const daysTo=e=>Math.round((pd(e.date)-pd(todayStr))/864e5);
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+"h ":"")+(h||m?m+"min ":"")+s+"sek"};
@@ -752,7 +755,7 @@ fEl.addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)retur
 function card(e,i){
   const x=pd(e.date), st=STATUS[e.status], sold=e.status==="soldout";
   const dt=daysTo(e), today=dt===0, ph=phaseOf(e,new Date());
-  const timeBadge=today?`<span class="badge live"><i class="pulse"></i>${ph==="doors"?"Ovet auki":ph==="live"?"Käynnissä":"Tänään"}</span>`:dt===1?'<span class="badge soon">Huomenna</span>':dt>1&&dt<=6?'<span class="badge week">Tällä viikolla</span>':"";
+  const timeBadge=today?`<span class="badge live"><i class="pulse"></i>${ph==="doors"?"Ovet auki":ph==="live"?"Käynnissä":"Tänään"}</span>`:dt===1?'<span class="badge soon">Huomenna</span>':dt>1&&weeksTo(e)===0?'<span class="badge week">Tällä viikolla</span>':weeksTo(e)===1?'<span class="badge week">Ensi viikolla</span>':"";
   const badges=[timeBadge||(isNew(e)?'<span class="badge new">Uutuus</span>':""), st?`<span class="badge ${st[0]}">${st[1]}</span>`:""].join("");
   const price=(e.price||"").replace(/^alk\.\s*/i,"");
   const cls=["card","reveal",i===0&&active==="all"?"feat":"",i>=3?"row":"",today?"today":""].join(" ");

@@ -162,7 +162,8 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
     else if(n<end){document.getElementById("cta").hidden=true;if(saving)saving.hidden=true;dl.hidden=false;
       dl.textContent=D.sold?"Keikka on loppuunmyyty.":"Ennakkomyynti on päättynyt. Liput ovelta"+(D.doorPrice?" "+D.doorPrice:"")+", jos lippuja on jäljellä.";
       document.querySelector(".mbar").style.display="none";}
-  }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1&&days<=6)txt="Tällä viikolla";
+  }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1){const ws=x=>{const y=new Date(x);y.setDate(y.getDate()-((y.getDay()+6)%7));return y};
+    const w=Math.round((ws(new Date(y,m-1,d))-ws(today))/(7*864e5));if(w===0)txt="Tällä viikolla";else if(w===1)txt="Ensi viikolla";}
   live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
   if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Aikaa ostaa ennakkolippu: ","Ennakko ").replace(" · keikka alkaa"," · keikka"));}
 }
