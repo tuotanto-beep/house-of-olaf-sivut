@@ -23,6 +23,7 @@ SITE_URL = "https://houseofolaf.com/"
 UA = "Mozilla/5.0 (compatible; HouseOfOlafSiteBot/1.0)"
 SQS = r"https://images\.squarespace-cdn\.com/[^\"'\s)]+"
 TIK = r"https://www\.tiketti\.fi/kuvat/[^\"'\s)]+"
+LAO = r"https://(?:www\.)?(?:fullsteam|liveatolavinlinna)\.fi/fileadmin/[^\"'\s)]+"
 
 REDIRECTS = """# Vanhat Squarespace-osoitteet uusille paikoille
 /tapahtumat                       /#keikat        301
@@ -96,7 +97,7 @@ def main() -> int:
     out = ROOT / ("artifact" if artifact else "site")
     img_dir = out / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
-    pattern = f"{SQS}|{TIK}" if artifact else SQS
+    pattern = f"{SQS}|{TIK}|{LAO}" if artifact else f"{SQS}|{LAO}"
     used = set()
 
     page = localize((ROOT / "build" / "index.html").read_text("utf-8"), pattern, img_dir, used, not artifact)
@@ -122,6 +123,10 @@ def main() -> int:
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', "utf-8")
     (out / "index.html").write_text(page, "utf-8")
+    # kiinteät tiedostot (esim. Live at Olavinlinna -logo) kansiosta static/
+    shutil.rmtree(out / "static", ignore_errors=True)
+    if (ROOT / "static").exists():
+        shutil.copytree(ROOT / "static", out / "static")
     for old in img_dir.iterdir():  # poista kuvat, joita mikään sivu ei enää käytä
         if old.name not in used:
             old.unlink()

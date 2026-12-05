@@ -36,14 +36,12 @@ h2{font-size:clamp(2.6rem,7vw,5.6rem);text-wrap:balance}
 .lead{font-size:1.15rem;color:var(--muted);max-width:56ch}
 
 /* grain */
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;gap:.6em;font:800 .95rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+.btn{display:inline-flex;align-items:center;gap:.6em;font:800 .95rem/1 var(--body);letter-spacing:.01em;text-decoration:none;
   padding:1.05em 1.6em;border-radius:999px;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-.btn-primary{background:var(--copper);color:var(--ink);box-shadow:0 10px 40px -10px rgba(232,135,58,.8)}
-.btn-primary:hover{background:var(--copper-hi);transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(255,176,102,.9)}
+.btn-primary{background:var(--copper);color:var(--ink)}
+.btn-primary:hover{background:var(--copper-hi)}
 .btn-ghost{color:var(--paper);border:1.5px solid var(--line)}
 .btn-ghost:hover{border-color:var(--paper)}
 .btn svg{width:1.1em;height:1.1em}
@@ -203,7 +201,7 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .stretch:focus-visible{outline:none}
 .empty{color:var(--muted);padding:2rem 0}
 .updated{margin-top:2rem;font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.5em}
-.updated i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.updated i{display:none;width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
 
 /* gift band (December) */
 .gift{background:linear-gradient(120deg,#5c1d0f,#a63d22 55%,#e8873a);padding:clamp(48px,7vw,80px) 0}
@@ -233,7 +231,8 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
   radial-gradient(ellipse at 80% 0%,rgba(255,150,80,.35),transparent 55%),
   linear-gradient(160deg,#2b120a 0%,#4a1c0d 45%,#0d0b0a 100%);overflow:hidden}
 .olav .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:4rem;align-items:center}
-.olav h2{font-size:clamp(3rem,8vw,7rem)}
+.olav-title{margin-bottom:1.4rem}
+.olav-logo{width:min(440px,100%);height:auto}
 .olav h2 em{font-style:normal;color:var(--copper-hi);display:block}
 .olav p{margin:1.4rem 0 2rem}
 .olav-dates{display:grid;gap:1rem;margin-bottom:2rem}
@@ -244,13 +243,14 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .olav-date p{font-size:.85rem;color:#d9cfc3;margin:.3rem 0 0}
 .olav-date strong{display:block;font-size:1.15rem}
 .olav-date span{font-size:.85rem;color:var(--muted)}
-.posters{position:relative;height:640px}
-.posters img{position:absolute;width:56%;border-radius:10px;box-shadow:0 40px 80px -20px rgba(0,0,0,.8);transition:transform .5s}
-.posters img:nth-child(1){left:2%;top:80px;transform:rotate(-5deg)}
-.posters img:nth-child(2){right:0;top:0;transform:rotate(4deg)}
-.posters:hover img:nth-child(1){transform:rotate(-8deg) translateX(-12px)}
-.posters:hover img:nth-child(2){transform:rotate(7deg) translateX(12px)}
-@media(max-width:900px){.olav .wrap{grid-template-columns:1fr}.posters{order:-1;height:360px}.posters img{width:52%}}
+.olav-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.olav-photos a{position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:3/2;text-decoration:none}
+.olav-photos a:first-child{grid-column:1/-1}
+.olav-photos img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.olav-photos a:hover img{transform:scale(1.04)}
+.olav-photos span{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .9rem .7rem;background:linear-gradient(transparent,rgba(13,11,10,.85));font-family:var(--display);text-transform:uppercase;font-size:1.25rem;line-height:1.1}
+.olav-photos small{display:block;font-family:var(--body);font-size:.75rem;font-weight:800;letter-spacing:.12em;color:var(--copper-hi)}
+@media(max-width:900px){.olav .wrap{grid-template-columns:1fr}}
 @media(max-width:520px){.olav-date{flex-wrap:wrap}.olav-date .btn{margin-left:0}}
 
 /* stats */
@@ -359,11 +359,10 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <ul>
       <li><a href="#keikat">Keikat</a></li>
       <li><a href="#olavinlinna">Olavinlinna</a></li>
-      <li><a href="#tarina">Tarina</a></li>
       <li><a href="#ravintola">Ravintola</a></li>
       <li><a href="#tila">Tilavuokraus</a></li>
       <li><a href="#info">Info</a></li>
-      <li><a href="#yhteys">Yhteys</a></li>
+      <li><a href="#yhteys">Yhteystiedot</a></li>
     </ul>
     <a class="btn btn-primary" href="#keikat">Liput</a>
   </div>
@@ -374,36 +373,32 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
   <div class="hero-bg" style="background-image:url('https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1662379391047-QYKUVQ9K0A1KM2EZZJ9Z/284396321_105307052205749_7049098466589532989_n.jpg?format=2500w')"></div>
   <div class="wrap hero-inner">
     <div id="hero-main">
-      <span class="tag"><i class="pulse"></i><span id="hero-tag">Seuraava keikka</span></span>
+      <span class="tag"><span id="hero-tag">Seuraava keikka</span></span>
       <h1 id="hero-title">House of Olaf</h1>
       <div class="meta" id="hero-meta"></div>
-      <div class="count" id="count" aria-label="Aikaa keikan alkuun"></div>
       <div class="tonight" id="tonight" hidden></div>
       <div class="cta">
-        <a class="btn btn-primary" id="hero-buy" href="#keikat">Osta liput
+        <a class="btn btn-primary" id="hero-buy" href="#keikat">Osta liput Tiketistä
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-ghost" href="#keikat">Kaikki keikat</a>
       </div>
       <a class="food-link" id="hero-food" href="https://www.tiketti.fi/house-of-olaf-ruokailut" target="_blank" rel="noopener" hidden></a>
-      <p class="trust" id="hero-trust">Virallinen lipunmyynti: Tiketti.fi</p>
       <div class="hero-mini" id="hero-mini"></div>
     </div>
     <aside class="hero-side" aria-label="Tulossa">
-      <h3>TULOSSA</h3>
+      <h3>Tulossa</h3>
       <div id="hero-list"></div>
     </aside>
   </div>
-  <a class="scroll-cue" href="#keikat">Selaa ↓</a>
 </section>
 
-<div class="mq-wrap" aria-hidden="true"><div class="marquee"><div class="marquee-track" id="marquee"></div></div></div>
 
 <section class="gift pj" id="pikkujoulut" hidden>
   <div class="wrap">
     <div>
-      <p class="eyebrow" id="pj-eyebrow">Pikkujoulut</p>
+      <p class="eyebrow" id="pj-eyebrow"></p>
       <h2>Pikkujoulut keikalla</h2>
-      <p>Tuo porukka pikkujouluihin House of Olafiin: keikka ja burger-ateria samalla kertaa. Pienet porukat ostavat keikka + ruoka -paketin suoraan Tiketistä, isommille ryhmille teemme tarjouksen.</p>
+      <p>Tuo porukka pikkujouluihin House of Olafiin: keikka ja burger-ateria samana iltana. Pienet porukat ostavat lippu + ruokailu -paketin suoraan Tiketistä, isommille ryhmille teemme tarjouksen.</p>
       <div class="gift-cta">
         <a class="btn btn-primary" href="mailto:ryhmat@houseofolaf.com?subject=Pikkujoulut%20House%20of%20Olaf%20-%20ryhm%C3%A4tarjous">Pyydä ryhmätarjous</a>
         <a class="btn btn-ghost" href="#yhteys">Oma tilaisuus koko saliin</a>
@@ -417,9 +412,8 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 <section class="gift" id="lahja" hidden>
   <div class="wrap">
     <div>
-      <p class="eyebrow">Joululahjaksi</p>
       <h2>Anna lahjaksi keikkailta</h2>
-      <p>House of Olafin lahjakortin voi käyttää kaikkiin Tiketissä myytäviin House of Olafin tapahtumiin. Tai valitse valmiiksi keikka, jota lahjansaaja odottaa.</p>
+      <p>Lahjakortilla voi ostaa lippuja kaikkiin House of Olafin keikkoihin, joita Tiketti myy. Voit myös ostaa lipun suoraan tiettyyn keikkaan.</p>
       <a class="btn btn-primary" data-place="gift" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205" target="_blank" rel="noopener">Osta lahjakortti</a>
     </div>
     <div class="gift-ideas" id="gift-ideas"></div>
@@ -430,8 +424,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
   <div class="wrap">
     <div class="sec-head reveal">
       <div>
-        <p class="eyebrow">Savonlinna · Asemantie 19</p>
-        <h2>Tulevat <span>keikat</span></h2>
+        <h2>Tulevat keikat</h2>
       </div>
       <div class="filters" id="filters" role="group" aria-label="Suodata keikkoja"></div>
     </div>
@@ -443,26 +436,14 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 <section class="olav" id="olavinlinna">
   <div class="wrap">
     <div class="reveal">
-      <p class="eyebrow">Elokuu 2027 · Olavinlinna</p>
-      <h2>Live at <em>Olavinlinna</em></h2>
-      <p class="lead">Keskiaikainen linna keskellä Saimaata ja elokuun ilta. Kaikki konsertit ovat ikärajattomia, ja liput myy <a href="https://www.lippu.fi/live-at-olavinlinna" target="_blank" rel="noopener" style="color:var(--copper-hi)">Lippu.fi</a>.</p>
+      <h2 class="olav-title"><img class="olav-logo" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336"></h2>
+      <p class="lead">Elokuussa konsertit siirtyvät Olavinlinnaan. Kaikki konsertit ovat ikärajattomia, ja liput myy <a href="https://www.lippu.fi/artist/live-at-olavinlinna/" target="_blank" rel="noopener" style="color:var(--copper-hi)">Lippu.fi</a>.</p>
       <div class="olav-dates" id="olav-dates"></div>
     </div>
-    <div class="posters reveal">
-      <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b9470f2d-d985-4273-be2a-6d91bbaea0ea/LiveAtOlavinlinna_Sonata_1080x1350_Light.jpg?format=750w" alt="Sonata Arctica ja Stratovarius, Live at Olavinlinna pe 13.8.">
-      <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1796196231486-U05OYMMHMWBXAXAKJISJ/IMG_7189.jpg?format=750w" alt="J. Karjalainen, Live at Olavinlinna la 14.8.">
-    </div>
+    <div class="olav-photos reveal" id="olav-photos"></div>
   </div>
 </section>
 
-<div class="wrap">
-  <div class="stats reveal">
-    <div class="stat"><b>1908</b><span>Veturitallit rakennettiin</span></div>
-    <div class="stat"><b>410</b><span>Asiakaspaikkaa sisällä</span></div>
-    <div class="stat"><b>+100</b><span>Paikkaa kesäterassilla</span></div>
-    <div class="stat"><b>2022</b><span>Avattiin House of Olafina</span></div>
-  </div>
-</div>
 
 <section class="story" id="tarina">
   <div class="wrap">
@@ -472,9 +453,8 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b025337a-acbd-4081-a700-943c88f17141/image.jpg?format=750w" alt="Veturitallien alkuperäiset piirustukset">
     </div>
     <div class="reveal">
-      <p class="eyebrow">Tarina</p>
-      <h2>Ennen höyryä, nyt <span style="color:var(--copper)">desibelejä</span></h2>
-      <p class="lead" style="margin-top:1.2rem">Savonlinnan veturitallit rakennettiin vuonna 1908, kun Savonlinnan–Elisenvaaran rata valmistui. Yli sadan vuoden ajan tallit palvelivat rautatietä. Nykyään tiiliseinien sisällä soi rock, rap ja pop.</p>
+      <h2>Veturitalleista keikkapaikaksi</h2>
+      <p class="lead" style="margin-top:1.2rem">Savonlinnan veturitallit rakennettiin vuonna 1908, kun Savonlinnan–Elisenvaaran rata valmistui. Vuodesta 2022 talleissa on järjestetty keikkoja.</p>
       <ul class="timeline">
         <li><b>1908</b>Veturitallit valmistuvat radan myötä</li>
         <li><b>1954</b>Talleja laajennetaan</li>
@@ -490,18 +470,16 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <a class="feature reveal" id="ravintola" href="https://www.tiketti.fi/house-of-olaf-ruokailut" target="_blank" rel="noopener">
       <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1692705552369-WU5OGTKO17E2L06PKHWW/image-asset.jpeg?format=1500w" alt="Olaf Burger ja ranskalaiset">
       <div class="feature-body">
-        <p class="eyebrow">Ravintola</p>
         <h3>Burger ennen keikkaa</h3>
-        <p>Olaf Burger ja ranskalaiset useimpina keikkailtoina 19,90 €, liha tai vege, myös laktoositon ja gluteeniton. Paikkoja on rajoitetusti, joten varaa ateria ennakkoon. Keikkakorteissa näet, millä keikoilla ruokailu on tarjolla.</p>
+        <p>Olaf Burger ja ranskalaiset useimpina keikkailtoina 19,90 €, liha tai vege, myös laktoositon ja gluteeniton. Paikkoja on rajoitetusti, joten varaa ateria ennakkoon. Keikkalistasta näet, millä keikoilla ruokailu on tarjolla.</p>
         <span class="btn btn-primary" data-place="food">Osta ruokailu</span>
       </div>
     </a>
     <a class="feature reveal" id="tila" href="#yhteys">
       <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1662454556411-O73W7GQEL1AJUH7I9JDY/IMG_6874+2-2.jpg?format=1500w" alt="House of Olafin sali juhlakatettuna">
       <div class="feature-body">
-        <p class="eyebrow" id="tila-eyebrow">Tilavuokraus</p>
-        <h3 id="tila-title">Sinun tapahtumasi veturitallissa</h3>
-        <p>Juhlat, häät, seminaarit, lanseeraukset ja yritystilaisuudet ympäri vuoden. Lava 7 × 5 m, huippuluokan äänentoisto ja oma keittiö. Istumajärjestykset katsomotuoleilla tai ravintolapöydillä, ja saliin voi ajaa sisään isojakin ajoneuvoja.</p>
+        <h3 id="tila-title">Vuokraa sali omaan tilaisuuteen</h3>
+        <p>Pikkujoulut, häät, yritystilaisuudet ja muut juhlat. Lavalla 7 × 5 m, oma keittiö ja keikkakuntoinen äänentoisto. Istumapaikat katsomotuoleilla tai ravintolapöydissä, ja saliin voi ajaa sisään isojakin ajoneuvoja.</p>
         <span class="btn btn-ghost">Kysy tilaa</span>
       </div>
     </a>
@@ -513,7 +491,6 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <a class="feature reveal xmas-off" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205" target="_blank" rel="noopener" style="min-height:380px">
       <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1661332502675-9A23OQDUOCKUMJ95505O/F0A32A94-D554-4D96-B6D7-5614BA7BF3DF.JPG?format=1500w" alt="House of Olafin terassi illalla">
       <div class="feature-body">
-        <p class="eyebrow">Lahjaidea</p>
         <h3>Anna lahjaksi keikkailta</h3>
         <span class="btn btn-primary">Osta lahjakortti</span>
       </div>
@@ -521,9 +498,8 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <a class="feature reveal" href="https://www.instagram.com/house_of_olaf/" target="_blank" rel="noopener" style="min-height:380px">
       <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1662373623118-XDNLI8BZIP8T8ROY1J5K/E90B910E-C2C3-4A1D-97B0-F7EA711C3C96.JPG?format=1500w" alt="Yleisö keikalla House of Olafissa">
       <div class="feature-body">
-        <p class="eyebrow">@house_of_olaf</p>
-        <h3>Kuule uutiset ensimmäisenä</h3>
-        <span class="btn btn-ghost">Seuraa Instagramissa</span>
+        <h3>Seuraa meitä Instagramissa</h3>
+        <span class="btn btn-ghost">@house_of_olaf</span>
       </div>
     </a>
   </div>
@@ -531,22 +507,15 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 <section class="info" id="info">
   <div class="wrap">
     <div class="reveal">
-      <p class="eyebrow">Ennen keikkaa</p>
-      <h2>Hyvä tietää</h2>
-      <p class="lead" style="margin-top:1.2rem">House of Olaf on Savonlinnan vanhoissa veturitalleissa, Asemantie 19:ssä. Pihassa on runsaasti parkkitilaa, ja koko talo on esteetön.</p>
-      <div class="facts">
-        <div class="fact"><b>410</b><span>asiakaspaikkaa, kesällä terassilla +100</span></div>
-        <div class="fact"><b>7 × 5 m</b><span>esiintymislava ja huippuluokan äänentoisto</span></div>
-        <div class="fact"><b>250</b><span>ruokailijaa kerralla yksityistilaisuuksissa</span></div>
-        <div class="fact"><b>P</b><span>runsaasti parkkitilaa omalla pihalla</span></div>
-      </div>
+      <h2>Info</h2>
+      <p class="lead" style="margin-top:1.2rem">House of Olaf on Savonlinnan vanhoissa veturitalleissa, Asemantie 19:ssä. Pihassa on runsaasti parkkitilaa, ja koko talo on esteetön. Sisälle mahtuu 410 ja kesäterassille sata lisää.</p>
       <p style="margin-top:1.6rem"><a class="btn btn-ghost" href="https://maps.google.com/?q=House+of+Olaf,+Asemantie+19,+57100+Savonlinna" target="_blank" rel="noopener">Reittiohjeet karttaan →</a></p>
     </div>
     <div class="faq reveal">
       <details open><summary>Liput ja ikärajat</summary><div class="ans">
         <p>Liput ostat ennakkoon <a href="https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864" target="_blank" rel="noopener">Tiketti.fi</a>:stä tai R-kioskeilta kautta maan. Ovelta myydään lippuja, jos niitä on jäljellä.</p>
         <p>Ikäraja on merkitty jokaisen keikan tietoihin. Osa keikoista on ikärajattomia niin, että sali on jaettu ikärajattomaan ja K-18-alueeseen.</p>
-        <p>Isot ryhmät ja ruoka + keikkalippu -paketit: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>.</p></div></details>
+</div></details>
       <details><summary>Ruokailu keikkailtoina</summary><div class="ans">
         <p>Useimpina keikkailtoina ennen keikkaa tarjolla on Olaf Burger ja ranskalaiset 19,90 €. Tarkista ruokailu keikan tiedoista. Vaihtoehdot: liha, vege, laktoositon ja gluteeniton.</p>
         <p>Paikkoja on rajoitetusti, joten osta ateria ennakkoon <a href="https://www.tiketti.fi/house-of-olaf-ruokailut" target="_blank" rel="noopener">Tiketistä</a>. Sen voi ostaa myös erikseen, vaikka keikkaliput olisi jo ostettu.</p></div></details>
@@ -554,7 +523,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
         <p>Talo on esteetön, ja pyörätuolilla on helppo tulla. Keikkojen ajaksi pyörätuolissa oleville asiakkaille ja heidän avustajilleen varataan tilaa lavan eteen. Sisätiloissa on esteetön ja sukupuolineutraali WC.</p>
         <p>Henkilökohtaiset avustajat pääsevät pääsääntöisesti maksutta sisään, samoin näkövammaisten ja muuten liikuntarajoitteisten avustajat. Tapahtumakohtaiset poikkeukset ovat mahdollisia, joten ota yhteyttä ennen keikkaa: <a href="mailto:tuotanto@houseofolaf.com">tuotanto@houseofolaf.com</a>.</p></div></details>
       <details><summary>Pikkujoulut keikalla</summary><div class="ans">
-        <p>Pienet porukat ostavat keikka + ruoka -paketin suoraan Tiketistä. Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a> tai Tiketin ryhmämyynti <a href="tel:+358108431611">010 843 1611</a> (arkisin 10–18).</p>
+        <p>Pienet porukat ostavat lippu + ruokailu -paketin suoraan Tiketistä. Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a> tai Tiketin ryhmämyynti <a href="tel:+358108431611">010 843 1611</a> (arkisin 10–18).</p>
         <p>Omat pikkujoulut tai yritystilaisuus koko saliin: <a href="#yhteys">ota yhteyttä tuottajaan</a>.</p></div></details>
       <details><summary>Narikka</summary><div class="ans"><p>House of Olafissa on maksullinen narikka.</p></div></details>
       <details><summary>Turvallisuus ja häirintä</summary><div class="ans">
@@ -567,7 +536,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 
 <section id="yhteys" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head reveal"><div><p class="eyebrow">Yhteystiedot</p><h2>Ota yhteyttä</h2></div></div>
+    <div class="sec-head reveal"><div><h2>Yhteystiedot</h2></div></div>
     <div class="contacts reveal">
       <div class="contact hl">
         <p class="eyebrow">Tilavaraukset ja tapahtumat</p>
@@ -587,18 +556,12 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <div class="contact">
         <p class="eyebrow">Ryhmät ja liput</p>
         <h3>Ryhmämyynti</h3>
-        <p class="role">Isommat ryhmät sekä ruoka + keikkalippu -paketit Tiketin asiakaspalvelun kautta.</p>
+        <p class="role">Isommat ryhmät sekä lippu + ruokailu -paketit Tiketin asiakaspalvelun kautta.</p>
         <a class="line" href="mailto:ryhmat@houseofolaf.com?subject=House%20of%20Olaf%20tarjouspyynt%C3%B6%20ryhm%C3%A4lle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>ryhmat@houseofolaf.com</a>
         <a class="line" href="tel:+358108431611"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>010 843 1611</a>
         <p class="note">Tiketin puhelinpalvelu arkisin klo 10–18</p>
       </div>
     </div>
-  </div>
-</section>
-<section class="outro">
-  <div class="wrap">
-    <h2>Nähdään veturitalleilla</h2>
-    <a class="btn btn-primary" href="#keikat">Katso kaikki keikat</a>
   </div>
 </section>
 </main>
@@ -643,6 +606,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pd=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd)};
 const now=new Date();
 const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+const tt=t=>String(t||"").replace(":",".");
 const dm=d=>{const x=pd(d);return `${x.getDate()}.${x.getMonth()+1}.`};
 const fmt=d=>`${DAYS[pd(d).getDay()]} ${dm(d)}`;
 const STATUS={available:"",few:["few","Vähän lippuja"],last:["last","Viimeiset liput"],soldout:["soldout","Loppuunmyyty"]};
@@ -669,48 +633,34 @@ const nextOk=n=>e=>e!==n&&e.status!=="soldout";
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
   <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
     <div class="mini-date"><b>${dm(e.date)}</b><small>${DAYS[x.getDay()].toUpperCase()}</small></div>
-    <div><div class="mini-name">${esc(e.artist)}</div><div class="mini-sub">${esc(e.venue||"House of Olaf")}${e.price?" · "+esc(e.price):""}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
+    <div><div class="mini-name">${esc(e.artist)}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
     <span class="arrow">→</span></a>`};
 if(next){
   const isToday=next.date===todayStr, x=pd(next.date), st=STATUS[next.status];
   document.getElementById("hero-tag").textContent=isToday?"Tänä iltana":"Seuraava keikka";
   const h=document.getElementById("hero-title");h.textContent=next.artist;if(next.artist.length>14)h.classList.add("long");
   document.getElementById("hero-meta").innerHTML=
-    `<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b></span>`+
-    (!isToday&&next.doors?`<span>Ovet ${esc(next.doors)}</span>`:"")+
-    (!isToday&&next.showtime?`<span>Show ${esc(next.showtime)}</span>`:"")+
-    (next.price?`<span>${esc(next.price)}${next.door_price?` <span class="door-price">(ovelta ${esc(next.door_price)})</span>`:""}</span>`:"")+
+    (isToday?"":`<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b></span>`)+
+    (next.price?`<span>Liput ${esc(next.price)}${next.door_price?` <span class="door-price">(ovelta ${esc(next.door_price)})</span>`:""}</span>`:"")+
     (st?`<span style="color:var(--warn)">${st[1]}</span>`:"");
   const buy=document.getElementById("hero-buy");buy.href=tix(next.url,"hero");buy.dataset.keikka=next.artist;buy.target="_blank";buy.rel="noopener";
-  const c=document.getElementById("count");
-  if(isToday){
-    c.hidden=true;const t=document.getElementById("tonight");t.hidden=false;
-    t.textContent=[next.doors&&"Ovet "+next.doors,next.showtime&&"Show "+next.showtime].filter(Boolean).join(" · ")||"Tänä iltana";
-  }else{
-    const tick=()=>{const s=Math.max(0,(startOf(next)-Date.now())/1000);
-      const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60)];
-      c.innerHTML=["päivää","tuntia","min"].map((l,i)=>`<div><b>${String(v[i]).padStart(2,"0")}</b><small>${l}</small></div>`).join("")};
-    tick();setInterval(tick,30000);
-  }
-  if(next.food){const f=document.getElementById("hero-food");f.hidden=false;f.href=tix(FOOD_URL,"hero-food");f.innerHTML=ICON.food+"Lisää burger-ateria 19,90 € ennakkoon";}
+  const t=document.getElementById("tonight");t.hidden=false;
+  t.textContent=[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"keikka "+tt(next.showtime)].filter(Boolean).join(" · ");
+  if(next.food){const f=document.getElementById("hero-food");f.hidden=false;f.href=tix(FOOD_URL,"hero-food");f.innerHTML=ICON.food+"Burger-ateria 19,90 € ennakkoon";}
   document.getElementById("mbar-label").textContent=isToday?"Tänä iltana":"Seuraava · "+fmt(next.date)+(st?" · "+st[1]:"");
   document.getElementById("mbar-name").textContent=next.artist;
   const mb=document.getElementById("mbar-buy");mb.href=tix(next.url,"mbar");mb.dataset.keikka=next.artist;mb.target="_blank";mb.rel="noopener";
-}else{document.getElementById("count").hidden=true}
+}
 const upcoming=events.filter(nextOk(next));
-document.getElementById("hero-list").innerHTML=upcoming.slice(0,4).map(e=>mini(e,"hero-list")).join("");
+document.getElementById("hero-list").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-list")).join("");
 document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-mini")).join("");
-
-/* marquee */
-const names=events.map(e=>`${e.artist} ${fmt(e.date)}`);
-document.getElementById("marquee").innerHTML=[...names,...names].map(n=>`<span>${esc(n)}</span>`).join("");
 
 /* joululahjat ja pikkujoulut (marras–joulukuu) */
 const m=now.getMonth(), xmas=(m===10&&now.getDate()>=15)||(m===11&&now.getDate()<=24);
 if(xmas){
   const g=document.getElementById("lahja");g.hidden=false;
-  const ideas=club.filter(e=>e.date.slice(0,4)>String(now.getFullYear())&&e.status!=="soldout").sort((a,b)=>(isNew(b)-isNew(a))||a.date.localeCompare(b.date)).slice(0,4);
-  document.getElementById("gift-ideas").innerHTML=ideas.length?'<h3>LAHJAKSI LIPPU KEVÄÄN KEIKALLE</h3>'+ideas.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join(""):"";
+  const ideas=club.filter(e=>e.date.slice(0,4)>String(now.getFullYear())&&e.date.slice(5,7)<"06"&&e.status!=="soldout").sort((a,b)=>(isNew(b)-isNew(a))||a.date.localeCompare(b.date)).slice(0,4);
+  document.getElementById("gift-ideas").innerHTML=ideas.length?'<h3>Tai lippu lahjaksi</h3>'+ideas.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join(""):"";
   document.querySelectorAll(".xmas-off").forEach(el=>el.remove());
   const nav=document.querySelector(".nav ul");nav.insertAdjacentHTML("afterbegin",'<li><a href="#lahja">Lahjakortit</a></li>');
 }
@@ -720,20 +670,18 @@ const md=(now.getMonth()+1)*100+now.getDate();
 const pjPromo=md>=PJ.promoFrom&&md<=PJ.seasonTo;
 const pjEvents=club.filter(e=>isPj(e)&&e.date.startsWith(String(now.getFullYear()))&&e.status!=="soldout");
 if(pjPromo){
-  document.getElementById("tila-eyebrow").textContent="Pikkujoulut ja tilavuokraus";
-  document.getElementById("tila-title").textContent="Pikkujoulut veturitallissa";
   const b=document.getElementById("pikkujoulut");b.hidden=false;
-  document.getElementById("pj-eyebrow").textContent="Pikkujoulukausi "+now.getFullYear()+" · 1.11.–15.12.";
+  document.getElementById("pj-eyebrow").textContent="Pikkujoulukausi 1.11.–15.12.";
   document.getElementById("pj-list").innerHTML=pjEvents.length
-    ?'<h3>PIKKUJOULUKAUDEN KEIKAT</h3>'+pjEvents.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"pikkujoulut"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}${e.food?' <small>+ burger-ateria</small>':""}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join("")
-    :'<h3>PIKKUJOULUKAUDEN KEIKAT</h3><p>Kauden keikat julkaistaan pian. Kysy ryhmätarjousta jo nyt!</p>';
+    ?'<h3>Pikkujoulukauden keikat</h3>'+pjEvents.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"pikkujoulut"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}${e.food?'<br><small>ruokailu 19,90 € erikseen</small>':""}</span><small>${fmt(e.date)}${e.price?" · liput "+esc(e.price):""}</small></a>`).join("")
+    :'<h3>Pikkujoulukauden keikat</h3><p>Kauden keikat julkaistaan pian. Ryhmätarjousta voi kysyä jo nyt.</p>';
   document.querySelector(".nav ul").insertAdjacentHTML("afterbegin",'<li><a href="#pikkujoulut">Pikkujoulut</a></li>');
 }
 
 /* suodattimet: kaikki, uutuudet, kuukaudet */
 const monthKeys=[...new Set(club.map(e=>e.date.slice(0,7)))];
 const mName=k=>{const [y,mo]=k.split("-").map(Number);return MONTHS[mo-1][0].toUpperCase()+MONTHS[mo-1].slice(1)+"kuu"+(y!==now.getFullYear()?" "+y:"")};
-const filters=[["all","Kaikki"],...(pjPromo&&pjEvents.length?[["pj","Pikkujoulut"]]:[]),...(club.some(isNew)?[["new","Uutuudet"]]:[]),...monthKeys.map(k=>["m:"+k,mName(k)])];
+const filters=[["all","Kaikki"],...(pjPromo&&pjEvents.length?[["pj","Pikkujoulut"]]:[]),...(club.some(isNew)?[["new","Uutuudet"]]:[])];
 let active="all";
 const fEl=document.getElementById("filters");
 fEl.innerHTML=filters.map(([k,l])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k==="all"}">${esc(l)}</button>`).join("");
@@ -742,7 +690,7 @@ fEl.addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)retur
 
 function card(e,i){
   const x=pd(e.date), st=STATUS[e.status], sold=e.status==="soldout";
-  const badges=[isNew(e)?'<span class="badge new">Uutuus</span>':"", isPj(e)?'<span class="badge pj">Pikkujoulukeikka</span>':"", st?`<span class="badge ${st[0]}">${st[1]}</span>`:""].join("");
+  const badges=[isNew(e)?'<span class="badge new">Uutuus</span>':"", st?`<span class="badge ${st[0]}">${st[1]}</span>`:""].join("");
   const price=(e.price||"").replace(/^alk\.\s*/i,"");
   const cls=["card","reveal",i===0&&active==="all"?"feat":"",i>=3?"row":""].join(" ");
   return `<article class="${cls}" id="k-${esc(e.id)}">
@@ -760,11 +708,10 @@ function card(e,i){
         </div>
       </div>
       <div class="card-info">
-        ${e.doors?`<span>${ICON.clock}Ovet ${esc(e.doors)}${e.showtime?" · show "+esc(e.showtime):""}</span>`:""}
+        ${e.doors?`<span>${ICON.clock}Ovet ${esc(tt(e.doors))}${e.showtime?", keikka "+esc(tt(e.showtime)):""}</span>`:""}
         ${e.age?`<span>${ICON.id}${esc(e.age)}</span>`:""}
-        ${e.food?`<a class="food" data-keikka="${esc(e.artist)}" href="${esc(tix(FOOD_URL,"card-food"))}" target="_blank" rel="noopener">${ICON.food}Varaa burger-ateria</a>`:""}
+        ${e.food?`<a class="food" data-keikka="${esc(e.artist)}" href="${esc(tix(FOOD_URL,"card-food"))}" target="_blank" rel="noopener">${ICON.food}Ruokailu 19,90 €</a>`:""}
       </div>
-      ${e.slug?`<a class="more-link" href="/keikat/${esc(e.slug)}/">Lue lisää keikasta →</a>`:""}
       <div class="card-foot">
         <div class="price-col"><div class="price">${price?`<small>alk.</small>${esc(price)}`:""}</div>${e.door_price?`<span class="door-price">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}</div>
         <a class="btn btn-primary" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener" ${sold?'aria-disabled="true"':""}>${sold?"Loppuunmyyty":"Osta liput"}</a>
@@ -775,17 +722,21 @@ function render(){
   const list=club.filter(e=>active==="all"||(active==="new"&&isNew(e))||(active==="pj"&&pjEvents.includes(e))||(active.startsWith("m:")&&e.date.startsWith(active.slice(2))));
   let html="",cur="";
   list.forEach((e,i)=>{const k=e.date.slice(0,7);if(k!==cur&&active!=="new"&&active!=="pj"){cur=k;html+=`<h3 class="month">${esc(mName(k))}</h3>`}html+=card(e,i)});
-  document.getElementById("grid").innerHTML=html||'<p class="empty">Ei keikkoja tällä valinnalla, mutta uusia julkaistaan koko ajan. Seuraa <a href="https://www.instagram.com/house_of_olaf/" target="_blank" rel="noopener" style="color:var(--copper-hi)">Instagramia</a>!</p>';
+  document.getElementById("grid").innerHTML=html||'<p class="empty">Tällä valinnalla ei löytynyt keikkoja. Uusista keikoista kerromme <a href="https://www.instagram.com/house_of_olaf/" target="_blank" rel="noopener" style="color:var(--copper-hi)">Instagramissa</a>.</p>';
   observe();
 }
-if(DATA.updated)document.getElementById("updated").innerHTML=`<i></i>Keikkatiedot Tiketistä · päivitetty ${esc(DATA.updated.replace(/(\d+)-(\d+)-(\d+)/,(m,y,mo,d)=>`${+d}.${+mo}.${y}`))}`;
+document.getElementById("updated").textContent="Keikkatiedot päivittyvät Tiketistä.";
 
 /* olavinlinna */
-document.getElementById("olav-dates").innerHTML=olav.map(e=>{const x=pd(e.date);const time=e.showtime?" · klo "+e.showtime:e.doors?" · ovet "+e.doors:"";return `
+document.getElementById("olav-dates").innerHTML=olav.map(e=>{const x=pd(e.date);const time=e.showtime?" · klo "+tt(e.showtime):e.doors?" · ovet "+tt(e.doors):"";return `
   <a class="olav-date" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">
     <b>${dm(e.date)}</b>
-    <div><strong>${esc(e.artist)}</strong><span>${DAYS_LONG[x.getDay()]}${time} · ${esc(e.age||"")}</span>${e.description?`<p>${esc(e.description)}</p>`:""}</div>
+    <div><strong>${esc(e.artist)}</strong><span>${DAYS_LONG[x.getDay()]}${time} · ${esc(e.age||"")}</span></div>
     <span class="btn btn-primary">Liput</span></a>`}).join("")||'<p class="lead">Vuoden 2027 ohjelma julkistetaan pian.</p>';
+
+/* olavinlinna: kuvat järjestäjän sivulta */
+document.getElementById("olav-photos").innerHTML=olav.filter(e=>e.image).slice(0,3).map(e=>`
+  <a href="${e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"olav-kuva"))}"><img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy"><span><small>${fmt(e.date)}</small>${esc(e.artist)}</span></a>`).join("");
 
 /* misc */
 document.getElementById("year").textContent=now.getFullYear();

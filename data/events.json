@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05 12:51",
+  "updated": "2026-12-05 13:03",
   "events": [
     {
       "id": "120667",
@@ -46,7 +46,7 @@
       "image": "https://www.tiketti.fi/kuvat/EV118360_7_768x470_.jpg",
       "venue": "House of Olaf",
       "food": true,
-      "door_price": "35,00 €",
+      "door_price": "35 €",
       "showtime": "21:00",
       "description_long": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös UMK:ssa ihastuttanut VIIVI on raivannut tiensä suomalaisen pop-kentän kärkeen ja vakiinnuttanut paikkansa siellä. VIIVIn musiikin ytimessä on väkevä ja erottuva laulutulkinta, vahvan tarttumapinnan omaavat tekstit ja mahtipontiset kertosäkeet. Triplaplatinaa striimanneet hitit USA ja Lääke ovat tehneet VIIVIstä koko kansan tunteman artistin.",
       "description": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös…",
@@ -149,7 +149,7 @@
       "image": "https://www.tiketti.fi/kuvat/EV120592_7_768x470_Sara_House_ofOlaf.jpg",
       "venue": "House of Olaf",
       "food": true,
-      "door_price": "35,00 €",
+      "door_price": "35 €",
       "showtime": "21:00",
       "description_long": "",
       "description": "",
@@ -341,6 +341,7 @@
       "date": "2027-08-13",
       "name": "Live at Olavinlinna: Sonata Arctica & Stratovarius",
       "artist": "Sonata Arctica & Stratovarius",
+      "subtitle": "",
       "price": "",
       "doors": "",
       "age": "Ikärajaton",
@@ -349,10 +350,11 @@
         "Metal/Heavy"
       ],
       "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22480304/",
-      "image": "https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b9470f2d-d985-4273-be2a-6d91bbaea0ea/LiveAtOlavinlinna_Sonata_1080x1350_Light.jpg?format=1000w",
+      "image": "https://fullsteam.fi/fileadmin/_processed_/1/e/csm_Photo_7.9.2025__19.19.11__1__08942eb9a9.jpg",
       "venue": "Olavinlinna",
-      "description": "",
-      "subtitle": "",
+      "description": "Melodisen metallimusiikin suomalaisjätit Stratovarius ja Sonata Arctica koetaan näyttävällä yhteiskeikalla ainutlaatuisessa ympäristössä osana Live at Olavinlinna -konserttisarjaa.",
+      "description_long": "Melodisen metallimusiikin suomalaisjätit Stratovarius ja Sonata Arctica koetaan näyttävällä yhteiskeikalla ainutlaatuisessa ympäristössä osana Live at Olavinlinna -konserttisarjaa.",
+      "_ohje": "Korjaukset järjestäjän sivulta haettuun konserttiin (sama päivä). Tyhjät kentät jätetään huomiotta.",
       "slug": "sonata-arctica-stratovarius-2027-08-13"
     },
     {
@@ -362,6 +364,7 @@
       "date": "2027-08-14",
       "name": "Live at Olavinlinna: J. Karjalainen",
       "artist": "J. Karjalainen",
+      "subtitle": "",
       "price": "",
       "doors": "",
       "age": "Ikärajaton",
@@ -370,12 +373,34 @@
         "Rock"
       ],
       "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22468360/",
-      "image": "https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1796196231486-U05OYMMHMWBXAXAKJISJ/IMG_7189.jpg?format=1000w",
+      "image": "https://fullsteam.fi/fileadmin/_processed_/4/6/csm_jkarjalainen_juhlakesa2027_photo_443b42d90f.jpg",
       "venue": "Olavinlinna",
-      "description": "Suomen kaikkien aikojen suosituimpiin laulaja-lauluntekijöihin lukeutuva J. Karjalainen viettää juhlavuotta. Juhlakesä 2027 -kiertueella kuullaan lauluja ja tulkintoja, jotka ovat vakiinnuttaneet paikkansa suomalaisessa äänimaisemassa.",
+      "description": "Suomen kaikkien aikojen suosituimpiin laulaja-lauluntekijöihin lukeutuva J. Karjalainen viettää juhlavuotta vuonna 2027. J. Karjalaisen laulut ja tulkinnat ovat vertaansa vailla ja vakiinnuttaneet paikkansa kiinteänä osana suomalaista äänimaisemaa.",
+      "description_long": "Suomen kaikkien aikojen suosituimpiin laulaja-lauluntekijöihin lukeutuva J. Karjalainen viettää juhlavuotta vuonna 2027. J. Karjalaisen laulut ja tulkinnat ovat vertaansa vailla ja vakiinnuttaneet paikkansa kiinteänä osana suomalaista äänimaisemaa.",
+      "_ohje": "Korjaukset järjestäjän sivulta haettuun konserttiin (sama päivä). Tyhjät kentät jätetään huomiotta.",
       "showtime": "17:45",
-      "subtitle": "",
       "slug": "j-karjalainen-2027-08-14"
+    },
+    {
+      "id": "olavinlinna-2027-08-21",
+      "source": "lippu.fi",
+      "series": "Live at Olavinlinna",
+      "date": "2027-08-21",
+      "name": "Live at Olavinlinna: Pauli Hanhiniemi & JyväskyläSinfonia",
+      "artist": "Pauli Hanhiniemi & JyväskyläSinfonia",
+      "subtitle": "",
+      "price": "",
+      "doors": "",
+      "age": "Ikärajaton",
+      "status": "available",
+      "genres": [],
+      "url": "https://www.lippu.fi/artist/live-at-olavinlinna/",
+      "image": "https://fullsteam.fi/fileadmin/_processed_/e/b/csm_Pauli_Hanhiniemi_20.0_Mt_-_Valokuvaaja_Salla_Seeslahti_7d3e763d34.jpg",
+      "venue": "Olavinlinna",
+      "description": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä JyväskyläSinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
+      "description_long": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä JyväskyläSinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
+      "_ohje": "Kokoonpanon virallinen kirjoitusasu",
+      "slug": "pauli-hanhiniemi-jyvaskylasinfonia-2027-08-21"
     }
   ]
 }

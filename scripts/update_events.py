@@ -66,7 +66,7 @@ def clean_text(raw: str) -> dict:
     out = {"food": "Olaf Burger" in t}
     m = re.search(r"(?:Peruslippu\s+)?ovel(?:la|ta)\s*:?\s*([\d]+(?:[.,]\d{1,2})?)\s*€", t, re.I)
     if m:
-        out["door_price"] = m.group(1).replace(".", ",") + " €"
+        out["door_price"] = re.sub(r",00$", "", m.group(1).replace(".", ",")) + " €"
     m = re.search(r"Show(?:time)?\s*(?:klo)?\s*:?\s*(\d{1,2}[:.]\d{2})", t, re.I)
     if not m:  # "Aikataulu: Ovet 19:00 Lähiöbotox 20.00 ..." -> ensimmäinen aika ovien jälkeen
         m = re.search(r"Ovet[^\d]{0,12}\d{1,2}[:.]\d{2}\D{1,60}?(\d{1,2}[:.]\d{2})", t)
@@ -158,6 +158,69 @@ def fetch_tiketti() -> list:
         ev.update(clean_text(e.get("texts") or ""))
         events.append(ev)
     return events
+
+
+LAO_URL = "https://www.liveatolavinlinna.fi/"  # ohjautuu fullsteam.fi/live-at-olavinlinna
+LAO_DEFAULT_TICKETS = "https://www.lippu.fi/artist/live-at-olavinlinna/"
+
+
+def fetch_olavinlinna() -> list:
+    """Live at Olavinlinna -konsertit järjestäjän sivulta (Lippu.fi estää automaattiset haut).
+
+    Jokainen esiintyjä on sivulla omana korttinaan: nimi + päivä, esittely, kuva, lippulinkki.
+    Saman päivän esiintyjät yhdistetään yhdeksi konsertiksi.
+    """
+    req = urllib.request.Request(LAO_URL, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        page = r.read().decode("utf-8", errors="replace")
+        base = re.match(r"https?://[^/]+", r.geturl()).group(0)
+    items = re.findall(
+        r'<a href="([^"]+)">\s*<div class="m-eventsTeaser__item"(.*?)</a>', page, re.S)
+    by_date = {}
+    for href, body in items:
+        h3 = re.search(r'm-eventsTeaser__artist">(.*?)</h3>', body, re.S)
+        if not h3:
+            continue
+        title = html.unescape(re.sub(r"\s+", " ", h3.group(1))).strip()
+        m = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})\.?\s*$", title)
+        if not m:
+            continue
+        date = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+        name = " ".join(w if w in ("&", "-") else w.capitalize() for w in title[:m.start()].split())
+        desc = re.search(r'm-eventsTeaser__dateVenue">(.*?)</div>', body, re.S)
+        desc = html.unescape(re.sub(r"<[^>]+>|\s+", " ", desc.group(1))).strip() if desc else ""
+        img = re.search(r'<img[^>]+src="([^"]+)"', body)
+        img = (img.group(1) if img.group(1).startswith("http") else base + img.group(1)) if img else ""
+        d = by_date.setdefault(date, {"names": [], "descs": [], "images": [], "urls": []})
+        d["names"].append(name)
+        if desc and desc not in d["descs"]:
+            d["descs"].append(desc)
+        d["images"].append(img)
+        d["urls"].append(html.unescape(href))
+    events = []
+    for date, d in sorted(by_date.items()):
+        specific = [u for u in d["urls"] if "/event/" in u]
+        artist = " & ".join(d["names"])
+        events.append({
+            "id": f"olavinlinna-{date}", "source": "lippu.fi", "series": "Live at Olavinlinna",
+            "date": date, "name": f"Live at Olavinlinna: {artist}", "artist": artist, "subtitle": "",
+            "price": "", "doors": "", "age": "Ikärajaton", "status": "available", "genres": [],
+            "url": specific[0] if specific else LAO_DEFAULT_TICKETS,
+            "image": next((i for i in d["images"] if i), ""), "venue": "Olavinlinna",
+            "description": " ".join(d["descs"]), "description_long": " ".join(d["descs"]),
+        })
+    return events
+
+
+def merge_olavinlinna(scraped: list, manual: list, previous: list) -> list:
+    """Haettu lista + käsin tehdyt korjaukset (data/manual_events.json, sama päivä = sama konsertti).
+    Jos haku epäonnistui, käytetään edellisellä kerralla haettuja konsertteja."""
+    base = scraped if scraped else [e for e in previous if e.get("series") == "Live at Olavinlinna"]
+    by_date = {e["date"]: dict(e) for e in base}
+    for m in manual:
+        cur = by_date.setdefault(m["date"], {})
+        cur.update({k: v for k, v in m.items() if v not in ("", None, [])})
+    return list(by_date.values())
 
 
 def iso_start(e: dict) -> str:
@@ -267,9 +330,20 @@ def main() -> int:
     events = fetch_tiketti()
     today = dt.datetime.now(TZ).date().isoformat()
     manual_path = ROOT / "data" / "manual_events.json"
-    if manual_path.exists():
-        manual = json.loads(manual_path.read_text("utf-8"))
-        events += [e for e in manual if e["date"] >= today]
+    manual = json.loads(manual_path.read_text("utf-8")) if manual_path.exists() else []
+    previous = []
+    if (ROOT / "data" / "events.json").exists():
+        try:
+            previous = json.loads((ROOT / "data" / "events.json").read_text("utf-8")).get("events", [])
+        except ValueError:
+            pass
+    try:
+        lao = fetch_olavinlinna()
+        print(f"Live at Olavinlinna: {len(lao)} konserttia järjestäjän sivulta")
+    except Exception as err:  # sivu ei vastannut -> pidetään edelliset tiedot
+        print("Live at Olavinlinna -haku epäonnistui, käytetään edellisiä tietoja:", err)
+        lao = []
+    events += [e for e in merge_olavinlinna(lao, manual, previous) if e.get("date", "") >= today]
     apply_overrides(events)
     events.sort(key=lambda e: e["date"])
     for e in events:

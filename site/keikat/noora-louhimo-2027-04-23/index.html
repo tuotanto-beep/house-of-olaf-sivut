@@ -31,17 +31,22 @@ header{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;back
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:1rem}
 .nav img{height:54px;width:auto}
 .nav a.back{font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;opacity:.85}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:800 .95rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:1.05em 1.6em;border-radius:999px;border:1.5px solid transparent;cursor:pointer;background:none;color:var(--paper)}
-.btn-primary{background:var(--copper);color:var(--ink);box-shadow:0 10px 40px -10px rgba(232,135,58,.8)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:800 .95rem/1 var(--body);letter-spacing:.08em;text-decoration:none;padding:1.05em 1.6em;border-radius:999px;border:1.5px solid transparent;cursor:pointer;background:none;color:var(--paper)}
+.btn-primary{background:var(--copper);color:var(--ink)}
 .btn-primary:hover{background:var(--copper-hi)}
 .btn-ghost{border-color:var(--line)}.btn-ghost:hover{border-color:var(--paper)}
 .btn[aria-disabled=true]{background:#2a241f;color:#b9ad9f;border:1px dashed #5a4f45;box-shadow:none;pointer-events:none}
 .hero{padding:clamp(32px,6vw,72px) 0;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
 .poster{border-radius:14px;overflow:hidden;box-shadow:0 40px 80px -30px #000;border:1px solid var(--line)}
+.lao{width:min(300px,80%);height:auto;margin-bottom:1rem}
 .eyebrow{font-weight:800;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--copper)}
 h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1.02;font-size:clamp(2.8rem,7vw,5.2rem);margin:.35rem 0 .3rem;text-wrap:balance}
 .sub{color:var(--muted);font-size:1.15rem;margin-bottom:1.2rem}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1.2rem 0 1.6rem}
+.facts{margin:1rem 0 1.6rem}
+.when{font-size:1.15rem;font-weight:700}
+.price{color:var(--muted);margin-top:.2rem}
+.info-line p{max-width:70ch;color:#d9cfc3}
+.info-line a{color:var(--copper-hi)}
 .fact{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
 .fact small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .fact b{font-size:1.1rem}
@@ -88,31 +93,24 @@ footer a{color:#cfc4b6}
   <div class="hero">
     <div class="poster"><img src="https://www.tiketti.fi/kuvat/EV121996_7_768x470_noora_louhimohouseofolaf.jpg" alt="Noora Louhimo" width="768" height="470"></div>
     <div>
-      <p class="eyebrow">House of Olaf · Savonlinna</p>
+      
       <h1>Noora Louhimo</h1>
       <p class="sub">Inner Goddess Tour</p>
       
-      <div class="facts"><div class="fact"><small>Päivä</small><b>Perjantai 23.4.2027</b></div><div class="fact"><small>Ovet</small><b>19:00</b></div><div class="fact"><small>Show</small><b>20:00</b></div><div class="fact"><small>Liput</small><b>alk. 35 € (ovelta 39,50 €)</b></div><div class="fact"><small>Ikäraja</small><b>K-18</b></div><div class="fact"><small>Paikka</small><b>House of Olaf</b></div></div>
+      <div class="facts"><p class="when">Perjantai 23.4.2027 · ovet 19.00, keikka 20.00 · K-18</p><p class="price">Liput alk. 35 €, ovelta 39,50 €, jos lippuja on jäljellä</p></div>
       <div class="cta">
-        <a class="btn btn-primary" href="https://www.tiketti.fi/noora-louhimo-inner-goddess-tour-house-of-olaf-savonlinna-lippuja/121996?utm_source=houseofolaf&amp;utm_medium=referral&amp;utm_campaign=keikkasivu" target="_blank" rel="noopener" data-keikka="Noora Louhimo">Osta liput →</a>
+        <a class="btn btn-primary" href="https://www.tiketti.fi/noora-louhimo-inner-goddess-tour-house-of-olaf-savonlinna-lippuja/121996?utm_source=houseofolaf&amp;utm_medium=referral&amp;utm_campaign=keikkasivu" target="_blank" rel="noopener" data-keikka="Noora Louhimo">Osta liput Tiketistä →</a>
       </div>
       <div class="small-links">
         <a href="https://www.tiketti.fi/house-of-olaf-ruokailut?utm_source=houseofolaf&amp;utm_medium=referral&amp;utm_campaign=keikkasivu-ruoka" target="_blank" rel="noopener" data-keikka="Noora Louhimo">Varaa burger-ateria 19,90 € ennakkoon</a>
-        <a href="data:text/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0AVERSION%3A2.0%0D%0APRODID%3A-//House%20of%20Olaf//keikat//FI%0D%0ABEGIN%3AVEVENT%0D%0AUID%3Anoora-louhimo-2027-04-23%40houseofolaf.com%0D%0ADTSTAMP%3A20261205T105211Z%0D%0ADTSTART%3BTZID%3DEurope/Helsinki%3A20270423T200000%0D%0ADTEND%3BTZID%3DEurope/Helsinki%3A20270423T230000%0D%0ASUMMARY%3ANoora%20Louhimo%20%E2%80%93%20House%20of%20Olaf%0D%0ALOCATION%3AHouse%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna%0D%0ADESCRIPTION%3ALiput%3A%20https%3A//www.tiketti.fi/noora-louhimo-inner-goddess-tour-house-of-olaf-savonlinna-lippuja/121996%5CnLis%C3%A4tietoja%3A%20https%3A//houseofolaf.com/keikat/noora-louhimo-2027-04-23/%0D%0AURL%3Ahttps%3A//houseofolaf.com/keikat/noora-louhimo-2027-04-23/%0D%0AEND%3AVEVENT%0D%0AEND%3AVCALENDAR%0D%0A" download="noora-louhimo-2027-04-23.ics">Lisää kalenteriin</a>
+        <a href="data:text/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0AVERSION%3A2.0%0D%0APRODID%3A-//House%20of%20Olaf//keikat//FI%0D%0ABEGIN%3AVEVENT%0D%0AUID%3Anoora-louhimo-2027-04-23%40houseofolaf.com%0D%0ADTSTAMP%3A20261205T110327Z%0D%0ADTSTART%3BTZID%3DEurope/Helsinki%3A20270423T200000%0D%0ADTEND%3BTZID%3DEurope/Helsinki%3A20270423T230000%0D%0ASUMMARY%3ANoora%20Louhimo%20%E2%80%93%20House%20of%20Olaf%0D%0ALOCATION%3AHouse%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna%0D%0ADESCRIPTION%3ALiput%3A%20https%3A//www.tiketti.fi/noora-louhimo-inner-goddess-tour-house-of-olaf-savonlinna-lippuja/121996%5CnLis%C3%A4tietoja%3A%20https%3A//houseofolaf.com/keikat/noora-louhimo-2027-04-23/%0D%0AURL%3Ahttps%3A//houseofolaf.com/keikat/noora-louhimo-2027-04-23/%0D%0AEND%3AVEVENT%0D%0AEND%3AVCALENDAR%0D%0A" download="noora-louhimo-2027-04-23.ics">Lisää kalenteriin</a>
         <button type="button" id="share">Jaa keikka</button>
       </div>
-      <p class="trust">Virallinen lipunmyynti: Tiketti.fi</p>
     </div>
   </div>
-  <section class="desc"><h2>Keikasta</h2><p>Noora Louhimo julkaisee uuden albuminsa keväällä 2027 ja juhlistaa 20-vuotista laulajan uraansa Inner Goddess -kevätkiertueellaan ympäri Suomen! Louhimon maaliskuussa 2027 julkaistavalla albumilla teemana on  voimaantuminen, elämänilo sekä rohkeus mennä kohti pelkoja ja unelmia.</p><p>Nämä teemat ovat läsnä myös keikkalavoilla – tarjolla on musiikillisesti monipuolinen, ihmisläheinen ja iloa räiskyvä show, jossa Noora lennättää uskomattoman äänensä voimalla sinut uusiin sfääreihin. Louhimon yhdessä kitaristi-tuottaja Samuli Erkkilän kanssa kirjoittama ja tuottama albumi on Louhimon ensimmäinen pop-albumi, jolla hän tekee selväksi monipuolisuutensa laulajana, artistina ja säveltäjänä.</p><p>Albumi on herkullinen yhdistelmä nostalgiaa, moderniutta, voimaa, herkkyyttä ja täyttä mahtipontista Noora Louhimoa. Tämä jumalatar-energiaa ja voimaa uhkuva albumi ei jätä myöskään rock-musiikin ystäviä kylmäksi, sillä rock on aina vahvasti läsnä Louhimon musiikissa ja tekemisessä.</p><p>Keikoilla kuullaan Louhimon uutta ja vanhaa tuotantoa sekä hänelle rakkaita kappaleita 20-vuotisen uransa varrelta kahdeksanhenkisen yhtyeensä säestyksellä. Lämpimästi tervetuloa!</p></section>
-  <section>
-    <h2>Hyvä tietää</h2>
-    <div class="info">
-      <div><h3>Sijainti</h3><p>House of Olaf, Asemantie 19, 57100 Savonlinna. Pihassa runsaasti parkkitilaa.<br>
-        <a href="https://maps.google.com/?q=House%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna" target="_blank" rel="noopener">Avaa kartalla →</a></p></div>
-      <div><h3>Esteettömyys</h3><p>Esteetön sisäänkäynti ja WC. Avustajat pääsääntöisesti maksutta. <a href="/#info">Lue lisää →</a></p></div>
-      <div><h3>Ryhmät</h3><p>Isot ryhmät ja ruoka + keikka -paketit: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a></p></div>
-    </div>
+  <section class="desc"><p>Noora Louhimo julkaisee uuden albuminsa keväällä 2027 ja juhlistaa 20-vuotista laulajan uraansa Inner Goddess -kevätkiertueellaan ympäri Suomen! Louhimon maaliskuussa 2027 julkaistavalla albumilla teemana on  voimaantuminen, elämänilo sekä rohkeus mennä kohti pelkoja ja unelmia.</p><p>Nämä teemat ovat läsnä myös keikkalavoilla – tarjolla on musiikillisesti monipuolinen, ihmisläheinen ja iloa räiskyvä show, jossa Noora lennättää uskomattoman äänensä voimalla sinut uusiin sfääreihin. Louhimon yhdessä kitaristi-tuottaja Samuli Erkkilän kanssa kirjoittama ja tuottama albumi on Louhimon ensimmäinen pop-albumi, jolla hän tekee selväksi monipuolisuutensa laulajana, artistina ja säveltäjänä.</p><p>Albumi on herkullinen yhdistelmä nostalgiaa, moderniutta, voimaa, herkkyyttä ja täyttä mahtipontista Noora Louhimoa. Tämä jumalatar-energiaa ja voimaa uhkuva albumi ei jätä myöskään rock-musiikin ystäviä kylmäksi, sillä rock on aina vahvasti läsnä Louhimon musiikissa ja tekemisessä.</p><p>Keikoilla kuullaan Louhimon uutta ja vanhaa tuotantoa sekä hänelle rakkaita kappaleita 20-vuotisen uransa varrelta kahdeksanhenkisen yhtyeensä säestyksellä. Lämpimästi tervetuloa!</p></section>
+  <section class="info-line">
+    <p>House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>. <a href="https://maps.google.com/?q=House%20of%20Olaf%2C%20Asemantie%2019%2C%2057100%20Savonlinna" target="_blank" rel="noopener">Avaa kartalla →</a></p>
   </section>
   <section><h2>Muut tulevat keikat</h2><div class="more"><a href="/keikat/cledos-2026-12-05/"><img src="https://www.tiketti.fi/kuvat/EV120667_7_768x470_cledos_lauantai.jpg" alt="Cledos" loading="lazy"><div><small>la 5.12.2026</small><strong>Cledos</strong></div></a><a href="/keikat/viivi-2026-12-11/"><img src="https://www.tiketti.fi/kuvat/EV118360_7_768x470_.jpg" alt="VIIVI" loading="lazy"><div><small>pe 11.12.2026</small><strong>VIIVI</strong></div></a><a href="/keikat/julma-henri-2026-12-12/"><img src="https://www.tiketti.fi/kuvat/EV120778_7_768x470_julma_henritiketti.jpg" alt="Julma Henri" loading="lazy"><div><small>la 12.12.2026</small><strong>Julma Henri</strong></div></a><a href="/keikat/room-full-of-hendrix-2027-02-13/"><img src="https://www.tiketti.fi/kuvat/EV122958_7_768x470_image0.jpg" alt="Room Full of Hendrix" loading="lazy"><div><small>la 13.2.2027</small><strong>Room Full of Hendrix</strong></div></a></div></section>
 </main>

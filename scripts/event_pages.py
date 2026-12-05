@@ -72,17 +72,22 @@ header{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;back
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:1rem}
 .nav img{height:54px;width:auto}
 .nav a.back{font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;opacity:.85}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:800 .95rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:1.05em 1.6em;border-radius:999px;border:1.5px solid transparent;cursor:pointer;background:none;color:var(--paper)}
-.btn-primary{background:var(--copper);color:var(--ink);box-shadow:0 10px 40px -10px rgba(232,135,58,.8)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:800 .95rem/1 var(--body);letter-spacing:.08em;text-decoration:none;padding:1.05em 1.6em;border-radius:999px;border:1.5px solid transparent;cursor:pointer;background:none;color:var(--paper)}
+.btn-primary{background:var(--copper);color:var(--ink)}
 .btn-primary:hover{background:var(--copper-hi)}
 .btn-ghost{border-color:var(--line)}.btn-ghost:hover{border-color:var(--paper)}
 .btn[aria-disabled=true]{background:#2a241f;color:#b9ad9f;border:1px dashed #5a4f45;box-shadow:none;pointer-events:none}
 .hero{padding:clamp(32px,6vw,72px) 0;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
 .poster{border-radius:14px;overflow:hidden;box-shadow:0 40px 80px -30px #000;border:1px solid var(--line)}
+.lao{width:min(300px,80%);height:auto;margin-bottom:1rem}
 .eyebrow{font-weight:800;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--copper)}
 h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1.02;font-size:clamp(2.8rem,7vw,5.2rem);margin:.35rem 0 .3rem;text-wrap:balance}
 .sub{color:var(--muted);font-size:1.15rem;margin-bottom:1.2rem}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1.2rem 0 1.6rem}
+.facts{margin:1rem 0 1.6rem}
+.when{font-size:1.15rem;font-weight:700}
+.price{color:var(--muted);margin-top:.2rem}
+.info-line p{max-width:70ch;color:#d9cfc3}
+.info-line a{color:var(--copper-hi)}
 .fact{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
 .fact small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .fact b{font-size:1.1rem}
@@ -137,21 +142,30 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     st = STATUS.get(e.get("status"))
     price = (e.get("price") or "").replace("alk. ", "alk. ")
     title = f"{e['artist']} – {venue}, Savonlinna {fi_date(e['date'])}"
-    meta_desc = (e.get("description") or f"{e['artist']} {venue}ssa {when}. Osta liput Tiketistä.")[:300]
+    vendor = "Lippu.fi" if "lippu.fi" in e["url"] else "Tiketti"
+    meta_desc = f"{e['artist']}, {venue}, Savonlinna {fi_date(e['date'])}. Liput {('Lippu.fi:stä' if vendor == 'Lippu.fi' else 'Tiketistä')}."
+    d = e.get("description") or ""
+    if d:  # ensimmäinen kokonainen lause, jos se mahtuu järkevästi jakoon
+        first = re.match(r"(.{40,170}?[.!?])(\s|$)", d)
+        if first:
+            meta_desc = first.group(1)
     img = e.get("image") or ""
     kk = a(e["artist"])
 
-    facts = [("Päivä", when)]
+    tt = lambda t: (t or "").replace(":", ".")
+    when_bits = [when]
     if e.get("doors"):
-        facts.append(("Ovet", e["doors"]))
-    if e.get("showtime"):
-        facts.append(("Show", e["showtime"]))
-    if price:
-        facts.append(("Liput", price + (f" (ovelta {e['door_price']})" if e.get("door_price") else "")))
+        when_bits.append(f"ovet {tt(e['doors'])}" + (f", keikka {tt(e['showtime'])}" if e.get("showtime") else ""))
+    elif e.get("showtime"):
+        when_bits.append(f"klo {tt(e['showtime'])}")
     if e.get("age"):
-        facts.append(("Ikäraja", e["age"]))
-    facts.append(("Paikka", venue))
-    facts_html = "".join(f'<div class="fact"><small>{a(k)}</small><b>{a(v)}</b></div>' for k, v in facts)
+        when_bits.append(e["age"])
+    if venue != "House of Olaf":
+        when_bits.append(venue)
+    price_line = ""
+    if price:
+        price_line = f"Liput {price}" + (f", ovelta {e['door_price']}, jos lippuja on jäljellä" if e.get("door_price") else "")
+    facts_html = f'<p class="when">{a(" · ".join(when_bits))}</p>' + (f'<p class="price">{a(price_line)}</p>' if price_line else "")
 
     desc = e.get("description_long") or e.get("description") or ""
     paras = [p.strip() for p in re.split(r"(?<=[.!?])\s{1,}(?=[A-ZÄÖÅ0-9])", desc) if p.strip()]
@@ -171,14 +185,20 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
         f'<div><small>{a(fi_date(x["date"]))}</small><strong>{a(x["artist"])}</strong></div></a>'
         for x in others)
 
-    buy_label = "Loppuunmyyty" if sold else ("Osta liput (Lippu.fi)" if "lippu.fi" in e["url"] else "Osta liput")
+    buy_label = "Loppuunmyyty" if sold else ("Osta liput Lippu.fi:stä" if "lippu.fi" in e["url"] else "Osta liput Tiketistä")
     buy_attr = ' aria-disabled="true"' if sold else ""
     food = (f'<a href="{a(tix(FOOD_URL, "keikkasivu-ruoka"))}" target="_blank" rel="noopener" data-keikka="{kk}">'
             f'Varaa burger-ateria 19,90 € ennakkoon</a>') if e.get("food") else ""
     ld = json.dumps(json_ld_one, ensure_ascii=False).replace("</", "<\\/")
     sub = f'<p class="sub">{a(e["subtitle"])}</p>' if e.get("subtitle") else ""
     status = f'<span class="status{" soldout" if sold else ""}">{a(st)}</span>' if st else ""
-    vend = "Lippu.fi" if "lippu.fi" in e["url"] else "Tiketti.fi"
+    if venue == "Olavinlinna":
+        info_html = ('Olavinlinna, Savonlinna. Kaikki konsertit ovat ikärajattomia. Liput ja lisätiedot Lippu.fi:stä. '
+                     f'<a href="https://maps.google.com/?q={quote("Olavinlinna, Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a>')
+    else:
+        info_html = ('House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. '
+                     'Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>. '
+                     f'<a href="https://maps.google.com/?q={quote("House of Olaf, Asemantie 19, 57100 Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a>')
 
     return f"""<!DOCTYPE html>
 <html lang="fi">
@@ -212,7 +232,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
   <div class="hero">
     <div class="poster"><img src="{a(img)}" alt="{kk}" width="768" height="470"></div>
     <div>
-      <p class="eyebrow">{a(venue)} · Savonlinna</p>
+      {'<img class="lao" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336">' if e.get("series") == "Live at Olavinlinna" else ""}
       <h1>{kk}</h1>
       {sub}
       {status}
@@ -225,18 +245,11 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
         <a href="{ics_link(e, url)}" download="{a(e['slug'])}.ics">Lisää kalenteriin</a>
         <button type="button" id="share">Jaa keikka</button>
       </div>
-      <p class="trust">Virallinen lipunmyynti: {vend}</p>
     </div>
   </div>
-  {f'<section class="desc"><h2>Keikasta</h2>{desc_html}</section>' if desc_html else ""}
-  <section>
-    <h2>Hyvä tietää</h2>
-    <div class="info">
-      <div><h3>Sijainti</h3><p>{"Olavinlinna, Savonlinna" if venue == "Olavinlinna" else "House of Olaf, Asemantie 19, 57100 Savonlinna. Pihassa runsaasti parkkitilaa."}<br>
-        <a href="https://maps.google.com/?q={quote("Olavinlinna, Savonlinna" if venue == "Olavinlinna" else "House of Olaf, Asemantie 19, 57100 Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a></p></div>
-      <div><h3>Esteettömyys</h3><p>Esteetön sisäänkäynti ja WC. Avustajat pääsääntöisesti maksutta. <a href="/#info">Lue lisää →</a></p></div>
-      <div><h3>Ryhmät</h3><p>Isot ryhmät ja ruoka + keikka -paketit: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a></p></div>
-    </div>
+  {f'<section class="desc">{desc_html}</section>' if desc_html else ""}
+  <section class="info-line">
+    <p>{info_html}</p>
   </section>
   {f'<section><h2>Muut tulevat keikat</h2><div class="more">{more_html}</div></section>' if more_html else ""}
 </main>

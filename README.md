@@ -11,7 +11,8 @@ muutoksen itsestään.
 | `scripts/event_pages.py` | Keikkasivut `houseofolaf.com/keikat/<artisti>-<pvm>/` (oma otsikko, jakokuva, Google-tapahtumamerkintä, kalenterilinkki) |
 | `data/site_config.json` | Tilastotyökalun asetus (Umami tai Plausible). Tyhjä = ei seurantaa. |
 | `scripts/build_site.py` | Tekee julkaistavan sivun kansioon `site/` (kuvat, uudelleenohjaukset, sivukartta). `--artifact` tekee luonnoslinkin version. |
-| `data/manual_events.json` | Live at Olavinlinna -konsertit (Lippu.fi), ylläpidetään käsin |
+| `data/manual_events.json` | Korjaukset Live at Olavinlinna -konsertteihin päivämäärän mukaan (esim. tarkka Lippu.fi-linkki, alkamisaika, nimen kirjoitusasu). Konsertit itse haetaan automaattisesti. |
+| `static/` | Kiinteät tiedostot, esim. Live at Olavinlinna -logo |
 | `data/overrides.json` | Korjaukset Tiketin tietoihin tapahtuma-id:n mukaan (esim. showtime, artistin nimi) |
 | `.github/workflows/update-events.yml` | Ajastettu keikkahaku (n. klo 6, 12 ja 16) |
 | `netlify.toml` | Netlifyn asetukset: julkaisukansio `site/` |
@@ -25,6 +26,17 @@ muutoksen itsestään.
    samalla. Menneet keikat poistuvat itsestään.
 
 Haun voi ajaa heti: GitHub → **Actions** → *Päivitä keikat Tiketistä* → **Run workflow**.
+
+## Live at Olavinlinna
+
+Konsertit haetaan automaattisesti järjestäjän sivulta liveatolavinlinna.fi (ohjautuu
+fullsteam.fi:hin) samalla ajastetulla haulla: esiintyjä, päivä, esittely ja kuva. Saman päivän
+esiintyjät yhdistetään yhdeksi konsertiksi. Lippu.fi estää automaattiset haut, joten
+jos järjestäjän sivulla ei ole konserttikohtaista lippulinkkiä, linkki vie Lippu.fi:n
+Live at Olavinlinna -sivulle. Tarkan linkin voi lisätä `data/manual_events.json`:iin.
+Jos järjestäjän sivu ei vastaa, sivulla pysyvät edellisellä kerralla haetut konsertit.
+
+Logo `static/live-at-olavinlinna.png` (vuosiluku 2027) vaihdetaan käsin, kun uusi logo julkaistaan.
 
 ## Keikkasivut
 
