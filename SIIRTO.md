@@ -1,68 +1,46 @@
-# Siirto Squarespacesta omaan hostaukseen
+# Siirto Squarespacesta Netlifyyn – tilanne
 
-## Lähtötilanne
-- Sivusto: Squarespacen verkkosivupaketti.
-- Domain houseofolaf.com: ostettu Google Domainsin kautta. Google myi Domains-liiketoimintansa
-  Squarespacelle vuonna 2023, joten domain on todennäköisesti nyt Squarespace Domainsissa.
-  **Verkkosivupaketti ja domain ovat eri tilauksia.** Verkkosivupaketin voi lopettaa ja pitää domainin.
-- Sähköpostit (tuotanto@, tekniikka@, ryhmat@ ...) kulkevat domainin kautta. Ne on suojattava koko siirron ajan.
+**Sivu siirtyi osoitteeseen https://houseofolaf.com la 5.12.2026.**
 
-## Suositus: GitHub + Netlify, domain ja DNS pysyvät Squarespacessa
-- Netlify ottaa juuridomainin (houseofolaf.com) käyttöön pelkällä A-tietueella, joten
-  nimipalvelimia ei tarvitse siirtää. Squarespace Domains -tilillä muutetaan vain kaksi tietuetta.
-- Toimii yksityisen GitHub-repon kanssa, julkaisee automaattisesti jokaisen muutoksen,
-  HTTPS-varmenne tulee automaattisesti. Ilmaistaso riittää tämän kokoiselle sivulle.
-- Keikkojen haku: GitHub Action ajaa `scripts/update_events.py` kolmesti päivässä ja
-  tallentaa muutokset repoon, jolloin Netlify julkaisee ne.
-- Vaihtoehto: Cloudflare Pages. Se vaatii, että koko DNS siirretään Cloudflareen. Siitä on hyötyä vasta, jos
-  DNS halutaan muutenkin pois Squarespacesta.
+## Nykyinen kokoonpano
 
-## Vaiheet
+| Osa | Missä | Huom. |
+|---|---|---|
+| Sivun koodi | GitHub `tuotanto-beep/house-of-olaf-sivut` | `template.html` + skriptit |
+| Hostaus | Netlify, projekti `magnificent-custard-0549c3` | julkaisee kansion `site/`, näkyvyys Public |
+| Keikkapäivitys | GitHub Actions, n. klo 6, 12, 16 | tallentaa vain, jos keikat muuttuvat |
+| Domainin rekisteröijä | Squarespace Domains (ent. Google Domains) | **älä lopeta domainia** |
+| DNS | Squarespacen nimipalvelimet (vaihdettu 5.12.2026 vanhoilta NS1-palvelimilta) | Squarespace → Domains → DNS Settings |
+| HTTPS | Netlify / Let's Encrypt | uusiutuu automaattisesti |
+| Sähköposti | Google Workspace | SPF + DKIM + DMARC kunnossa |
 
-### 1. Kartoitus (ennen mitään muutoksia)
-- [ ] Kirjaudu Squarespaceen → Domains → houseofolaf.com → **DNS**. Ota kuvakaappaus
-      kaikista tietueista ennen muutoksia. Tärkeimmät: **MX** (sähköposti), **TXT** (SPF, DKIM,
-      Googlen ja muiden palvelujen vahvistukset), mahdolliset muut alidomainit.
-- [ ] Tarkista, kuka palvelee sähköpostia (Google Workspace, Microsoft 365, Squarespace/Zoho?).
-- [ ] Tarkista verkkosivupaketin ja domainin uusiutumispäivät.
-- [ ] Ota Squarespacesta varmuuskopio: Settings → Import & Export → Export.
+Pääosoite on `https://houseofolaf.com` (ilman www:tä). `www` ja `http://` ohjautuvat siihen.
 
-### 2. Uusi sivu valmiiksi (vanha pysyy pystyssä)
-- [ ] Sisältö: päätetään, mitkä vanhat sivut tulevat mukaan omina sivuinaan
-      (pikkujoulut, tilavuokrauksen kuvagalleria, historia).
-- [ ] **Kuvat repoon.** Squarespacen kuvapalvelin lakkaa toimimasta, kun paketti lopetetaan.
-      `scripts/build_artifact.py` lataa jo kuvat paikallisiksi, ja sama tehdään tuotantoversioon.
-- [ ] Uudelleenohjaukset vanhoista osoitteista, ettei Google-näkyvyys ja jaetut linkit katkea
-      (`_redirects`-tiedosto):
-      `/tapahtumat → /#keikat`, `/live-at-olavinlinna-2027 → /#olavinlinna`, `/ravintola → /#ravintola`,
-      `/tilavuokraus → /#tila`, `/info → /#info`, `/yhteys → /#yhteys`, `/historia → /#tarina`,
-      `/house-of-olaf-pikkujoulut-2026 → (oma sivu tai /#tila)`.
-- [ ] Uutiskirje: Squarespacen uutiskirjelomaketta ei ole kytketty mihinkään (lomakkeella lukee
-      "määritä tallennustiedot"). Päätetään palvelu (esim. Mailchimp tai MailerLite) tai jätetään pois.
-- [ ] Netlify: yhdistä repo, julkaisukansio `/`, testataan osoitteessa `*.netlify.app`.
+## DNS-tietueet (Squarespace)
 
-### 3. Domainin vaihto (noin 15 min, tehdään arkipäivänä)
-- [ ] Vuorokautta ennen: laske Squarespacen DNS:ssä web-tietueiden TTL pienimpään mahdolliseen.
-- [ ] Netlifyssä: Domain management → lisää `houseofolaf.com` ja `www.houseofolaf.com`.
-- [ ] Squarespace DNS:ssä:
-  - poista Squarespacen sivuston A-tietueet (198.185.159.144/145, 198.49.23.144/145)
-    ja `www` → `ext-cust.squarespace.com`
-  - lisää `A  @  75.2.60.5` ja `CNAME  www  <sivu>.netlify.app`
-  - **ÄLÄ koske MX- tai TXT-tietueisiin.**
-- [ ] Netlify hakee HTTPS-varmenteen itse. Tarkista https://houseofolaf.com ja www-versio.
-- [ ] Lähetä testisähköposti tuotanto@houseofolaf.com-osoitteeseen ja vastaa siitä.
+| Tyyppi | Nimi | Arvo | Tarkoitus |
+|---|---|---|---|
+| A | @ | 75.2.60.5 | Netlify |
+| CNAME | www | magnificent-custard-0549c3.netlify.app | Netlify |
+| MX ×5 | @ | aspmx.l.google.com + alt1–4 | Google Workspace -posti |
+| TXT | @ | `v=spf1 include:_spf.google.com include:squarespace-mail.com ~all` | SPF |
+| TXT | google._domainkey | `v=DKIM1; k=rsa; p=…` (2048-bit, Workspacesta) | DKIM |
+| TXT | _dmarc | `v=DMARC1; p=none` | DMARC |
 
-### 4. Jälkityöt
-- [ ] Google Search Console: lisää sivusto ja sivukartta (sitemap.xml).
-- [ ] Päivitä linkit: Tiketin paikkasivu, Instagram/Facebook-bio, Google Business -profiili.
-- [ ] Pidä Squarespacen verkkosivupaketti voimassa 1–2 viikkoa varalla ja lopeta se sitten.
-      **Lopeta vain verkkosivupaketti, ei domainia.**
+**Älä koske MX-, SPF-, DKIM- tai DMARC-riveihin**, ellei sähköpostia vaihdeta.
+Älä luo DKIM-avainta Workspacessa uudelleen ("Generate new record"), ellei samalla päivitä DNS-riviä.
 
-## Riskit
-| Riski | Torjunta |
-|---|---|
-| Sähköposti katkeaa | MX/TXT-tietueisiin ei kosketa; kuvakaappaus ennen muutoksia |
-| Kuvat katoavat paketin loputtua | Kaikki kuvat repossa ennen lopettamista |
-| Google-sijoitukset putoavat | Uudelleenohjaukset vanhoista osoitteista |
-| Domain vanhenee vahingossa | Uusiutumispäivä ja automaattinen uusinta tarkistettu |
-| Katko vaihdon aikana | Tavallisesti minuutteja; vanha sivu palautettavissa DNS-tietueet palauttamalla |
+## Vanhojen osoitteiden ohjaukset
+
+`site/_redirects` (tuotetaan `scripts/build_site.py`:ssä): /tapahtumat, /yhteys, /info,
+/ravintola, /tilavuokraus, /historia, /live-at-olavinlinna-2027, /house-of-olaf-pikkujoulut-2026
+→ etusivun vastaaviin osioihin.
+
+## Jäljellä
+
+- [ ] Squarespacen **verkkosivupaketti** lopetetaan, kun uusi sivu on ollut käytössä 1–2 viikkoa
+      (n. 19.12.2026). **Vain verkkosivupaketti – domain ja DNS jäävät Squarespace Domainsiin.**
+      Kuvat on jo kopioitu repoon (`site/img/`), joten paketin lopetus ei vaikuta sivuun.
+- [ ] (Vapaaehtoinen) Google Search Console: lisää sivusto ja `https://houseofolaf.com/sitemap.xml`.
+- [ ] (Myöhemmin) DMARC tiukemmaksi (`p=quarantine`), kun posti on toiminut kuukauden ongelmitta.
+- [ ] (Ideat) kävijätilastot (esim. Plausible), uutiskirje, omat sivut jokaiselle keikalle.
