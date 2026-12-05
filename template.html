@@ -102,6 +102,14 @@ header.scrolled .logo img{height:52px}
 .mini-sub{font-size:.82rem;color:var(--muted)}
 .mini .arrow{opacity:.5}
 .scroll-cue{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.3em;font-weight:800;color:var(--muted);text-transform:uppercase;text-decoration:none}
+.hero-act{display:flex;align-items:center;gap:1rem;margin:0 0 1.3rem}
+.hero-act[hidden]{display:none}
+.hero-act img{width:76px;height:76px;flex:none;border-radius:14px;object-fit:cover;border:2px solid rgba(244,236,225,.9);box-shadow:0 10px 30px rgba(0,0,0,.55);background:var(--ink-3)}
+.hero-act span{font-weight:800;font-size:clamp(1.05rem,2.3vw,1.5rem);line-height:1.25;letter-spacing:.06em;text-transform:uppercase;color:var(--copper-hi);text-shadow:0 1px 14px rgba(0,0,0,.8)}
+.mini{grid-template-columns:74px 46px 1fr auto}
+.mini-date small.tomorrow,.mini-date small.today{letter-spacing:.04em}
+.mini-img{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--ink-3)}
+.mini-tour{display:block;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--copper-hi);line-height:1.3;margin-top:.1rem}
 .hero h1.long{font-size:clamp(3rem,10vw,7.5rem)}
 .tonight{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--paper);margin-bottom:1.6rem;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
 .hero .meta{text-shadow:0 1px 10px rgba(0,0,0,.7)}
@@ -403,6 +411,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <p class="sold-tonight" id="sold-tonight" hidden></p>
       <span class="tag"><i class="pulse" id="hero-pulse" hidden></i><span id="hero-tag">Seuraava keikka</span></span>
       <h1 id="hero-title">House of Olaf</h1>
+      <div class="hero-act" id="hero-act" hidden><img id="hero-thumb" src="data:," alt="" width="76" height="76"><span id="hero-sub"></span></div>
       <div class="meta" id="hero-meta"></div>
       <div class="tonight" id="tonight" hidden></div>
       <p class="trust" id="hero-price" hidden></p>
@@ -678,7 +687,7 @@ const nextOk=n=>e=>e!==n&&e.status!=="soldout";
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
   <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
     <div class="mini-date"><b>${dm(e.date)}</b>${daysTo(e)===0?'<small class="today"><i class="pulse"></i>TÄNÄÄN</small>':daysTo(e)===1?'<small class="tomorrow">HUOMENNA</small>':`<small>${DAYS[x.getDay()].toUpperCase()}</small>`}</div>
-    <div><div class="mini-name">${esc(e.artist)}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
+    ${e.image?`<img class="mini-img" src="${esc(e.image)}" alt="" loading="lazy">`:'<span></span>'}<div><div class="mini-name">${esc(e.artist)}${e.subtitle?`<span class="mini-tour">${esc(e.subtitle)}</span>`:""}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
     <span class="arrow">→</span></a>`};
 function renderHero(){
   if(!next)return;
@@ -689,6 +698,10 @@ function renderHero(){
   document.getElementById("hero-tag").textContent=tagTxt;
   const pulse=document.getElementById("hero-pulse");pulse.hidden=!isToday;pulse.classList.toggle("fast",ph==="doors"||ph==="live");
   const h=document.getElementById("hero-title");h.textContent=next.artist;h.classList.toggle("long",next.artist.length>14);
+  /* kiertueen / levyn nimi ja pieni kuva artistin nimen alla */
+  const act=document.getElementById("hero-act"),th=document.getElementById("hero-thumb"),sub=document.getElementById("hero-sub");
+  act.hidden=!(next.image||next.subtitle);sub.textContent=next.subtitle||"";
+  th.hidden=!next.image;if(next.image&&th.getAttribute("src")!==next.image){th.src=next.image;th.alt=next.artist;}
   const relTxt=daysTo(next)===1?"huomenna":daysTo(next)>1?`${daysTo(next)} päivän päästä`:"";
   document.getElementById("hero-meta").innerHTML=
     (isToday?(ph!=="live"?`<span><b>${[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"SHOWTIME "+tt(next.showtime)].filter(Boolean).join(" · ")}</b></span>`:""):`<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+

@@ -1,32 +1,6 @@
 {
-  "updated": "2026-12-05 21:36",
+  "updated": "2026-12-06 00:21",
   "events": [
-    {
-      "id": "120667",
-      "source": "tiketti",
-      "date": "2026-12-05",
-      "name": "Cledos - Closed Rooms",
-      "artist": "Cledos",
-      "subtitle": "Closed Rooms",
-      "price": "alk. 25 €",
-      "doors": "21:00",
-      "age": "Ikärajaton / K-18",
-      "status": "available",
-      "on_sale_since": "2026-09-03",
-      "genres": [
-        "Hiphop/Rap",
-        "Pop"
-      ],
-      "url": "https://www.tiketti.fi/cledos-house-of-olaf-savonlinna-lippuja/120667",
-      "image": "https://www.tiketti.fi/kuvat/EV120667_7_768x470_cledos_lauantai.jpg",
-      "venue": "House of Olaf",
-      "food": true,
-      "door_price": "29,50 €",
-      "showtime": "22:00",
-      "description_long": "Näyttävän paluun tänä vuonna keikkalavoille tehnyt Cledos suuntaa lokakuussa Closed Rooms -klubikiertueelle ympäri Suomen. Osalla kiertueen keikoista nähdään avaajana suuressa nosteessa oleva artisti Dw! Dw on noussut nopeasti kotimaisen rap-musiikin kiinnostavimpien nimien joukkoon erottuvan musiikillisen ja visuaalisen tyylinsä ansiosta. Cledoksen kanssa viime perjantaina julkaistu uusi biisi ENEMMÄ nousi heti Suomen Spotify Top 50 -listan sijalle neljä. Myös Dw:n aiemmin elokuussa julkaistu PALOKUNTA -hitti löytyy edelleen listan sijalta kaksi. Keikka on ikärajaton. Sali jaettu ikärajattomaan ja K-18-alueeseen.",
-      "description": "Näyttävän paluun tänä vuonna keikkalavoille tehnyt Cledos suuntaa lokakuussa Closed Rooms -klubikiertueelle ympäri Suomen. Osalla kiertueen keikoista nähdään avaajana suuressa nosteessa oleva artisti Dw! Dw on noussut nopeasti kotimaisen rap-musiikin kiinnostavimpien nimien joukkoon erottuvan musiikillisen ja…",
-      "slug": "cledos-2026-12-05"
-    },
     {
       "id": "118360",
       "source": "tiketti",
@@ -58,7 +32,7 @@
       "date": "2026-12-12",
       "name": "Julma Henri - P O L A R I S LIVE 2026",
       "artist": "Julma Henri",
-      "subtitle": "P O L A R I S LIVE 2026",
+      "subtitle": "POLARIS LIVE 2026",
       "price": "alk. 24,50 €",
       "doors": "21:00",
       "age": "K-18",

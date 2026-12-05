@@ -108,13 +108,18 @@ def clean_text(raw: str) -> dict:
     return out
 
 
+def tidy_sub(s: str) -> str:
+    """'P O L A R I S LIVE 2026' -> 'POLARIS LIVE 2026' (harvennettu kirjoitusasu luettavaksi)"""
+    return re.sub(r"\b(?:\w ){2,}\w\b", lambda m: m.group(0).replace(" ", ""), s).strip()
+
+
 def split_name(name: str, short: str) -> tuple:
     """'Room Full of Hendrix - 60 Years Of ...' -> ('Room Full of Hendrix', '60 Years Of ...')"""
     if " - " in name:
         a, b = name.split(" - ", 1)
-        return a.strip(), b.strip()
+        return a.strip(), tidy_sub(b)
     if short and short != name and name.startswith(short):
-        return short, name[len(short):].strip(" -–:")
+        return short, tidy_sub(name[len(short):].strip(" -–:"))
     return short or name, ""
 
 
