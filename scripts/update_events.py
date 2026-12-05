@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 VENUE_ID = "2864"
 VENUE_URL = "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864"
 BASE = "https://www.tiketti.fi"
-SITE_URL = "https://www.houseofolaf.com/"
+SITE_URL = "https://houseofolaf.com/"
 TZ = ZoneInfo("Europe/Helsinki")
 ROOT = Path(__file__).resolve().parent.parent
 UA = "Mozilla/5.0 (compatible; HouseOfOlafSiteBot/1.0)"

@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_URL = "https://www.houseofolaf.com/"
+SITE_URL = "https://houseofolaf.com/"
 UA = "Mozilla/5.0 (compatible; HouseOfOlafSiteBot/1.0)"
 SQS = r"https://images\.squarespace-cdn\.com/[^\"'\s)]+"
 TIK = r"https://www\.tiketti\.fi/kuvat/[^\"'\s)]+"
