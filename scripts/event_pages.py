@@ -149,7 +149,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
   const days=Math.round((new Date(y,m-1,d)-today)/864e5),show=at(D.show||D.doors),doors=D.doors?at(D.doors):new Date(show.getTime()-36e5),end=new Date(show.getTime()+36e5);
   let txt="",on=false;
   if(days===0){on=true;
-    if(n<doors){const mins=Math.max(1,Math.round((doors-n)/6e4));txt=mins<=180?"Ovet aukeavat "+rel(mins)+" päästä":"Tänä iltana"+(D.doors?" · ovet "+tt(D.doors):"");}
+    if(n<doors){txt="Tänä iltana · ovet aukeavat "+mmss(doors-n)+" päästä";}
     else if(n<show)txt="Ovet auki · keikka alkaa "+mmss(show-n)+" päästä";
     else if(n<end)txt="Keikka käynnissä";
     else{on=false;document.getElementById("over").hidden=false;document.getElementById("cta").hidden=true;
@@ -162,7 +162,7 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
       document.querySelector(".mbar").style.display="none";}
   }else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}else if(days>1&&days<=6)txt="Tällä viikolla";
   live.hidden=!txt;lab.textContent=txt;pulse.hidden=!on;pulse.classList.toggle("fast",on&&n>=doors);
-  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Ovet aukeavat ","Ovet ").replace(" · keikka alkaa"," · keikka"));}
+  if(on){mlab.innerHTML='<i class="pulse"></i>';mlab.append(txt.replace("Tänä iltana · ovet aukeavat ","Ovet ").replace(" · keikka alkaa"," · keikka"));}
 }
 state();setInterval(state,1000);
 """

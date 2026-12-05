@@ -665,11 +665,11 @@ function renderHero(){
   const h=document.getElementById("hero-title");h.textContent=next.artist;h.classList.toggle("long",next.artist.length>14);
   const relTxt=daysTo(next)===1?"huomenna":daysTo(next)>1?`${daysTo(next)} päivän päästä`:"";
   document.getElementById("hero-meta").innerHTML=
-    (isToday?"":`<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+
+    (isToday?(ph!=="live"?`<span><b>${[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"keikka "+tt(next.showtime)].filter(Boolean).join(" · ")}</b></span>`:""):`<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+
     (st?`<span style="color:var(--warn)">${st[1]}</span>`:"");
   const t=document.getElementById("tonight");t.hidden=false;
   const d=doorsAt(next),mins=Math.max(1,Math.round((d-n)/6e4));
-  t.textContent=ph==="soon"?`Ovet aukeavat ${rel(mins)} päästä`
+  t.textContent=(ph==="day"||ph==="soon")?`Ovet aukeavat ${mmss(d-n)} päästä`
     :ph==="doors"?`Keikka alkaa ${mmss(startOf(next)-n)} päästä`
     :ph==="live"?`${next.artist} on lavalla nyt`
     :[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"keikka "+tt(next.showtime)].filter(Boolean).join(" · ");
@@ -695,7 +695,7 @@ function renderHero(){
   if(so&&so!==next){sot.hidden=false;sot.innerHTML=`<i class="pulse"></i>Tänä iltana ${esc(so.artist)} – loppuunmyyty`;}else sot.hidden=true;
   /* alapalkki */
   const lab=document.getElementById("mbar-label");
-  const labTxt={day:`Tänä iltana · ovet ${tt(next.doors)}`,soon:`Ovet ${rel(mins)} päästä`,doors:`Ovet auki · keikka ${mmss(startOf(next)-n)} päästä`,live:"Keikka käynnissä"}[ph]
+  const labTxt={day:`Ovet ${mmss(d-n)} päästä`,soon:`Ovet ${mmss(d-n)} päästä`,doors:`Ovet auki · keikka ${mmss(startOf(next)-n)} päästä`,live:"Keikka käynnissä"}[ph]
     ||((daysTo(next)===1?"Huomenna · ":"Seuraava · ")+fmt(next.date));
   lab.innerHTML=(isToday?'<i class="pulse"></i>':"")+esc(st&&!isToday?st[1]:labTxt);lab.classList.toggle("warn",!!st&&!isToday);
   const moved=(ph==="doors"||ph==="live")&&after;
