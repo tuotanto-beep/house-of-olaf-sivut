@@ -1,0 +1,27 @@
+# Väliaikainen testi: pääseekö GitHubin palvelin Lippu.fi:hin ja liveatolavinlinna.fi:hin.
+name: Testi Lippu.fi-yhteys
+on:
+  push:
+    branches: [probe-lippu]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hae sivut
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          mkdir -p probe
+          for u in https://www.lippu.fi/artist/live-at-olavinlinna/ https://www.liveatolavinlinna.fi/ ; do
+            f=probe/$(echo $u | sed 's#https://##; s#[/.]#_#g').html
+            code=$(curl -sSL -m 40 -A "$UA" -H "Accept-Language: fi-FI,fi;q=0.9" -o "$f" -w "%{http_code}" "$u" || echo ERR)
+            echo "$u -> $code $(wc -c < "$f" 2>/dev/null)" | tee -a probe/result.txt
+          done
+          grep -oE '/event/[a-z0-9-]+-[0-9]{6,}/' probe/*lippu* | sort -u | head -30 >> probe/result.txt || true
+          grep -c 'application/ld+json' probe/*lippu* >> probe/result.txt || true
+      - name: Tallenna tulos haaraan
+        run: |
+          git config user.name keikkabotti; git config user.email actions@users.noreply.github.com
+          git add probe && git commit -m "probe tulos" && git push
