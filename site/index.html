@@ -101,12 +101,6 @@ header.scrolled .logo img{height:52px}
 .hero-side h3{font-size:1.1rem;font-family:var(--body);font-weight:800;letter-spacing:.2em;color:var(--muted);margin-bottom:.8rem}
 .mini{display:grid;grid-template-columns:58px 1fr auto;gap:.9rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line);text-decoration:none}
 .mini:hover .mini-name{color:var(--copper-hi)}
-.mini-date{font-family:var(--display);text-align:center;line-height:1}
-.mini-date b{display:block;font-size:1.8rem;font-weight:400}
-.mini-date small.tomorrow{color:var(--copper-hi)}
-.mini-date small.today{color:var(--hot);display:inline-flex;align-items:center;gap:.35em}
-.mini-date small.today .pulse{width:6px;height:6px}
-.mini-date small{font-family:var(--body);font-size:.7rem;font-weight:800;letter-spacing:.15em;color:var(--copper)}
 .mini-name{font-weight:800;line-height:1.2;transition:color .2s}
 .mini-sub{font-size:.82rem;color:var(--muted)}
 .mini .arrow{opacity:.5}
@@ -115,8 +109,10 @@ header.scrolled .logo img{height:52px}
 .hero-act[hidden]{display:none}
 .hero-act img{width:76px;height:76px;flex:none;border-radius:14px;object-fit:cover;border:2px solid rgba(244,236,225,.9);box-shadow:0 10px 30px rgba(0,0,0,.55);background:var(--ink-3)}
 .hero-act span{font-weight:800;font-size:clamp(1.05rem,2.3vw,1.5rem);line-height:1.25;letter-spacing:.06em;text-transform:uppercase;color:var(--copper-hi);text-shadow:0 1px 14px rgba(0,0,0,.8)}
-.mini{grid-template-columns:74px 46px 1fr auto}
-.mini-date small.tomorrow,.mini-date small.today{letter-spacing:.04em}
+.mini{grid-template-columns:46px 1fr auto}
+.mini-when{display:flex;align-items:center;gap:.4em;font-size:.74rem;font-weight:800;letter-spacing:.06em;color:var(--copper);margin-bottom:.1rem}
+.mini-when.today{color:var(--hot)}
+.mini-when .pulse{width:6px;height:6px}
 .mini-img{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--ink-3)}
 .mini-tour{display:block;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--copper-hi);line-height:1.3;margin-top:.1rem}
 .hero h1.long{font-size:clamp(3rem,10vw,7.5rem)}
@@ -179,15 +175,11 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .badge.soon{background:var(--copper);color:var(--ink)}
 .badge.week{background:var(--ink);color:var(--paper)}
 .card.today{border-color:rgba(255,91,58,.55)}
-.card.today .card-when b{color:var(--hot)}
 .badge.few{background:var(--warn);color:var(--ink)}
 .badge.last{background:var(--hot);color:var(--ink)}
 .badge.soldout{background:var(--ink);color:var(--hot);border:2px solid var(--hot);font-family:var(--display);font-size:1rem;letter-spacing:.06em;transform:rotate(-4deg)}
 .card-body{padding:1.2rem 1.25rem 1.3rem;display:flex;flex-direction:column;gap:.55rem;flex:1}
-.card-head{display:grid;grid-template-columns:62px minmax(0,1fr);gap:.9rem;align-items:start}
-.card-when{text-align:center;border-right:1px solid var(--line);padding-right:.8rem}
-.card-when b{display:block;font:400 2rem/1 var(--display);color:var(--copper-hi)}
-.card-when small{font-size:.7rem;font-weight:800;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.card-head{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;align-items:start}
 .month{grid-column:1/-1;font:400 1.6rem/1 var(--display);text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:1.2rem;margin-top:.6rem}
 .month:first-child{margin-top:0}
 .card.feat{grid-column:span 2}
@@ -241,7 +233,9 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
   .card.row .price-col .door-price{display:none}
   .card.row .btn{padding:.7em .9em;font-size:.72rem}
 }
-.row-date{display:none;font-size:.75rem;font-weight:800;letter-spacing:.12em;color:var(--copper-hi);text-transform:uppercase}
+.row-date{display:block;font-size:1rem;font-weight:800;letter-spacing:.03em;color:var(--copper-hi);margin-bottom:.2rem}
+.card.today .row-date{color:var(--hot)}
+@media(max-width:600px){.card.row .row-date{font-size:.85rem}}
 .food{font-size:.82rem;font-weight:800;color:var(--copper-hi)!important;text-decoration:none;position:relative;z-index:2;display:inline-flex;align-items:center;gap:.35em;min-height:44px}
 .food:hover{text-decoration:underline}
 .card:has(.stretch:focus-visible){border-color:var(--copper);box-shadow:0 0 0 2px var(--copper)}
@@ -285,7 +279,7 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .olav-dates{display:grid;gap:1rem;margin-bottom:2rem}
 .olav-date{display:flex;gap:1.2rem;align-items:center;padding:1rem 1.2rem;border:1px solid rgba(255,190,140,.25);border-radius:var(--r);background:rgba(0,0,0,.25);text-decoration:none;transition:background .2s,border-color .2s}
 .olav-date:hover{background:rgba(232,135,58,.15);border-color:var(--copper)}
-.olav-date b{font-family:var(--display);font-size:2.4rem;font-weight:400;line-height:1;min-width:84px}
+.olav-date b{display:block;font-size:1rem;font-weight:800;letter-spacing:.03em;color:var(--copper-hi);margin-bottom:.15rem}
 .olav-date span.btn{margin-left:auto;padding:.7em 1.1em;font-size:.75rem;flex:none;color:var(--ink)}
 .olav-date p{font-size:.85rem;color:#d9cfc3;margin:.3rem 0 0}
 .olav-date strong{display:block;font-size:1.15rem}
@@ -660,7 +654,8 @@ const now=new Date();
 const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
 const tt=t=>String(t||"").replace(":",".");
 const dm=d=>{const x=pd(d);return `${x.getDate()}.${x.getMonth()+1}.`};
-const fmt=d=>`${DAYS[pd(d).getDay()]} ${dm(d)}`;
+/* päivämäärä kautta linjan muodossa "Pe 11.12.2026" */
+const fmt=d=>{const x=pd(d),w=DAYS[x.getDay()];return `${w[0].toUpperCase()+w.slice(1)} ${dm(d)}${x.getFullYear()}`};
 const STATUS={available:"",few:["few","Vähän lippuja"],last:["last","Viimeiset liput"],soldout:["soldout","Loppuunmyyty"]};
 const isNew=e=>e.on_sale_since && (Date.now()-pd(e.on_sale_since))/864e5<=14;
 const isPj=e=>{const [,mo,d]=e.date.split("-").map(Number);const v=mo*100+d;return v>=1101&&v<=1215};
@@ -699,8 +694,7 @@ const nextOk=n=>e=>e!==n&&e.status!=="soldout";
 /* hero */
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
   <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
-    <div class="mini-date"><b>${dm(e.date)}</b>${daysTo(e)===0?'<small class="today"><i class="pulse"></i>TÄNÄÄN</small>':daysTo(e)===1?'<small class="tomorrow">HUOMENNA</small>':`<small>${DAYS[x.getDay()].toUpperCase()}</small>`}</div>
-    ${e.image?`<img class="mini-img" src="${esc(e.image)}" alt="" loading="lazy">`:'<span></span>'}<div><div class="mini-name">${esc(e.artist)}${e.subtitle?`<span class="mini-tour">${esc(e.subtitle)}</span>`:""}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
+    ${e.image?`<img class="mini-img" src="${esc(e.image)}" alt="" loading="lazy">`:'<span></span>'}<div><small class="mini-when${daysTo(e)===0?" today":""}">${daysTo(e)===0?'<i class="pulse"></i>Tänään · ':daysTo(e)===1?"Huomenna · ":""}${fmt(e.date)}</small><div class="mini-name">${esc(e.artist)}${e.subtitle?`<span class="mini-tour">${esc(e.subtitle)}</span>`:""}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
     <span class="arrow">→</span></a>`};
 function renderHero(){
   if(!next)return;
@@ -717,7 +711,7 @@ function renderHero(){
   th.hidden=!next.image;if(next.image&&th.getAttribute("src")!==next.image){th.src=next.image;th.alt=next.artist;}
   const relTxt=daysTo(next)===1?"huomenna":daysTo(next)>1?`${daysTo(next)} päivän päästä`:"";
   document.getElementById("hero-meta").innerHTML=
-    (isToday?(ph!=="live"?`<span><b>${[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"SHOWTIME "+tt(next.showtime)].filter(Boolean).join(" · ")}</b></span>`:""):`<span><b>${DAYS_LONG[x.getDay()]} ${dm(next.date)}${x.getFullYear()}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+
+    (isToday?(ph!=="live"?`<span><b>${[next.doors&&"Ovet "+tt(next.doors),next.showtime&&"SHOWTIME "+tt(next.showtime)].filter(Boolean).join(" · ")}</b></span>`:""):`<span><b>${fmt(next.date)}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+
     (st?`<span style="color:var(--warn)">${st[1]}</span>`:"");
   const t=document.getElementById("tonight");t.hidden=false;
   const d=doorsAt(next),mins=Math.max(1,Math.round((d-n)/6e4));
@@ -818,7 +812,6 @@ function card(e,i){
     </div>
     <div class="card-body">
       <div class="card-head">
-        <div class="card-when"><b>${dm(e.date)}</b><small>${DAYS[x.getDay()]}${x.getFullYear()!==now.getFullYear()?" "+x.getFullYear():""}</small></div>
         <div>
           <span class="row-date">${fmt(e.date)}</span>
           <h3><a class="stretch" href="${e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"card"))}"${e.slug?"":' target="_blank" rel="noopener"'} style="text-decoration:none">${esc(e.artist)}</a></h3>
@@ -850,8 +843,7 @@ document.getElementById("updated").textContent="Keikkatiedot päivittyvät Tiket
 /* olavinlinna */
 document.getElementById("olav-dates").innerHTML=olav.map(e=>{const x=pd(e.date);const time=e.showtime?" · klo "+tt(e.showtime):e.doors?" · ovet "+tt(e.doors):"";return `
   <a class="olav-date" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">
-    <b>${dm(e.date)}</b>
-    <div><strong>${esc(e.artist)}</strong><span>${DAYS_LONG[x.getDay()]}${time} · ${esc(e.age||"")}</span>${e.description?`<p>${esc(e.description)}</p>`:""}</div>
+    <div><b>${fmt(e.date)}</b><strong>${esc(e.artist)}</strong><span>${(time+" · "+esc(e.age||"")).replace(/^ · /,"")}</span>${e.description?`<p>${esc(e.description)}</p>`:""}</div>
     <span class="btn btn-primary">Liput</span></a>`}).join("")||'<p class="lead">Vuoden 2027 ohjelma julkistetaan pian.</p>';
 
 /* olavinlinna: kuvat järjestäjän sivulta */

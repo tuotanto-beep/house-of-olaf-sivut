@@ -186,8 +186,7 @@ PAIRS = [
     ('"Vähän lippuja"', '"Few tickets left"'),
     ('"Viimeiset liput"', '"Last tickets"'),
     ("Loppuunmyyty", "Sold out"),
-    ("TÄNÄÄN", "TONIGHT"),
-    ("HUOMENNA", "TOMORROW"),
+    (">Tänään · ", ">Tonight · "),
     # --- JS: keikkapäivä ---
     ('"Tänä iltana"', '"Tonight"'),
     ("Ovet ovat auki", "Doors open"),

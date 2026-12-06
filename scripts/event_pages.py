@@ -12,7 +12,7 @@ import re
 import unicodedata
 from urllib.parse import quote
 
-DAYS = ["ma", "ti", "ke", "to", "pe", "la", "su"]
+DAYS = ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"]  # päivämäärä muodossa "Pe 11.12.2026"
 DAYS_LONG = ["Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai", "Sunnuntai"]
 STATUS = {"few": "Vähän lippuja jäljellä", "last": "Viimeiset liput", "soldout": "Loppuunmyyty"}
 LOGO = ("https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/"
@@ -36,7 +36,7 @@ def tix(url: str, place: str) -> str:
 
 def fi_date(d: str, long=False) -> str:
     x = dt.date.fromisoformat(d)
-    day = (DAYS_LONG if long else DAYS)[x.weekday()]
+    day = DAYS[x.weekday()]
     return f"{day} {x.day}.{x.month}.{x.year}"
 
 
