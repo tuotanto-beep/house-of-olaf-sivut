@@ -250,7 +250,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
         info_html = ('Olavinlinna, Savonlinna. Kaikki konsertit ovat ikärajattomia. Liput ja lisätiedot Lippu.fi:stä. '
                      f'<a href="https://maps.google.com/?q={quote("Olavinlinna, Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a>')
     else:
-        info_html = ('Liput Tiketti.fi:stä ja R-kioskeilta, ovelta ennen keikkaa jos lippuja on jäljellä. '
+        info_html = ('Liput Tiketti.fi:stä ja R-kioskeilta, ovelta ennen keikkaa, jos lippuja on jäljellä. '
                      'House of Olaf, Asemantie 19, Savonlinna. Pihassa on parkkitilaa ja talo on esteetön. '
                      'Isommat ryhmät: <a href="mailto:ryhmat@houseofolaf.com">ryhmat@houseofolaf.com</a>. '
                      f'<a href="https://maps.google.com/?q={quote("House of Olaf, Asemantie 19, 57100 Savonlinna")}" target="_blank" rel="noopener">Avaa kartalla →</a>')

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06 03:06",
+  "updated": "2026-12-06 07:43",
   "events": [
     {
       "id": "118360",
@@ -152,7 +152,7 @@
       "food": true,
       "door_price": "39,50 €",
       "showtime": "21:00",
-      "description_long": "Miljoonasade kiertää keväällä Suomen klubeja. Syksyllä 2027 Jyväskylässä saa ensi-illan Lelukaupan häät -musikaali. Suomen ainoa Miljoonasade-bändi päätti sunnuntaina 22. marraskuuta Lapsuuden sankarit -konserttisalikiertueensa loppuunmyytyyn Turun Logomoon. Rundin 20 keikalle osallistui yhteensä 12 000 katsojaa ja keikoista 13 myytiin loppuun. – Kiertueella oli yleisön poikkeuksellisen lämmin osallistuminen konsertteihin. Jokainen keikka päättyi aplodeihin seisaaltaan, lavalle lensi pehmoleluja kasarimalliin ja some kukki, Heikki Salo hymyilee. Suomirockin kruununjalokiven loisto jatkuu maaliskuussa 2027, kun erittäin vahvasti elävä rockyhtye suuntaa keikoille klubiympäristöihin. Sateentekijät-kiertue alkaa Turusta 13. maaliskuuta ja jatkuu toukokuulle asti. – Tulemme etsimään ja esittämään niitä hienoja Miljoonasade-biisejä, jotka jostain syystä ovat jääneet taka-alalle tai joita ei ole voitu vaikkapa viimeisimmällä kiertueella soittaa - niitähän riittää. Ja tietysti menobiisit ja hitit messiin, Salo lupaa.",
+      "description_long": "Miljoonasade kiertää keväällä Suomen klubeja. Syksyllä 2027 Jyväskylässä saa ensi-illan Lelukaupan häät -musikaali. Suomen ainoa Miljoonasade-bändi päätti sunnuntaina 22. marraskuuta Lapsuuden sankarit -konserttisalikiertueensa loppuunmyytyyn Turun Logomoon. Rundin 20 keikalle osallistui yhteensä 12 000 katsojaa ja keikoista 13 myytiin loppuun. – Kiertueella oli yleisön poikkeuksellisen lämmin osallistuminen konsertteihin. Jokainen keikka päättyi aplodeihin seisaaltaan, lavalle lensi pehmoleluja kasarimalliin ja some kukki, Heikki Salo hymyilee. Suomirockin kruununjalokiven loisto jatkuu maaliskuussa 2027, kun erittäin vahvasti elävä rockyhtye suuntaa keikoille klubiympäristöihin. Sateentekijät-kiertue alkaa Turusta 13. maaliskuuta ja jatkuu toukokuulle asti. – Tulemme etsimään ja esittämään niitä hienoja Miljoonasade-biisejä, jotka jostain syystä ovat jääneet taka-alalle tai joita ei ole voitu vaikkapa viimeisimmällä kiertueella soittaa – niitähän riittää. Ja tietysti menobiisit ja hitit messiin, Salo lupaa.",
       "description": "Miljoonasade kiertää keväällä Suomen klubeja. Syksyllä 2027 Jyväskylässä saa ensi-illan Lelukaupan häät -musikaali. Suomen ainoa Miljoonasade-bändi päätti sunnuntaina 22. marraskuuta Lapsuuden sankarit -konserttisalikiertueensa loppuunmyytyyn Turun Logomoon. Rundin 20 keikalle osallistui yhteensä 12 000 katsojaa ja…",
       "slug": "miljoonasade-2027-03-19"
     },
@@ -305,8 +305,8 @@
       "venue": "House of Olaf",
       "food": false,
       "door_price": "32,50 €",
-      "description_long": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 - edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
-      "description": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 - edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
+      "description_long": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 – edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
+      "description": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 – edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
       "showtime": "22:00",
       "slug": "olga-2027-07-23"
     },
