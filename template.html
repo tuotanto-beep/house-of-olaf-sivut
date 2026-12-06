@@ -205,6 +205,10 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .card .btn[aria-disabled="true"]{background:#2a241f;color:#b9ad9f;border:1px dashed #5a4f45;box-shadow:none;pointer-events:none}
 .stretch::after{content:"";position:absolute;inset:0}
 .card .btn{position:relative;z-index:2}
+.card-desc{margin-top:.55rem;font-size:.88rem;line-height:1.45;color:#d9cfc3;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.feat .card-desc{-webkit-line-clamp:3;line-clamp:3}
+.more-link{position:relative;z-index:2;display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;font-weight:700;color:var(--copper-hi);text-decoration:none}
+.more-link:hover{text-decoration:underline}
 .card-notice{margin-top:.35rem;font-size:.82rem;font-weight:700;color:var(--warn)}
 .price-col{display:flex;flex-direction:column}
 .price-col .door-price{font-size:.75rem;color:var(--muted);font-weight:600}
@@ -220,7 +224,7 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
   .card.row .card-body{padding:.8rem .9rem;gap:.35rem}
   .card.row .card-head{grid-template-columns:1fr}
   .card.row .card-when{display:none}
-  .card.row .card-sub,.card.row .card-info,.card.row .more{display:none}
+  .card.row .card-sub,.card.row .card-info,.card.row .more,.card.row .card-desc,.card.row .more-link{display:none}
   .card.row h3{font-size:1.35rem}
   .card.row .row-date{display:block}
   .card.row .card-foot{padding-top:.5rem;margin-top:.2rem}
@@ -811,6 +815,7 @@ function card(e,i){
           <h3><a class="stretch" href="${e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"card"))}"${e.slug?"":' target="_blank" rel="noopener"'} style="text-decoration:none">${esc(e.artist)}</a></h3>
           ${e.subtitle?`<div class="card-sub">${esc(e.subtitle)}</div>`:""}
           ${e.notice?`<div class="card-notice">${esc(e.notice)}</div>`:""}
+          ${e.description?`<p class="card-desc">${esc(e.description)}</p>${e.slug?`<a class="more-link" href="/keikat/${esc(e.slug)}/">Lue lisää keikasta →</a>`:""}`:""}
         </div>
       </div>
       <div class="card-info">
@@ -837,7 +842,7 @@ document.getElementById("updated").textContent="Keikkatiedot päivittyvät Tiket
 document.getElementById("olav-dates").innerHTML=olav.map(e=>{const x=pd(e.date);const time=e.showtime?" · klo "+tt(e.showtime):e.doors?" · ovet "+tt(e.doors):"";return `
   <a class="olav-date" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">
     <b>${dm(e.date)}</b>
-    <div><strong>${esc(e.artist)}</strong><span>${DAYS_LONG[x.getDay()]}${time} · ${esc(e.age||"")}</span></div>
+    <div><strong>${esc(e.artist)}</strong><span>${DAYS_LONG[x.getDay()]}${time} · ${esc(e.age||"")}</span>${e.description?`<p>${esc(e.description)}</p>`:""}</div>
     <span class="btn btn-primary">Liput</span></a>`}).join("")||'<p class="lead">Vuoden 2027 ohjelma julkistetaan pian.</p>';
 
 /* olavinlinna: kuvat järjestäjän sivulta */

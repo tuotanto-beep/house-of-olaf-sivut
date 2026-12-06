@@ -22,7 +22,7 @@ DATA_JS = (
     'e.price=String(e.price||"").replace(/^alk\\.\\s*/i,"from ");'
     'e.price=e.price.replace(/ €/g,"\\u00a0€");e.door_price=e.door_price&&String(e.door_price).replace(/ €/g,"\\u00a0€");'
     'e.subtitle=String(e.subtitle||"").replace(/\\bklo\\s+/g,"");'
-    'e.notice=e.notice_en||"";});'
+    'e.notice=e.notice_en||"";e.description=e.description_en||"";});'
 )
 
 PAIRS = [

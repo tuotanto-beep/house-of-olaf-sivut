@@ -167,6 +167,9 @@ def fetch_tiketti() -> list:
             "venue": "House of Olaf",
         }
         ev.update(clean_text(e.get("texts") or ""))
+        for k in ("description", "description_long"):
+            if ev.get(k):
+                ev[k] = tidy_sub(ev[k])
         events.append(ev)
     return events
 
