@@ -90,7 +90,7 @@ PAIRS = [
     ("Live at Olavinlinna -konserttien vastuullinen järjestäjä on Fullsteam Agency Oy. House of Olaf toimii paikallisena tuotantokumppanina Savonlinnassa.",
      "The Live at Olavinlinna concerts are organised by Fullsteam Agency Oy. House of Olaf is the local production partner in Savonlinna."),
     ('" · klo "+tt(e.showtime):e.doors?" · ovet "+tt(e.doors)', '" · "+tt(e.showtime):e.doors?" · doors "+tt(e.doors)'),
-    ('<span class="btn btn-primary">Liput</span>', '<span class="btn btn-primary">Tickets</span>'),
+    ('rel="noopener">Liput</a></div>', 'rel="noopener">Tickets</a></div>'),
     ("Vuoden 2027 ohjelma julkistetaan pian.", "The 2027 programme will be announced soon."),
     # --- tarina ---
     ('alt="Höyryveturit Savonlinnan veturitallien edustalla"', 'alt="Steam locomotives outside the Savonlinna engine sheds"'),
@@ -234,7 +234,7 @@ PAIRS = [
     ('"Liput ovelta"', '"Door sales only"'),
     ('"Osta liput tälle illalle"', '"Buy tickets for tonight"'),
     ('"Osta liput"', '"Buy tickets"'),
-    ('e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"olav-kuva"))', 'esc(tix(e.url,"olav-kuva"))'),
+    ('const page=e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"olav-kuva"));', 'const page=esc(tix(e.url,"olav-kuva"));'),
 ]
 
 

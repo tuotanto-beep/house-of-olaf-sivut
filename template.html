@@ -262,28 +262,25 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .olav{background:
   radial-gradient(ellipse at 80% 0%,rgba(255,150,80,.35),transparent 55%),
   linear-gradient(160deg,#2b120a 0%,#4a1c0d 45%,#0d0b0a 100%);overflow:hidden}
-.olav .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:4rem;align-items:center}
 .olav-title{margin-bottom:1.4rem}
 .olav-logo{width:min(440px,100%);height:auto}
 .olav h2 em{font-style:normal;color:var(--copper-hi);display:block}
 .olav p{margin:1.4rem 0 2rem}
-.olav-dates{display:grid;gap:1rem;margin-bottom:2rem}
-.olav-date{display:flex;gap:1.2rem;align-items:center;padding:1rem 1.2rem;border:1px solid rgba(255,190,140,.25);border-radius:var(--r);background:rgba(0,0,0,.25);text-decoration:none;transition:background .2s,border-color .2s}
-.olav-date:hover{background:rgba(232,135,58,.15);border-color:var(--copper)}
-.olav-date b{display:block;font-size:1rem;font-weight:800;letter-spacing:.03em;color:var(--copper-hi);margin-bottom:.15rem}
-.olav-date span.btn{margin-left:auto;padding:.7em 1.1em;font-size:.75rem;flex:none;color:var(--ink)}
-.olav-date p{font-size:.85rem;color:#d9cfc3;margin:.3rem 0 0}
-.olav-date strong{display:block;font-size:1.15rem}
-.olav-date span{font-size:.85rem;color:var(--muted)}
-.olav-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.olav-photos a{position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:3/2;text-decoration:none}
-.olav-photos a:first-child{grid-column:1/-1}
-.olav-photos img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.olav-photos a:hover img{transform:scale(1.04)}
-.olav-photos span{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .9rem .7rem;background:linear-gradient(transparent,rgba(13,11,10,.85));font-family:var(--display);text-transform:uppercase;font-size:1.25rem;line-height:1.1}
-.olav-photos small{display:block;font-family:var(--body);font-size:.75rem;font-weight:800;letter-spacing:.12em;color:var(--copper-hi)}
-@media(max-width:900px){.olav .wrap{grid-template-columns:1fr}}
-@media(max-width:520px){.olav-date{flex-wrap:wrap}.olav-date .btn{margin-left:0}}
+.olav-intro{max-width:760px;margin-bottom:2.4rem}
+.olav-dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1.2rem}
+.olav-card{position:relative;display:flex;flex-direction:column;border:1px solid rgba(255,190,140,.25);border-radius:var(--r);background:rgba(0,0,0,.28);overflow:hidden;transition:border-color .2s,background .2s}
+.olav-card:hover{border-color:var(--copper);background:rgba(232,135,58,.1)}
+.olav-img{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;text-decoration:none;background:var(--ink-3)}
+.olav-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.olav-card:hover .olav-img img{transform:scale(1.04)}
+.olav-img span{position:absolute;left:0;right:0;bottom:0;padding:2.2rem 1.1rem .9rem;background:linear-gradient(transparent,rgba(13,11,10,.9));font-family:var(--display);text-transform:uppercase;font-size:1.6rem;line-height:1.05}
+.olav-img small{display:block;font-family:var(--body);font-size:.8rem;font-weight:800;letter-spacing:.12em;color:var(--copper-hi);margin-bottom:.2rem}
+.olav-body{display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.1rem 1.1rem;flex:1}
+.olav-body .meta-line{font-size:.85rem;color:var(--muted)}
+.olav-body p{font-size:.88rem;line-height:1.45;color:#d9cfc3;margin:0;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.olav-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:.4rem}
+.olav-foot .btn{padding:.75em 1.3em;font-size:.8rem;min-height:44px}
+.olav-foot .more-link{color:var(--copper-hi)}
 
 /* stats */
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:1.6rem 1rem}.stat span{font-size:.72rem;letter-spacing:.06em;overflow-wrap:anywhere;hyphens:auto}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
@@ -471,13 +468,12 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 
 <section class="olav" id="olavinlinna">
   <div class="wrap">
-    <div class="reveal">
+    <div class="olav-intro reveal">
       <h2 class="olav-title"><img class="olav-logo" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336"></h2>
       <p class="lead">Elokuussa konsertit siirtyvät Olavinlinnaan. Kaikki konsertit ovat ikärajattomia, ja liput myy <a href="https://www.lippu.fi/artist/live-at-olavinlinna/" target="_blank" rel="noopener" style="color:var(--copper-hi)">Lippu.fi</a>.</p>
       <p class="olav-org">Live at Olavinlinna -konserttien vastuullinen järjestäjä on Fullsteam Agency Oy. House of Olaf toimii paikallisena tuotantokumppanina Savonlinnassa.</p>
-      <div class="olav-dates" id="olav-dates"></div>
     </div>
-    <div class="olav-photos reveal" id="olav-photos"></div>
+    <div class="olav-dates reveal" id="olav-dates"></div>
   </div>
 </section>
 
@@ -832,14 +828,14 @@ function render(){
 document.getElementById("updated").textContent="Keikkatiedot päivittyvät Tiketistä.";
 
 /* olavinlinna */
-document.getElementById("olav-dates").innerHTML=olav.map(e=>{const x=pd(e.date);const time=e.showtime?" · klo "+tt(e.showtime):e.doors?" · ovet "+tt(e.doors):"";return `
-  <a class="olav-date" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">
-    <div><b>${fmt(e.date)}</b><strong>${esc(e.artist)}</strong><span>${(time+" · "+esc(e.age||"")).replace(/^ · /,"")}</span>${e.description?`<p>${esc(e.description)}</p>`:""}</div>
-    <span class="btn btn-primary">Liput</span></a>`}).join("")||'<p class="lead">Vuoden 2027 ohjelma julkistetaan pian.</p>';
-
-/* olavinlinna: kuvat järjestäjän sivulta */
-document.getElementById("olav-photos").innerHTML=olav.filter(e=>e.image).slice(0,3).map(e=>`
-  <a href="${e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"olav-kuva"))}"><img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy"><span><small>${fmt(e.date)}</small>${esc(e.artist)}</span></a>`).join("");
+document.getElementById("olav-dates").innerHTML=olav.map(e=>{const time=e.showtime?" · klo "+tt(e.showtime):e.doors?" · ovet "+tt(e.doors):"";const page=e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"olav-kuva"));return `
+  <article class="olav-card">
+    <a class="olav-img" href="${page}">${e.image?`<img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy">`:""}<span><small>${fmt(e.date)}</small>${esc(e.artist)}</span></a>
+    <div class="olav-body">
+      <div class="meta-line">${(time+" · "+esc(e.age||"")).replace(/^ · /,"")}</div>
+      ${e.description?`<p>${esc(e.description)}</p>`:""}
+      <div class="olav-foot">${e.slug&&e.description?`<a class="more-link" href="${page}">Lue lisää →</a>`:"<span></span>"}<a class="btn btn-primary" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"olav"))}" target="_blank" rel="noopener">Liput</a></div>
+    </div></article>`}).join("")||'<p class="lead">Vuoden 2027 ohjelma julkistetaan pian.</p>';
 
 /* misc */
 document.getElementById("year").textContent=now.getFullYear();
