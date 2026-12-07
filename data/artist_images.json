@@ -1,0 +1,9 @@
+[
+  {
+    "_ohje": "Oma kuva keikalle, joka ei ole vielä Tiketissä (tai Tiketin kuvan tilalle). artist = artistin nimen alku Tiketissä, kirjainkoolla ei väliä. Käytetään tulevaan keikkaan, jonka päivä on välillä from–until.",
+    "artist": "Stig",
+    "image": "https://houseofolaf.com/static/keikat/stig.jpg",
+    "from": "2026-12-07",
+    "until": "2027-12-31"
+  }
+]

@@ -331,6 +331,20 @@ def analytics_snippet() -> str:
     return ""
 
 
+def apply_artist_images(events: list) -> None:
+    """Omat kuvat artistin nimen mukaan (data/artist_images.json), myös keikoille, joita ei
+    ole vielä Tiketissä: kuva liitetään automaattisesti, kun keikka ilmestyy myyntiin."""
+    path = ROOT / "data" / "artist_images.json"
+    if not path.exists():
+        return
+    for rule in json.loads(path.read_text("utf-8")):
+        pat = re.compile(r"^" + re.escape(rule["artist"]) + r"\b", re.I)
+        for e in events:
+            if (pat.match(e.get("artist") or "") and e.get("venue", "House of Olaf") == "House of Olaf"
+                    and rule.get("from", "") <= e["date"] <= rule.get("until", "9999")):
+                e["image"] = rule["image"]
+
+
 def apply_overrides(events: list) -> None:
     path = ROOT / "data" / "overrides.json"
     if not path.exists():
@@ -361,6 +375,7 @@ def main() -> int:
         lao = []
     events += [e for e in merge_olavinlinna(lao, manual, previous) if e.get("date", "") >= today]
     apply_overrides(events)
+    apply_artist_images(events)
     events.sort(key=lambda e: e["date"])
     for e in events:
         e["slug"] = event_pages.slugify(e)
