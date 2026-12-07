@@ -1,0 +1,28 @@
+# Käsin muokattava yhdistämistiedosto epävarmoja tapauksia varten.
+# Skanneri kertoo raportissa "Epävarma yhdistäminen", jos se ei ole varma, että kaksi ottelua ovat samat.
+# Silloin voit pakottaa yhdistämisen (force_match) tai lisätä nimialiaksen (team_aliases).
+
+# Nimialiakset lajeittain ("all" = kaikki lajit). Vasemmalla nimi sellaisena kuin alusta sen kirjoittaa,
+# oikealla nimi, jota käytetään vertailussa.
+team_aliases:
+  all: {}
+  epl:
+    "Nottm Forest": "Nottingham Forest"
+    "Man City": "Manchester City"
+    "Man United": "Manchester United"
+    "Spurs": "Tottenham Hotspur"
+    "Wolves": "Wolverhampton Wanderers"
+  nba:
+    "LA Clippers": "Los Angeles Clippers"
+    "LA Lakers": "Los Angeles Lakers"
+
+# Pakotetut yhdistämiset: yksi rivi per ottelu. Tunnisteet:
+#   polymarket = Polymarketin event id (näkyy raportin JSONissa), kalshi = event ticker,
+#   odds_api = The Odds API:n event id
+force_match: []
+#  - polymarket: "123456"
+#    kalshi: "KXNHLGAME-26DEC07NJNYR"
+#    odds_api: "abcdef0123456789"
+
+# Ohitettavat ottelut (Polymarket event id tai Kalshi event ticker).
+ignore: []
