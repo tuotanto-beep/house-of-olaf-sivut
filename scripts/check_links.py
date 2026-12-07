@@ -56,7 +56,8 @@ def main() -> int:
     for page in pages:
         html = page.read_text("utf-8", errors="replace")
         rel = "/" + str(page.relative_to(SITE)).replace("index.html", "")
-        for url in re.findall(r'(?:href|src|content)="([^"#]+)', html):
+        markup = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)  # JS-koodin linkkipohjat eivät ole linkkejä
+        for url in re.findall(r'(?:href|src|content)="([^"#]+)', markup):
             url = url.replace("&amp;", "&")
             if url.startswith(("mailto:", "tel:", "data:", "javascript:")):
                 continue
