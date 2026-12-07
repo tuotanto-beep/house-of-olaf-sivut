@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07 13:06",
+  "updated": "2026-12-07 13:32",
   "events": [
     {
       "id": "118360",
@@ -31,7 +31,7 @@
       "source": "tiketti",
       "date": "2026-12-12",
       "name": "Julma Henri - P O L A R I S LIVE 2026",
-      "artist": "Julma Henri",
+      "artist": "Julma Henri & Steen1",
       "subtitle": "POLARIS LIVE 2026",
       "price": "alk. 24,50 €",
       "doors": "21:00",
@@ -49,6 +49,7 @@
       "showtime": "22:00",
       "description_long": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen Suomeen ja siitä tähän päivään. Teoksessa henkilökohtainen muisti limittyy sukupolvikokemukseen. Keskiössä ovat mieheksi kasvaminen, omaan historiaan astuminen ja aiemmin tiedostamattoman liittäminen osaksi omaa tarinaa. Vuonna 2007 Al Qaida Finland albumilla laajempaan tietoisuuteen noussut Julma Henri on rakentanut yli kaksikymmentä vuotta omaa, valtavirrasta riippumatonta maailmaansa suomalaisen underground rapin ytimessä. POLARIS LIVE tuo yli kaksikymmentävuotisen uran yhteen uuden albumin maailman kanssa.",
       "description": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen…",
+      "slug_pysyva": "julma-henri-2026-12-12",
       "slug": "julma-henri-2026-12-12"
     },
     {

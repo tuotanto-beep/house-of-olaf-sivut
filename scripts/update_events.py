@@ -378,7 +378,7 @@ def main() -> int:
     apply_artist_images(events)
     events.sort(key=lambda e: e["date"])
     for e in events:
-        e["slug"] = event_pages.slugify(e)
+        e["slug"] = e.get("slug_pysyva") or event_pages.slugify(e)  # pysyvä osoite, jos nimeä muutetaan
 
     # "updated" = milloin keikkatiedot viimeksi muuttuivat. Jos mikään ei muuttunut,
     # vanha aika säilyy, jolloin repoon ei tule turhaa muutosta eikä Netlify julkaise turhaan.
