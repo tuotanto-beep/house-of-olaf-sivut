@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urheilumarkkinoiden tutka</title>
+<meta name="claude:search" content="Työpöytäsovellus, joka etsii Polymarketin ja Kalshin urheiluvedoista alihinnoiteltuja kohteita ja hintaristiriitoja ja selittää ne selkokielellä. Jokainen tarkistettu veto näkyy pisteenä hinta-asteikolla, ja löydökset kortteina. Mukana historia, ohjeet ja asetukset. Muistuttaa kaupankäyntipöydän valvontanäyttöä tai kerroinvertailijaa.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rauhallinen valvontanäyttö, selkeä suomi, ei slangia; ensin vastaus, sitten perustelut.
+   IDEA: vaaka/viivain — jokainen veto on piste asteikolla "ylihintainen ← reilu hinta → alihintainen".
+   PICTURE: hinta-asteikko koko leveydeltä, kynnyksen takana pinkki "mahdollisuus"-alue.
+   COLOUR and TYPE: jää #dff1f7, muste #06222e, yksi kuuma pinkki #ff2e7e; Space Grotesk + Inter.
+   LAYOUT: yläpalkki ja välilehdet, vastausnauha, asteikko, kortit, taulukot; pinoutuu alle 600 px. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0c3242);
+--soft:light-dark(#c4e3ee,#11394a);--muted:light-dark(#3d5c69,#9cc3d1);--pink:#ff2e7e;--warn:light-dark(#9a5a00,#f3b35c);--line:light-dark(#9dc7d6,#25566a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.brand{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;margin:34px 0 12px}h3{font-size:19px;margin:6px 0 4px;line-height:1.25}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px max(5vw,16px);background:var(--ink);color:var(--bg);app-region:drag}
+.bar *{app-region:no-drag}.brand{font-size:19px;font-weight:700;margin-right:auto}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap}.bar nav a{padding:8px 12px;border-radius:8px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.bar nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+button,.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.primary{background:var(--pink);border-color:var(--pink);color:#fff}button:disabled{opacity:.55;cursor:progress}
+.bar button{border-color:var(--bg)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}main{max-width:1240px;margin:auto}
+.verdict{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.verdict p{margin:0;max-width:62ch;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.figs div{background:var(--card);border-radius:12px;padding:12px 14px}.figs b{display:block;font:500 clamp(22px,2.6vw,30px) "Space Grotesk",sans-serif;white-space:nowrap}.figs b small{font-size:.5em;margin-left:3px}
+.figs span{font-size:13px;color:var(--muted)}
+.hit h1{color:var(--pink)}
+.fig{position:relative;min-height:300px;background:var(--card);border-radius:16px;margin-top:22px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:14px;color:var(--muted);margin:8px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;border:2px solid transparent;display:flex;flex-direction:column;gap:8px}
+.card.hyvä{border-color:var(--pink)}.card.tarkista{border:2px dashed var(--warn)}
+.tag{font-size:13px;font-weight:600;color:var(--muted)}.card.hyvä .tag{color:var(--pink)}.card.tarkista .tag{color:var(--warn)}
+.meta{font-size:14px;color:var(--muted)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0}.trio b{display:block;font:500 21px "Space Grotesk",sans-serif;white-space:nowrap}.trio span{font-size:13px;color:var(--muted)}
+.warns{margin:0;padding-left:18px;color:var(--warn);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}th{font-weight:600;font-size:14px;color:var(--muted)}
+td.n{text-align:right;white-space:nowrap}
+details{background:var(--card);border-radius:12px;padding:12px 16px;margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:28px}
+.note{border-left:4px solid var(--pink);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0}
+.empty{background:var(--card);border-radius:14px;padding:18px}
+form{max-width:640px;display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}
+input,select{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:400}.checks label{display:flex;gap:6px;align-items:center;font-weight:400}.checks input{min-height:22px;width:22px}
+.status{font-size:14px;opacity:.9}.spin{display:inline-block;width:14px;height:14px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+dialog{border:0;border-radius:16px;max-width:min(680px,94vw);background:var(--card);color:var(--ink);padding:22px}dialog::backdrop{background:#06222e99}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0}dt{color:var(--muted)}dd{margin:0}
+.view[hidden]{display:none}.small{font-size:14px;color:var(--muted)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:600px){.verdict{grid-template-columns:1fr}.figs,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}.figs b{font-size:20px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="bar">
+  <span class="brand">Urheilumarkkinoiden tutka</span>
+  <nav aria-label="Näkymät"><a href="#loydokset">Löydökset</a><a href="#historia">Historia</a><a href="#ohje">Ohje</a><a href="#asetukset">Asetukset</a></nav>
+  <span class="status" id="status">Ladataan viimeisintä hakua…</span>
+  <button class="primary" id="scan" type="button">Etsi nyt</button>
+  <span id="install"></span>
+</header>
+<main>
+<section class="view" id="v-loydokset">
+  <div class="band" id="top">
+    <div class="verdict"><div><h1 id="verdict">Ladataan…</h1><p id="verdictText"></p></div><div class="figs" id="figs"></div></div>
+    <div class="fig" id="ruler" role="img" aria-label="Hinta-asteikko: jokainen tarkistettu veto pisteenä"><svg id="rsvg"></svg></div>
+    <p class="legend">Jokainen piste on yksi ostettavissa oleva veto. Vasemmalla olevat ovat maksujen kanssa kalliimpia kuin ammattilaisten arvio, oikealla halvempia. Pinkillä alueella olevat ylittävät kynnyksen. Vie hiiri pisteen päälle nähdäksesi ottelun.</p>
+  </div>
+  <div class="band" style="padding-top:0">
+    <div id="good"></div><div id="check"></div>
+    <h2>Lähimmät ehdokkaat</h2><p class="small">Parhaat hinnat suhteessa reiluun hintaan, vaikka ne eivät ylittäisi kynnystä. Negatiivinen luku tarkoittaa, että veto on maksujen kanssa liian kallis.</p>
+    <div class="scroll"><table class="stack" id="closest"></table></div>
+    <div id="info"></div>
+    <h2>Mitä tarkistettiin</h2><div class="scroll"><table class="stack" id="coverage"></table></div><div id="notes"></div>
+  </div>
+</section>
+<section class="view band" id="v-historia" hidden>
+  <h1>Onko tässä oikeasti etua?</h1>
+  <p class="small">Historia kertoo, olisivatko aiemmat löydökset kannattaneet. Tärkein mittari on CLV eli "sulkeutumishinnan arvo": oliko veto juuri ennen ottelun alkua arvokkaampi kuin silloin, kun työkalu sen löysi. Jos keskiarvo pysyy plussalla pitkään, etu on todellinen. Jos ei, kyse on kohinasta.</p>
+  <div class="row" style="margin:14px 0"><button id="loadReport" type="button">Päivitä historia</button><button id="track" type="button">Hae lopputulokset ja sulkeutumishinnat</button></div>
+  <div id="report"><div class="empty">Historia luetaan koneesi tietokannasta, joten se näkyy vain asennetussa työpöytäsovelluksessa.</div></div>
+</section>
+<section class="view band" id="v-ohje" hidden>
+  <h1>Näin luet tuloksia</h1>
+  <div class="cards">
+    <div class="card"><h3>Mikä on "osake"?</h3><p>Polymarketissa ja Kalshissa ostetaan osakkeita, jotka maksavat 1 $, jos lopputulos toteutuu, ja 0 $, jos ei. Hinta 0,58 $ tarkoittaa, että markkina arvioi todennäköisyydeksi noin 58 %.</p></div>
+    <div class="card"><h3>Mikä on "reilu hinta"?</h3><p>Ammattilaisvedonlyöjien (Pinnacle, Betfair-pörssi) kertoimista laskettu todennäköisyys, josta vedonvälittäjän oma kate on poistettu. Se on paras saatavilla oleva arvio oikeasta todennäköisyydestä.</p></div>
+    <div class="card"><h3>Mikä on "edge"?</h3><p>Reilun hinnan ja todellisen ostohinnan ero %-yksikköinä, kun alustan maksut ja orderbookin syvyys on huomioitu. +3 %-yks. tarkoittaa, että 100 $:lla saa keskimäärin noin 5–6 $ enemmän kuin hinta olettaa.</p></div>
+    <div class="card"><h3>Hyvä mahdollisuus</h3><p>Ylittää kynnyksen eikä siinä ole vakavia varoituksia. Edes hyvä veto ei voita joka kerta: etu näkyy vasta pitkällä aikavälillä ja monen vedon keskiarvona.</p></div>
+    <div class="card"><h3>Tarkista ensin</h3><p>Luku näyttää hyvältä, mutta jokin voi vääristää sitä: vertailukerroin on vanha, myyjiä on vähän tai lähteet ovat eri mieltä. Usein tällainen "löydös" on virhe datassa.</p></div>
+    <div class="card"><h3>Varma voitto ja hintaristiriita</h3><p>Kaikki lopputulokset voi ostaa yhteensä alle 1 $:lla, joten voitto syntyy lopputuloksesta riippumatta. Nämä ovat harvinaisia ja katoavat nopeasti. Alustojen säännöt voivat myös erota, esimerkiksi siirretyn ottelun kohdalla.</p></div>
+  </div>
+  <h2>Asennus työpöydälle</h2>
+  <ol><li>Lataa skanneri (kansio <code>sports_scanner</code>) koneellesi ja asenna se README:n ohjeilla. Lisää <code>.env</code>-tiedostoon The Odds API -avain.</li>
+  <li>Avaa tämä sivu Claude-työpöytäsovelluksessa ja valitse <b>Asenna työpöytäsovellukseksi</b> (tai artifaktin valikosta <i>Install as app</i>).</li>
+  <li>Kirjoita Asetukset-välilehdelle kansion polku ja paina <b>Etsi nyt</b>. Sovellus pyytää kerran luvan ajaa ohjelmia koneellasi.</li></ol>
+  <p class="small">Työkalu vain lukee julkista hintadataa. Se ei tee kauppoja, ei kirjaudu tileille eikä anna sijoitussuosituksia.</p>
+</section>
+<section class="view band" id="v-asetukset" hidden>
+  <h1>Asetukset</h1>
+  <form id="cfg">
+    <label>Skannerin kansio koneellasi<input id="c-folder" placeholder="~/sports_scanner" autocomplete="off"></label>
+    <label>Python-komento<input id="c-python" placeholder="python3" autocomplete="off"></label>
+    <fieldset class="checks" style="border:0;padding:0"><legend style="font-weight:600;margin-bottom:6px">Lajit</legend><div class="checks" id="c-sports"></div></fieldset>
+    <label>Ottelut, jotka alkavat seuraavan … tunnin aikana<input id="c-hours" type="number" min="1" max="168" step="1"></label>
+    <label>Kynnys (%-yksikköä maksujen jälkeen)<input id="c-edge" type="number" min="0.5" max="20" step="0.5"></label>
+    <label>Panos syvyystarkistukseen ($)<input id="c-stake" type="number" min="10" max="10000" step="10"></label>
+    <label>Automaattinen haku, kun sovellus on auki<select id="c-auto"><option value="0">Pois</option><option value="60">Tunnin välein</option><option value="120">2 tunnin välein</option><option value="240">4 tunnin välein</option></select></label>
+    <p class="small" id="c-cost"></p>
+    <div class="row"><button class="primary" type="submit">Tallenna</button><span id="c-saved" class="small"></span></div>
+  </form>
+</section>
+</main>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:14px"><button type="button" id="dlgClose">Sulje</button></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(x,d=1)=>x==null?'–':(x*100).toFixed(d).replace('.',',')+' %';
+const pp=(x,d=1)=>x==null?'–':((x>0?'+':'')+(x*100).toFixed(d)).replace('.',',')+' %-yks.';
+const usd=x=>x==null?'–':x.toFixed(2).replace('.',',')+' $';
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+const SPORTS=[['nhl','NHL'],['nba','NBA'],['nfl','NFL'],['mlb','MLB'],['epl','Valioliiga'],['ucl','Mestarien liiga'],['lal','La Liga'],['bun','Bundesliiga'],['sea','Serie A'],['fl1','Ligue 1']];
+const DEF={folder:'~/sports_scanner',python:'python3',sports:['nhl','nba','epl'],hours:48,edge:3,stake:100,auto:0};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg={...DEF,...store.get('tutka.cfg',{})};
+let data=null,desk=null,busy=false,timer=null;
+
+function fmtTime(iso){const d=new Date(iso);return isNaN(d)?'?':d.toLocaleString('fi-FI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}
+
+function render(){
+  if(!data)return;
+  const F=data.findings||[],good=F.filter(f=>f.verdict==='hyvä'),check=F.filter(f=>f.verdict==='tarkista'),info=F.filter(f=>f.verdict==='info');
+  const thr=data.settings.min_edge,edges=data.edges||[],best=edges[0];
+  const games=(data.coverage||[]).reduce((a,c)=>a+Math.max(c.polymarket,c.kalshi),0);
+  $('#top').classList.toggle('hit',good.length>0);
+  $('#verdict').textContent=good.length?`Löytyi ${good.length} hyvä${good.length>1?'ä mahdollisuutta':' mahdollisuus'}`:'Ei hyviä mahdollisuuksia juuri nyt';
+  $('#verdictText').textContent=good.length?'Mahdollisuudet on kuvattu alla selkokielellä. Lue varoitukset ja alustan säännöt ennen kuin teet mitään. Edes hyvä veto ei voita joka kerta.'
+    :(check.length?`${check.length} kohdetta näyttää lupaavalta, mutta niissä on varoitus. Ne ovat usein datavirheitä. Katso "Tarkista ensin".`:'Tämä on tavallista. Alustojen hinnat ovat lähellä ammattilaisten arviota, ja maksut syövät pienet erot. Asteikosta näet, kuinka lähellä raja oli.');
+  $('#figs').innerHTML=`<div><b>${edges.length}</b><span>vetoa tarkistettu ${games} ottelusta</span></div><div><b>${best?pp(best.edge).replace(' %-yks.','<small>%-yks.</small>'):'–'}</b><span>paras löydetty</span></div><div><b>${pp(thr,0).replace(' %-yks.','<small>%-yks.</small>')}</b><span>vaadittu kynnys</span></div>`;
+  $('#status').textContent=`Viimeisin haku ${fmtTime(data.generated_at)} · ${(data.coverage||[]).map(c=>c.name).join(', ')}`;
+  $('#good').innerHTML=good.length?`<h2>Hyvät mahdollisuudet</h2><div class="cards">${good.map(card).join('')}</div>`:'';
+  $('#check').innerHTML=check.length?`<h2>Tarkista ensin</h2><div class="cards">${check.map(card).join('')}</div>`:'';
+  $('#closest').innerHTML='<thead><tr><th>Ottelu</th><th>Veto</th><th>Alusta</th><th>Hinta maksuineen</th><th>Reilu</th><th>Ero</th></tr></thead><tbody>'+
+    (data.closest||[]).slice(0,6).map(o=>`<tr><td>${esc(o.event)}</td><td>${esc(o.outcome_label)}</td><td><a href="${esc(safeUrl(o.url))}">${esc(o.platform_label)}</a></td><td class="n">${esc(usd(o.eff_price))}</td><td class="n">${esc(pct(o.fair))}</td><td class="n">${esc(pp(o.edge))}</td></tr>`).join('')+'</tbody>';
+  const infoQ=info.filter(f=>f.anomaly==='E'),infoO=info.filter(f=>f.anomaly!=='E');
+  $('#info').innerHTML=(infoO.length?`<h2>Tiedoksi</h2><div class="cards">${infoO.map(card).join('')}</div>`:'')+
+    (infoQ.length?`<details><summary>Laatuvaroitukset (${infoQ.length})</summary><p class="small">Markkinat, joissa on vähän kauppaa tai ostajia. Ne eivät ole suosituksia, vaan kertovat, miksi hinnat voivat olla epäluotettavia.</p><table class="stack"><thead><tr><th>Ottelu</th><th>Alusta</th><th>Varoitus</th></tr></thead><tbody>${infoQ.map(f=>`<tr><td>${esc(f.event)}</td><td><a href="${esc(safeUrl(f.url))}">${esc(f.platform_label)}</a></td><td>${esc(f.explanation)}</td></tr>`).join('')}</tbody></table></details>`:'');
+  $('#coverage').innerHTML='<thead><tr><th>Laji</th><th>Polymarket</th><th>Kalshi</th><th>Molemmilla</th><th>Luotettava reilu hinta</th></tr></thead><tbody>'+
+    (data.coverage||[]).map(c=>`<tr><td>${esc(c.name)}</td><td class="n">${c.polymarket|0}</td><td class="n">${c.kalshi|0}</td><td class="n">${c.matched_both_markets|0}</td><td class="n">${c.with_reference|0}</td></tr>`).join('')+'</tbody>';
+  const notes=[...(data.notes||[]),...(data.coverage||[]).flatMap(c=>c.errors.map(e=>c.name+': '+e)),...(data.issues||[]).map(i=>`Epävarma yhdistäminen: ${i.game} ~ ${i.candidate}`)];
+  if(data.credits_remaining!=null)notes.push(`The Odds API: tämä haku käytti ${data.credits_used} krediittiä, jäljellä ${data.credits_remaining}.`);
+  $('#notes').innerHTML=notes.map(n=>`<div class="note">${esc(n)}</div>`).join('');
+  drawRuler();
+}
+
+function card(f,i){
+  const idx=data.findings.indexOf(f),arb=['B','C'].includes(f.anomaly)&&f.legs&&f.legs.length;
+  const warns=(f.flags||[]).filter(x=>x!=='yksi_referenssi'||f.verdict!=='info').map(x=>data.flag_texts[x]||x);
+  const trio=arb?[[usd(f.fillable_usd),'maksat yhteensä'],[usd(f.legs[0].shares),'saat varmasti'],[usd(f.legs[0].shares-f.fillable_usd),'voitto']]
+    :f.fair!=null?[[usd(f.eff_price),'hinta maksuineen'],[pct(f.fair),'arvioitu todennäköisyys'],[(f.profit_per_100>0?'+':'')+usd(f.profit_per_100),'keskim. tuotto / 100 $']]:null;
+  return `<article class="card ${esc(f.verdict)}"><div class="tag">${esc({hyvä:'HYVÄ MAHDOLLISUUS',tarkista:'TARKISTA ENSIN',info:'TIEDOKSI'}[f.verdict])} · ${esc(f.type_name)}</div>
+  <h3>${esc(f.headline)}</h3><div class="meta">${esc(f.event)} · alkaa ${esc(f.start_local)} · ${esc(f.platform_label)}</div>
+  ${trio?`<div class="trio">${trio.map(t=>`<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('')}</div>`:''}
+  <p style="margin:0">${esc(f.explanation)}</p>${warns.length?`<ul class="warns">${warns.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+  <div class="row"><a class="btn" href="${esc(safeUrl(f.url))}">Avaa ${esc(f.platform_label.split(' + ')[0])}</a><button type="button" data-detail="${idx}">Lisätiedot</button></div></article>`;
+}
+
+function detail(i){
+  const f=data.findings[i];if(!f)return;
+  const rows=[['Tyyppi',f.type_name],['Ottelu',f.event],['Alkaa',f.start_local],['Alusta',f.platform_label],['Paras myyntihinta',f.ask==null?'–':usd(f.ask)],
+    ['Toteutuva hinta maksuineen',f.eff_price==null?'–':usd(f.eff_price)],['Reilu todennäköisyys',pct(f.fair)],['Ero',pp(f.edge,2)],
+    ['Ostettavissa panoksella',f.fillable_usd==null?'–':usd(f.fillable_usd)+(f.filled_full===false?' (koko panos ei mahdu)':'')],
+    ['Kassanhallinta',f.kelly?`enintään ${pct(f.kelly,2)} kassasta (neljännes-Kelly, katto 2 %)`:'–']];
+  $('#dlgBody').innerHTML=`<h2 style="margin-top:0">${esc(f.headline)}</h2><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`+
+    (f.legs&&f.legs.length?`<h3>Osat</h3><table class="stack"><thead><tr><th>Alusta</th><th>Osta</th><th>Osakkeita</th><th>Hinta</th></tr></thead><tbody>${f.legs.map(l=>`<tr><td><a href="${esc(safeUrl(l.url))}">${esc(l.platform)}</a></td><td>${esc(l.outcome)}</td><td class="n">${esc(l.shares.toFixed(0))}</td><td class="n">${esc(usd(l.cost))}</td></tr>`).join('')}</tbody></table>`:'')+
+    `<p class="small">Tunniste: <code>${esc(f.market_id)}</code></p>`;
+  $('#dlg').showModal();
+}
+
+function drawRuler(){
+  const s=$('#rsvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!data)return;
+  const E=data.edges||[],thr=data.settings.min_edge,narrow=W<520;
+  const lo=Math.max(-0.15,Math.min(-0.05,...E.map(e=>e.edge))),hi=Math.min(0.15,Math.max(thr+0.03,...E.map(e=>e.edge)));
+  const pad=narrow?16:40,x=v=>pad+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-2*pad);
+  const rows={polymarket:H*0.36,kalshi:H*0.62},cs=getComputedStyle(document.body),ink=cs.color;
+  let g=`<rect x="${x(thr)}" y="24" width="${W-pad-x(thr)}" height="${H-70}" fill="#ff2e7e" opacity=".14" rx="8"/>`;
+  g+=`<text x="${x(thr)+8}" y="44" fill="#ff2e7e" font-size="13" font-weight="600">Mahdollisuus</text>`;
+  g+=`<line x1="${x(0)}" x2="${x(0)}" y1="24" y2="${H-46}" stroke="${ink}" stroke-width="2"/><line x1="${x(thr)}" x2="${x(thr)}" y1="24" y2="${H-46}" stroke="#ff2e7e" stroke-width="2" stroke-dasharray="5 4"/>`;
+  for(const [k,y] of Object.entries(rows)){g+=`<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" stroke="${ink}" opacity=".15"/>`;if(!narrow)g+=`<text x="${pad}" y="${y-12}" fill="${ink}" opacity=".7" font-size="13">${k==='polymarket'?'Polymarket':'Kalshi'}</text>`}
+  if(!narrow){for(let t=Math.ceil(lo*100);t<=Math.floor(hi*100);t++){if(t%(hi-lo>0.12?4:2))continue;g+=`<text x="${x(t/100)}" y="${H-28}" text-anchor="middle" fill="${ink}" opacity=".65" font-size="12">${t>0?'+':''}${t}</text>`}}
+  g+=`<text x="${pad}" y="${H-8}" fill="${ink}" opacity=".8" font-size="13">← liian kallis</text><text x="${x(0)}" y="${H-8}" text-anchor="middle" fill="${ink}" font-size="13" font-weight="600">reilu hinta</text><text x="${W-pad}" y="${H-8}" text-anchor="end" fill="${ink}" opacity=".8" font-size="13">halpa →</text>`;
+  E.forEach((e,i)=>{const y=(rows[e.platform]||H/2)+((i%5)-2)*6,hot=e.edge>=thr;
+    g+=`<circle cx="${x(e.edge)}" cy="${y}" r="${hot?8:6}" fill="${hot?'#ff2e7e':ink}" opacity="${hot?1:.55}"><title>${esc(e.event)} – ${esc(e.outcome_label)} (${esc(e.platform_label)}): ${esc(pp(e.edge))}</title></circle>`});
+  if(!E.length)g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${ink}" font-size="15">Ei vertailuhintoja tällä haulla</text>`;
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(drawRuler);ro.observe($('#rsvg'));
+
+function route(){const h=(location.hash||'#loydokset').slice(1),v=['loydokset','historia','ohje','asetukset'].includes(h)?h:'loydokset';
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);document.querySelectorAll('.bar nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+  if(v==='loydokset')requestAnimationFrame(drawRuler);if(v==='historia'&&desk&&!$('#report').dataset.loaded)loadReport()}
+addEventListener('hashchange',route);
+
+// ---- asetukset ----
+function fillCfg(){$('#c-folder').value=cfg.folder;$('#c-python').value=cfg.python;$('#c-hours').value=cfg.hours;$('#c-edge').value=cfg.edge;$('#c-stake').value=cfg.stake;$('#c-auto').value=String(cfg.auto);
+  $('#c-sports').innerHTML=SPORTS.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${cfg.sports.includes(k)?'checked':''}> ${n}</label>`).join('');costNote()}
+function costNote(){const a=+$('#c-auto').value,n=[...document.querySelectorAll('#c-sports input:checked')].length;
+  $('#c-cost').textContent=a?`Arvio: noin ${Math.round(24*60/a*n*30)} The Odds API -krediittiä kuukaudessa, jos sovellus on jatkuvasti auki (ilmainen taso: 500). Haku tapahtuu vain, kun sovellus on auki.`:'Jokainen haku käyttää noin 1 krediitin per laji (ilmainen taso: 500 kuukaudessa).'}
+$('#cfg').addEventListener('change',costNote);
+$('#cfg').addEventListener('submit',e=>{e.preventDefault();const num=(v,lo,hi,d)=>{const x=parseFloat(v);return isFinite(x)?Math.min(hi,Math.max(lo,x)):d};
+  cfg={folder:$('#c-folder').value.trim()||DEF.folder,python:$('#c-python').value.trim()||DEF.python,sports:[...document.querySelectorAll('#c-sports input:checked')].map(i=>i.value),
+    hours:num($('#c-hours').value,1,168,48),edge:num($('#c-edge').value,0.5,20,3),stake:num($('#c-stake').value,10,10000,100),auto:+$('#c-auto').value};
+  if(!cfg.sports.length)cfg.sports=DEF.sports;store.set('tutka.cfg',cfg);$('#c-saved').textContent='Tallennettu.';setAuto();setTimeout(()=>$('#c-saved').textContent='',2500)});
+
+// ---- työpöytä ----
+async function folderPath(){let f=cfg.folder;if(f.startsWith('~')){const h=await desk.os.homedir();f=h+f.slice(1)}return f}
+async function run(script,args){const cwd=await folderPath();
+  if(!(await desk.fs.exists(cwd+'/'+script).catch(()=>false)))throw new Error(`Kansiosta "${cfg.folder}" ei löytynyt tiedostoa ${script}. Tarkista kansion polku Asetuksista.`);
+  const r=await desk.childProcess.exec(`${cfg.python} ${script} ${args}`,{cwd,timeout:600000});
+  if(r.code!==0){const err=(r.stderr||r.stdout||'').trim().split('\n').slice(-4).join(' ');
+    if(/not found|not recognized|ENOENT/i.test(err))throw new Error(`Python-komentoa "${cfg.python}" ei löytynyt. Vaihda se Asetuksista (esim. python tai .venv/bin/python).`);
+    if(/ModuleNotFoundError/.test(err))throw new Error('Riippuvuudet puuttuvat. Aja kansiossa: pip install -r requirements.txt. ('+err+')');
+    throw new Error('Ohjelma päättyi virheeseen: '+err)}
+  const line=r.stdout.trim().split('\n').reverse().find(l=>l.startsWith('{'));return line?JSON.parse(line):r.stdout.trim()}
+async function scan(){
+  if(!desk?.childProcess){showNeedApp();return}
+  if(busy)return;busy=true;const b=$('#scan');b.disabled=true;b.innerHTML='<span class="spin"></span> Haetaan…';$('#status').textContent='Haetaan hintoja kolmesta lähteestä (noin 20–60 s)…';
+  try{const d=await run('scan.py',`--sport ${cfg.sports.join(',')} --hours ${cfg.hours} --min-edge ${(cfg.edge/100).toFixed(4)} --stake ${cfg.stake} --json-stdout`);
+    if(typeof d!=='object')throw new Error('Odottamaton vastaus: '+String(d).slice(0,200));
+    data=d;store.set('tutka.last',d);render();const g=d.summary?.hyvä||0;
+    desk.app?.dock?.setBadge?.(g?String(g):'').catch(()=>{});
+    if(g&&desk.notification)desk.notification.show({body:`Löytyi ${g} hyvä${g>1?'ä mahdollisuutta':' mahdollisuus'}: ${d.findings[0].headline}`.slice(0,300)}).catch(()=>{});
+  }catch(e){$('#status').textContent='Haku epäonnistui';showMsg('Haku epäonnistui',e.message)}
+  finally{busy=false;b.disabled=false;b.textContent='Etsi nyt'}}
+async function loadReport(){if(!desk?.childProcess){showNeedApp();return}const box=$('#report');box.innerHTML='<div class="empty"><span class="spin"></span> Luetaan historiaa…</div>';
+  try{const r=await run('report.py','--json');box.dataset.loaded='1';box.innerHTML=reportHtml(r);requestAnimationFrame(()=>drawCal(r))}catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+async function track(){if(!desk?.childProcess){showNeedApp();return}const b=$('#track');b.disabled=true;
+  try{const r=await run('track.py','');showMsg('Seuranta päivitetty',String(r));loadReport()}catch(e){showMsg('Seurannan päivitys epäonnistui',e.message)}finally{b.disabled=false}}
+function reportHtml(r){const names=data?.type_names||{A:'Alihinnoiteltu',D:'Hinta jäänyt jälkeen'};
+  return `<div class="note"><b>Johtopäätös:</b> ${esc(r.verdict)}</div><p class="small">Skannauksia ${r.scans?.n??0}. Varmoja voittoja (B/C) löydetty ${r.arbitrage?.count??0}.</p>`+
+  (r.by_anomaly?.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tyyppi</th><th>Löydöksiä</th><th>Ratkaistu</th><th>Osui</th><th>Odotettiin</th><th>CLV</th><th>Tuotto / panos</th></tr></thead><tbody>${r.by_anomaly.map(a=>`<tr><td>${esc(names[a.anomaly]||a.anomaly)}</td><td class="n">${a.count}</td><td class="n">${a.settled}</td><td class="n">${esc(pct(a.hit_rate))}</td><td class="n">${esc(pct(a.expected_hit_rate))}</td><td class="n">${esc(pp(a.avg_clv_fair,2))}</td><td class="n">${esc(pct(a.roi))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ei vielä löydöksiä, joita voisi arvioida.</div>')+
+  `<h2>Kalibrointi</h2><p class="small">Jos reilu hinta on hyvä arvio, pisteet asettuvat lävistäjälle: esimerkiksi 60 %:n arviot toteutuvat noin 60 %:ssa tapauksista. ${r.calibration?.n?`Ratkaistuja otteluita ${r.calibration.n}.`:'Ei vielä ratkaistuja otteluita.'} ${r.calibration?.brier_fair!=null?`Brier-pisteet (pienempi on parempi): reilu hinta ${r.calibration.brier_fair.toFixed(4)}, markkinahinta ${r.calibration.brier_market.toFixed(4)}.`:''}</p><div class="fig" style="max-width:520px;min-height:320px"><svg id="csvg"></svg></div>`}
+function drawCal(r){const s=$('#csvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight,p=40,ink=getComputedStyle(document.body).color,X=v=>p+v*(W-2*p),Y=v=>H-p-v*(H-2*p);
+  let g=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="${ink}" opacity=".35" stroke-dasharray="4 4"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(0)}" stroke="${ink}"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(1)}" stroke="${ink}"/>`;
+  [0,.5,1].forEach(v=>{g+=`<text x="${X(v)}" y="${H-p+18}" text-anchor="middle" font-size="12" fill="${ink}">${v*100} %</text><text x="${p-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${ink}">${v*100} %</text>`});
+  g+=`<text x="${W/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${ink}">arvioitu todennäköisyys</text>`;
+  (r.calibration?.curve||[]).forEach(b=>{g+=`<circle cx="${X(b.predicted)}" cy="${Y(b.actual)}" r="${Math.min(16,4+Math.sqrt(b.n))}" fill="#ff2e7e" opacity=".85"><title>${esc(b.bin)}: arvio ${esc(pct(b.predicted))}, toteutui ${esc(pct(b.actual))} (n=${b.n})</title></circle>`});
+  s.innerHTML=g}
+function showMsg(t,m){$('#dlgBody').innerHTML=`<h2 style="margin-top:0">${esc(t)}</h2><p>${esc(m)}</p>`;$('#dlg').showModal()}
+function showNeedApp(){showMsg('Asenna työpöytäsovellus','Haku ajaa skannerin omalla koneellasi, joten se toimii vain asennetussa työpöytäsovelluksessa. Tällä sivulla näet viimeisimmän tallennetun haun. Ohje-välilehdellä kerrotaan, miten asennat sovelluksen.')}
+function setAuto(){clearInterval(timer);if(desk?.childProcess&&cfg.auto>0)timer=setInterval(scan,cfg.auto*60000)}
+function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#06222e';x.fillRect(0,0,256,256);
+  x.fillStyle='#dff1f7';x.fillRect(32,150,192,10);for(let i=0;i<7;i++)x.fillRect(40+i*29,128,6,i===3?44:28);x.fillStyle='#ff2e7e';x.beginPath();x.arc(186,104,26,0,7);x.fill();return c.toDataURL('image/png')}
+
+$('#scan').addEventListener('click',scan);$('#loadReport').addEventListener('click',loadReport);$('#track').addEventListener('click',track);
+$('#dlgClose').addEventListener('click',()=>$('#dlg').close());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(b)detail(+b.dataset.detail)});
+fillCfg();route();
+const last=store.get('tutka.last',null);
+fetch('data.json').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
+  data=(last&&(!d||last.generated_at>d.generated_at))?last:d;
+  if(data)render();else{$('#verdict').textContent='Ei vielä hakuja';$('#status').textContent='Paina Etsi nyt'}});
+(async()=>{try{desk=await window.claude?.use?.('desktop')}catch(e){desk=null}
+  if(desk?.childProcess){desk.app?.dock?.setIcon(icon()).catch(()=>{});
+    if(cfg.python==='python3'&&(await desk.os.platform().catch(()=>''))==='win32'){cfg.python='python';fillCfg()}
+    setAuto();if(location.hash==='#historia')loadReport();return}
+  const st=await desk?.install?.state?.().catch(()=>null);
+  if(st==='available'||(st==='installed'&&desk.install.open)){const b=document.createElement('button');b.type='button';b.textContent=st==='installed'?'Avaa sovellus':'Asenna työpöytäsovellukseksi';
+    b.onclick=()=>desk.install[st==='installed'?'open':'request']().catch(()=>{});$('#install').appendChild(b)}})();
+}
+</script>
+</body>
+</html>
