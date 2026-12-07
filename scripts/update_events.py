@@ -290,11 +290,29 @@ def json_ld(events: list) -> list:
     return out
 
 
+def static_blocks(events: list) -> dict:
+    """Keikat valmiiksi HTML:ksi, jotta hakukoneet ja robotit näkevät ne ilman JavaScriptiä.
+    Selaimessa JavaScript korvaa nämä heti ajantasaisilla korteilla."""
+    a = html.escape
+    club = [e for e in events if e.get("venue", "House of Olaf") == "House of Olaf"]
+    olav = [e for e in events if e.get("venue") == "Olavinlinna"]
+    link = lambda e: f'<a href="/keikat/{a(e["slug"])}/">{a(e["artist"])}</a>'
+    def item(e):
+        sub = f" – {a(e['subtitle'])}" if e.get("subtitle") and e.get("venue", "House of Olaf") == "House of Olaf" else ""
+        return f'<li>{a(event_pages.fi_date(e["date"]))}: {link(e)}{sub}</li>'
+    nxt = next((e for e in club if e.get("status") != "soldout"), club[0] if club else None)
+    return {
+        "<!--__STATIC_HERO__-->": link(nxt) if nxt else "House of Olaf",
+        "<!--__STATIC_GIGS__-->": '<ul class="static-list">' + "".join(item(e) for e in club) + "</ul>" if club else "",
+        "<!--__STATIC_OLAV__-->": '<ul class="static-list">' + "".join(item(e) for e in olav) + "</ul>" if olav else "",
+    }
+
+
 def meta_tags(events: list) -> str:
     club = [e for e in events if e.get("venue", "House of Olaf") == "House of Olaf"]
     nxt = ", ".join(f"{e['artist']} {int(e['date'][8:])}.{int(e['date'][5:7])}." for e in club[:4])
     desc = ("Keikat Savonlinnan vuonna 1908 rakennetuissa veturitalleissa. "
-            + (f"Tulossa: {nxt}. " if nxt else "") + "Osta liput Tiketistä.")
+            + (f"Tulossa: {nxt} " if nxt else "") + "Osta liput Tiketistä.")  # päivä päättyy jo pisteeseen
     img = next((e["image"] for e in club if e.get("image")), "")
     title = "House of Olaf – keikat ja liput, Savonlinna"
     a = html.escape
@@ -406,6 +424,8 @@ def main() -> int:
     page = page.replace("/*__EVENTS__*/null", safe(lean))
     page = page.replace("/*__JSONLD__*/[]", safe(json_ld(events)))
     page = page.replace("<!--__META__-->", meta_tags(events))
+    for k, v in static_blocks(events).items():
+        page = page.replace(k, v)
     # kausittaiset valikkolinkit valmiiksi HTML:ään (ei sivun hyppimistä latauksessa); sama ehto kuin sivun JS:ssä
     today_md = int(dt.datetime.now(TZ).strftime("%m%d"))
     nav = ""

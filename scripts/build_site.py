@@ -199,7 +199,10 @@ def main() -> int:
         write_redirect_pages(out)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
         pages.insert(1, f"{SITE_URL}en/")
-        urls = "".join(f"<url><loc>{u}</loc><changefreq>daily</changefreq></url>" for u in pages)
+        import json
+        stamp = json.loads((ROOT / "data" / "events.json").read_text("utf-8")).get("updated", "")[:10]
+        lastmod = f"<lastmod>{stamp}</lastmod>" if stamp else ""  # muuttuu vain, kun keikat muuttuvat
+        urls = "".join(f"<url><loc>{u}</loc>{lastmod}<changefreq>daily</changefreq></url>" for u in pages)
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', "utf-8")

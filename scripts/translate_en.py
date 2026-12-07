@@ -26,6 +26,14 @@ DATA_JS = (
 )
 
 PAIRS = [
+    # --- kahden keikan viikko, pysyvä H1, keikkasivulinkit ---
+    ('const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");', 'const pageOf=e=>tix(e.url,"nimi");'),
+    ('"Tällä viikolla 2 keikkaa"', '"2 gigs this week"'),
+    ('"Ensi viikolla 2 keikkaa"', '"2 gigs next week"'),
+    ('"Myös tällä viikolla"', '"Also this week"'),
+    ('"Samalla viikolla"', '"Same week"'),
+    ('rel="noopener">Liput</a>`;', 'rel="noopener">Tickets</a>`;'),
+    ("House of Olaf – keikat Savonlinnan veturitalleilla</h1>", "House of Olaf – live music in Savonlinna’s old railway sheds</h1>"),
     # --- head ---
     ('<html lang="fi">', '<html lang="en">'),
     ("<title>House of Olaf – Keikat Savonlinnan veturitalleilla</title>",
@@ -209,8 +217,6 @@ PAIRS = [
     ("Ennakkomyynti päättyy, kun ovet aukeavat${doorsTxt}", "Advance sales end when the doors open${doorsTxt}"),
     ("`Ennakkoon ${esc(next.price)}", "`Advance ${esc(next.price)}"),
     ("` · ovelta ${esc(next.door_price)}, jos lippuja on jäljellä`", "` · at the door ${esc(next.door_price)} if any are left`"),
-    ('buy.href=after.slug?"/keikat/"+after.slug+"/":tix(after.url,"hero");buy.removeAttribute("target");',
-     'buy.href=tix(after.url,"hero");buy.target="_blank";'),
     ('if(isToday&&next.slug){alt.href="/keikat/"+next.slug+"/";alt.textContent="Keikan tiedot";}else', ""),
     ('"Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24":"Burger-ateria 19,90 € ennakkoon"',
      '"Burger meal €19.90 – pre-order by midnight tonight":"Burger meal €19.90 – pre-order"'),

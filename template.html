@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="x-default" href="https://houseofolaf.com/">
 <script type="application/ld+json">/*__JSONLD__*/[]</script>
 <!--__ANALYTICS__-->
+<link rel="preload" as="image" fetchpriority="high" href="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1662379391047-QYKUVQ9K0A1KM2EZZJ9Z/284396321_105307052205749_7049098466589532989_n.jpg?format=2500w">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&display=optional" rel="stylesheet">
@@ -83,11 +84,27 @@ header.scrolled .logo img{height:52px}
 #hero-pulse{width:15px;height:15px;box-shadow:0 0 0 0 rgba(255,91,58,.8);animation-name:pulse-big}
 @keyframes pulse-big{0%{box-shadow:0 0 0 0 rgba(255,91,58,.85)}70%{box-shadow:0 0 0 18px rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
 .hero .tag:has(#hero-pulse:not([hidden])){gap:.8em;padding-left:.85em}
-.hero h1{font-size:clamp(4.2rem,16vw,10rem);line-height:.95;padding-top:.08em;margin:.2em 0 .15em;text-shadow:0 6px 40px rgba(0,0,0,.5);word-break:break-word}
+.hero .hero-title{font-size:clamp(4.2rem,16vw,10rem);line-height:.95;padding-top:.08em;margin:.2em 0 .15em;text-shadow:0 6px 40px rgba(0,0,0,.5);word-break:break-word}
 .hero .meta{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-weight:700;font-size:1.15rem;margin-bottom:1.8rem}
 .hero .meta span{opacity:.9}
 .hero .meta b{color:var(--paper);font-weight:800}
 .hero .cta{display:flex;gap:1rem;flex-wrap:wrap}
+.site-h1{font-family:var(--body);font-size:.72rem;font-weight:800;letter-spacing:.16em;color:var(--muted);margin:0 0 1rem;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.hero-title a{color:inherit;text-decoration:none}
+.hero-title a:hover{color:var(--copper-hi)}
+.hero-pair{display:flex;align-items:center;gap:.9rem;margin-top:1.1rem;padding:.75rem .9rem;max-width:560px;background:rgba(13,11,10,.62);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r)}
+.hero-pair[hidden]{display:none}
+.hero-pair img{width:52px;height:52px;flex:none;border-radius:10px;object-fit:cover;background:var(--ink-3)}
+.hero-pair .pair-txt{flex:1;min-width:0}
+.hero-pair small{display:block;font-size:.74rem;font-weight:800;letter-spacing:.06em;color:var(--copper-hi)}
+.hero-pair a.pair-name{display:block;font-weight:800;font-size:1.05rem;line-height:1.25;color:var(--paper);text-decoration:none}
+.hero-pair a.pair-name:hover{color:var(--copper-hi)}
+.hero-pair .pair-price{font-size:.82rem;color:var(--muted)}
+.hero-pair .btn{flex:none;padding:.75em 1.2em;font-size:.82rem;min-height:44px}
+.hero-pair.compact img{display:none}
+@media(max-width:600px){.site-h1{font-size:.62rem;letter-spacing:.1em;margin-bottom:.8rem}.hero-pair{gap:.7rem;padding:.65rem .75rem}.hero-pair img{width:44px;height:44px}}
+.static-list{grid-column:1/-1;list-style:none;display:grid;gap:.4rem}
+.static-list a{color:var(--copper-hi)}
 .hero-side{background:rgba(13,11,10,.62);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem}
 .hero-side h3{font-size:1.1rem;font-family:var(--body);font-weight:800;letter-spacing:.2em;color:var(--muted);margin-bottom:.8rem}
 .mini{display:grid;grid-template-columns:58px 1fr auto;gap:.9rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line);text-decoration:none}
@@ -106,7 +123,7 @@ header.scrolled .logo img{height:52px}
 .mini-when .pulse{width:6px;height:6px}
 .mini-img{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--ink-3)}
 .mini-tour{display:block;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--copper-hi);line-height:1.3;margin-top:.1rem}
-.hero h1.long{font-size:clamp(3rem,10vw,7.5rem)}
+.hero .hero-title.long{font-size:clamp(3rem,10vw,7.5rem)}
 .tonight{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--paper);margin-bottom:1.6rem;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
 .hero .meta{text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .trust{margin:0 0 1.2rem;font-size:.92rem;color:var(--paper);opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.7)}
@@ -410,9 +427,10 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
   <div class="hero-bg" style="background-image:url('https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/1662379391047-QYKUVQ9K0A1KM2EZZJ9Z/284396321_105307052205749_7049098466589532989_n.jpg?format=2500w')"></div>
   <div class="wrap hero-inner">
     <div id="hero-main">
+      <h1 class="site-h1">House of Olaf – keikat Savonlinnan veturitalleilla</h1>
       <p class="sold-tonight" id="sold-tonight" hidden></p>
       <span class="tag"><i class="pulse" id="hero-pulse" hidden></i><span id="hero-tag">Seuraava keikka</span></span>
-      <h1 id="hero-title">House of Olaf</h1>
+      <h2 class="hero-title" id="hero-title"><!--__STATIC_HERO__--></h2>
       <div class="hero-act" id="hero-act" hidden><img id="hero-thumb" src="data:," alt="" width="76" height="76"><span id="hero-sub"></span></div>
       <div class="meta" id="hero-meta"></div>
       <div class="tonight" id="tonight" hidden></div>
@@ -423,6 +441,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
         <a class="btn btn-ghost" id="hero-alt" href="#keikat">Kaikki keikat</a>
       </div>
       <a class="food-link" id="hero-food" href="https://www.tiketti.fi/house-of-olaf-ruokailut" target="_blank" rel="noopener" hidden></a>
+      <div class="hero-pair" id="hero-pair" hidden></div>
       <div class="hero-mini" id="hero-mini"></div>
     </div>
     <aside class="hero-side" aria-label="Tulossa">
@@ -468,7 +487,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       </div>
       <div class="filters" id="filters" role="group" aria-label="Suodata keikkoja"></div>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><!--__STATIC_GIGS__--></div>
     <p class="updated" id="updated"></p>
   </div>
 </section>
@@ -482,7 +501,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <p class="olav-org">Live at Olavinlinna -konserttien vastuullinen järjestäjä on Fullsteam Agency Oy. House of Olaf toimii paikallisena tuotantokumppanina Savonlinnassa.</p>
       </div>
     </div>
-    <div class="olav-dates reveal" id="olav-dates"></div>
+    <div class="olav-dates reveal" id="olav-dates"><!--__STATIC_OLAV__--></div>
   </div>
 </section>
 
@@ -686,21 +705,26 @@ const phaseOf=(e,n)=>{if(e.date!==todayStr)return "";const d=doorsAt(e),st=start
 /* seuraava keikka: ei loppuunmyyty eikä ohi */
 const next=club.find(e=>e.status!=="soldout"&&endAt(e)>new Date())||club.find(e=>endAt(e)>new Date())||club[0];
 const nextOk=n=>e=>e!==n&&e.status!=="soldout";
+/* keikkasivu (hakukoneille ja lisätiedoille); ostonapit vievät edelleen suoraan Tikettiin */
+const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");
+/* saman kalenteriviikon toinen keikka ("Myös tällä viikolla") */
+const pari=next&&club.find(e=>e!==next&&e.status!=="soldout"&&e.date!==next.date&&weekStart(pd(e.date)).getTime()===weekStart(pd(next.date)).getTime()&&doorsAt(e)>new Date());
 
 /* hero */
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
   <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
-    ${e.image?`<img class="mini-img" src="${esc(e.image)}" alt="" loading="lazy">`:'<span></span>'}<div><small class="mini-when${daysTo(e)===0?" today":""}">${daysTo(e)===0?'<i class="pulse"></i>Tänään · ':daysTo(e)===1?"Huomenna · ":""}${fmt(e.date)}</small><div class="mini-name">${esc(e.artist)}${e.subtitle?`<span class="mini-tour">${esc(e.subtitle)}</span>`:""}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
+    ${e.image?`<img class="mini-img" src="${esc(e.image)}" alt="" loading="lazy">`:'<span></span>'}<div><small class="mini-when${daysTo(e)===0?" today":""}">${daysTo(e)===0?'<i class="pulse"></i>Tänään · ':daysTo(e)===1?"Huomenna · ":weeksTo(e)===0?"Tällä viikolla · ":""}${fmt(e.date)}</small><div class="mini-name">${esc(e.artist)}${e.subtitle?`<span class="mini-tour">${esc(e.subtitle)}</span>`:""}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
     <span class="arrow">→</span></a>`};
 function renderHero(){
   if(!next)return;
   const n=new Date(), isToday=next.date===todayStr, x=pd(next.date), st=STATUS[next.status], ph=phaseOf(next,n);
   const after=club.find(e=>e!==next&&e.status!=="soldout"&&pd(e.date)>=pd(next.date)&&e.date!==next.date);
   const hero=document.querySelector(".hero");hero.classList.toggle("gigday",isToday);
-  const tagTxt={day:"Tänä iltana",soon:"Tänä iltana",doors:"Ovet ovat auki",live:"Keikka käynnissä"}[ph]||(daysTo(next)===1?"Huomenna":"Seuraava keikka");
+  const tagTxt={day:"Tänä iltana",soon:"Tänä iltana",doors:"Ovet ovat auki",live:"Keikka käynnissä"}[ph]||(daysTo(next)===1?"Huomenna"
+    :pari&&weeksTo(next)===0?"Tällä viikolla 2 keikkaa":pari&&weeksTo(next)===1?"Ensi viikolla 2 keikkaa":"Seuraava keikka");
   document.getElementById("hero-tag").textContent=tagTxt;
   const pulse=document.getElementById("hero-pulse");pulse.hidden=!isToday;pulse.classList.toggle("fast",ph==="doors"||ph==="live");
-  const h=document.getElementById("hero-title");h.textContent=next.artist;h.classList.toggle("long",next.artist.length>14);
+  const h=document.getElementById("hero-title");if(h.dataset.k!==next.artist){h.dataset.k=next.artist;h.innerHTML=`<a href="${esc(pageOf(next))}">${esc(next.artist)}</a>`;}h.classList.toggle("long",next.artist.length>14);
   /* kiertueen / levyn nimi ja pieni kuva artistin nimen alla */
   const act=document.getElementById("hero-act"),th=document.getElementById("hero-thumb"),sub=document.getElementById("hero-sub");
   act.hidden=!(next.image||next.subtitle);sub.textContent=next.subtitle||"";
@@ -725,13 +749,20 @@ function renderHero(){
       :`Ennakkoon ${esc(next.price)}${next.door_price?` · ovelta ${esc(next.door_price)}, jos lippuja on jäljellä`:""}`;}else pr.hidden=true;
   /* ostonappi: keikan alettua ohjataan seuraavaan keikkaan (Tiketin verkkomyynnin päättymisaikaa ei tiedetä) */
   const buy=document.getElementById("hero-buy"), alt=document.getElementById("hero-alt");
-  if((ph==="doors"||ph==="live")&&after){buy.href=after.slug?"/keikat/"+after.slug+"/":tix(after.url,"hero");buy.removeAttribute("target");
+  if((ph==="doors"||ph==="live")&&after){buy.href=tix(after.url,"hero-seuraava");buy.target="_blank";buy.rel="noopener";
     buy.firstChild.textContent=`Seuraava keikka: ${after.artist} ${fmt(after.date)} `;buy.dataset.keikka=after.artist;}
   else{buy.href=tix(next.url,"hero");buy.target="_blank";buy.rel="noopener";buy.firstChild.textContent="Osta liput Tiketistä ";buy.dataset.keikka=next.artist;}
   if(isToday&&next.slug){alt.href="/keikat/"+next.slug+"/";alt.textContent="Keikan tiedot";}else{alt.href="#keikat";alt.textContent="Kaikki keikat";}
   const f=document.getElementById("hero-food");
   /* burger-aterioiden ennakkomyynti päättyy keikkaa edeltävänä iltana klo 24 */
   if(next.food&&!isToday){f.hidden=false;f.href=tix(FOOD_URL,"hero-food");f.innerHTML=ICON.food+(daysTo(next)===1?"Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24":"Burger-ateria 19,90 € ennakkoon");}else f.hidden=true;
+  /* saman viikon toinen keikka ostonapin alle; ovien auettua pääpaikka siirtyy sille */
+  const hp=document.getElementById("hero-pair");
+  if(pari&&ph!=="doors"&&ph!=="live"&&ph!=="over"){
+    const lbl=daysTo(pari)===1?"Huomenna":weeksTo(pari)===0?"Myös tällä viikolla":weeksTo(pari)===1?"Ensi viikolla":"Samalla viikolla";
+    const html=`${pari.image?`<img src="${esc(pari.image)}" alt="" loading="lazy">`:""}<div class="pair-txt"><small>${lbl} · ${fmt(pari.date)}</small><a class="pair-name" href="${esc(pageOf(pari))}">${esc(pari.artist)}</a>${pari.price?`<span class="pair-price">${esc(pari.price)}</span>`:""}</div><a class="btn btn-ghost" data-keikka="${esc(pari.artist)}" href="${esc(tix(pari.url,"hero-pari"))}" target="_blank" rel="noopener">Liput</a>`;
+    if(hp.dataset.h!==html){hp.dataset.h=html;hp.innerHTML=html;}hp.hidden=false;hp.classList.toggle("compact",isToday);
+  }else hp.hidden=true;
   /* loppuunmyyty tänä iltana -> näytetään rehellisesti, etusivu esittelee seuraavan */
   const so=club.find(e=>e.date===todayStr&&e.status==="soldout"&&endAt(e)>n), sot=document.getElementById("sold-tonight");
   if(so&&so!==next){sot.hidden=false;sot.innerHTML=`<i class="pulse"></i>Tänä iltana ${esc(so.artist)} – loppuunmyyty`;}else sot.hidden=true;
@@ -757,7 +788,7 @@ const boundary=(()=>{const n=Date.now(),mid=new Date(pd(todayStr).getTime()+864e
   return Math.min(...ts.filter(t=>t>n));})();
 if(isFinite(boundary)){setTimeout(()=>location.reload(),boundary-Date.now()+1500);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()>boundary)location.reload()});}
-const upcoming=events.filter(e=>nextOk(next)(e)&&doorsAt(e)>new Date());
+const upcoming=events.filter(e=>nextOk(next)(e)&&e!==pari&&doorsAt(e)>new Date());
 document.getElementById("hero-list").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-list")).join("");
 document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-mini")).join("");
 
