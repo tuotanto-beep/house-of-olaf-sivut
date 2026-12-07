@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07 12:56",
+  "updated": "2026-12-07 12:50",
   "events": [
     {
       "id": "118360",
@@ -375,6 +375,26 @@
       "description_long": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä Jyväskylä Sinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
       "_ohje": "Kirjoitusasu: Jyväskylä Sinfonia erikseen (House of Olafin päätös)",
       "slug": "pauli-hanhiniemi-jyvaskyla-sinfonia-2027-08-21"
+    },
+    {
+      "date": "2027-08-27",
+      "_ohje": "Lisätty käsin 7.12.2026 ennen kuin järjestäjän sivu julkaisi konsertin. Kuva House of Olafilta. Lippulinkki päivitetään, kun myynti alkaa (klo 13).",
+      "id": "olavinlinna-2027-08-27",
+      "source": "lippu.fi",
+      "series": "Live at Olavinlinna",
+      "venue": "Olavinlinna",
+      "artist": "Tehosekoitin",
+      "name": "Live at Olavinlinna: Tehosekoitin",
+      "age": "Ikärajaton",
+      "status": "available",
+      "genres": [
+        "Rock"
+      ],
+      "url": "https://www.lippu.fi/artist/live-at-olavinlinna/",
+      "image": "https://houseofolaf.com/static/olavinlinna/tehosekoitin-2027-08-27.jpg",
+      "description": "Tehosekoitin nousee Olavinlinnan lavalle perjantaina 27.8.2027 osana Live at Olavinlinna -konserttisarjaa.",
+      "description_long": "Tehosekoitin nousee Olavinlinnan lavalle perjantaina 27.8.2027 osana Live at Olavinlinna -konserttisarjaa.",
+      "slug": "tehosekoitin-2027-08-27"
     }
   ]
 }
