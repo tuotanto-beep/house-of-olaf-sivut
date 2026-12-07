@@ -84,6 +84,8 @@ header.scrolled .logo img{height:52px}
 #hero-pulse{width:15px;height:15px;box-shadow:0 0 0 0 rgba(255,91,58,.8);animation-name:pulse-big}
 @keyframes pulse-big{0%{box-shadow:0 0 0 0 rgba(255,91,58,.85)}70%{box-shadow:0 0 0 18px rgba(255,91,58,0)}100%{box-shadow:0 0 0 0 rgba(255,91,58,0)}}
 .hero .tag:has(#hero-pulse:not([hidden])){gap:.8em;padding-left:.85em}
+/* keikkaviikko: pieni kuparinen pallo, ei sykintää (punainen sykintä vain keikkapäivänä) */
+#hero-pulse.week{width:9px;height:9px;background:var(--copper);box-shadow:none;animation:none}
 .hero .hero-title{font-size:clamp(4.2rem,16vw,10rem);line-height:.95;padding-top:.08em;margin:.2em 0 .15em;text-shadow:0 6px 40px rgba(0,0,0,.5);word-break:break-word}
 .hero .meta{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-weight:700;font-size:1.15rem;margin-bottom:1.8rem}
 .hero .meta span{opacity:.9}
@@ -720,10 +722,14 @@ function renderHero(){
   const n=new Date(), isToday=next.date===todayStr, x=pd(next.date), st=STATUS[next.status], ph=phaseOf(next,n);
   const after=club.find(e=>e!==next&&e.status!=="soldout"&&pd(e.date)>=pd(next.date)&&e.date!==next.date);
   const hero=document.querySelector(".hero");hero.classList.toggle("gigday",isToday);
-  const tagTxt={day:"Tänä iltana",soon:"Tänä iltana",doors:"Ovet ovat auki",live:"Keikka käynnissä"}[ph]||(daysTo(next)===1?"Huomenna"
-    :pari&&weeksTo(next)===0?"Tällä viikolla 2 keikkaa":pari&&weeksTo(next)===1?"Ensi viikolla 2 keikkaa":"Seuraava keikka");
+  /* "Tänä iltana", kun ovet aukeavat klo 17 tai myöhemmin; päiväkeikoilla "Tänään" */
+  const tonightTxt=doorsAt(next).getHours()>=17?"Tänä iltana":"Tänään";
+  const tagTxt={day:tonightTxt,soon:tonightTxt,doors:"Ovet ovat auki",live:"Keikka käynnissä"}[ph]||(daysTo(next)===1?"Huomenna"
+    :weeksTo(next)===0?(pari?"Tällä viikolla 2 keikkaa":"Tällä viikolla · "+fmt(next.date))
+    :pari&&weeksTo(next)===1?"Ensi viikolla 2 keikkaa":"Seuraava keikka");
   document.getElementById("hero-tag").textContent=tagTxt;
-  const pulse=document.getElementById("hero-pulse");pulse.hidden=!isToday;pulse.classList.toggle("fast",ph==="doors"||ph==="live");
+  const pulse=document.getElementById("hero-pulse");const weekDot=!isToday&&(daysTo(next)===1||weeksTo(next)===0);
+  pulse.hidden=!isToday&&!weekDot;pulse.classList.toggle("week",weekDot);pulse.classList.toggle("fast",ph==="doors"||ph==="live");
   const h=document.getElementById("hero-title");if(h.dataset.k!==next.artist){h.dataset.k=next.artist;h.innerHTML=`<a href="${esc(pageOf(next))}">${esc(next.artist)}</a>`;}h.classList.toggle("long",next.artist.length>14);
   /* kiertueen / levyn nimi ja pieni kuva artistin nimen alla */
   const act=document.getElementById("hero-act"),th=document.getElementById("hero-thumb"),sub=document.getElementById("hero-sub");

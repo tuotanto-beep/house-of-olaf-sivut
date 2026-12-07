@@ -29,6 +29,8 @@ PAIRS = [
     # --- kahden keikan viikko, pysyvä H1, keikkasivulinkit ---
     ('const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");', 'const pageOf=e=>tix(e.url,"nimi");'),
     ('"Tällä viikolla 2 keikkaa"', '"2 gigs this week"'),
+    ('"Tällä viikolla · "+fmt(next.date)', '"This week · "+fmt(next.date)'),
+    ('?"Tänä iltana":"Tänään";', '?"Tonight":"Today";'),
     ('"Ensi viikolla 2 keikkaa"', '"2 gigs next week"'),
     ('"Myös tällä viikolla"', '"Also this week"'),
     ('"Samalla viikolla"', '"Same week"'),
