@@ -8,6 +8,4 @@ Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä
 
 ## Tarkistettavaa
 - GitHub Pages -julkaisu (pages.yml) on kaatunut 6.–7.12. kolmesti virheeseen "Fetching artifact metadata failed / No artifacts named github-pages", usein pian edellisen julkaisun jälkeen. Muut ajot ovat onnistuneet. Ennen kuin DNS siirretään Pagesiin, kannattaa harkita päivitystä (esim. upload-pages-artifact@v4 / deploy-pages@v5, ajatus: Node 20 -varoitus) tai uudelleenyritystä työnkulkuun. Oikolukija ei muuta työnkulkua itse.
-- Petri Nygård: siirtoilmoitus (data/overrides.json, kenttä notice) mainitsee palautuksen 15.12.2026 mennessä – poista "Palautus…"-lause 16.12.2026 alkaen.
-- Petri Nygård 19.2.2027: Tiketin esittelyteksti puhuu lokakuusta/syksystä (keikka siirtyi). Päivitetty teksti kannattaa pyytää Tikettiin tai lisätä data/overrides.json:iin.
 - Sara 20.2.2027: Tiketissä ei ole esittelytekstiä.

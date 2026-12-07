@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07 07:42",
+  "updated": "2026-12-07 12:56",
   "events": [
     {
       "id": "118360",
@@ -94,15 +94,13 @@
         "Pop"
       ],
       "url": "https://www.tiketti.fi/petri-nygard-house-of-olaf-savonlinna-lippuja/121072",
-      "image": "https://www.tiketti.fi/kuvat/EV121072_7_768x470_.jpg",
+      "image": "https://houseofolaf.com/static/keikat/petri-nygard-2027-02-19.jpg",
       "venue": "House of Olaf",
       "food": false,
       "door_price": "25 €",
       "showtime": "22:00",
-      "description_long": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Lokakuun alussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Savonlinnan syksy saa kaivattua lämpöä, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin. Tämä ilta ei ole ujostelijoille – luvassa on naurua, hikinen tanssilattia ja räävitöntä meininkiä!",
+      "description_long": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Helmikuussa House of Olaf täyttyy hänen ronskista huumoristaan, armottomasta energiastaan ja hittibiiseistä, jotka saavat koko yleisön bailaamaan. Suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin. Tämä ilta ei ole ujostelijoille – luvassa on naurua, hikinen tanssilattia ja räävitöntä meininkiä!",
       "description": "Kun Nygård astuu lavalle, mikään ei jää puolitiehen. Luvassa ronskia huumoria, armotonta energiaa ja hittibiisejä, jotka saavat koko yleisön bailaamaan, kun suomiräpin räävitön kuningas tuo koko repertuaarinsa House of Olafiin.",
-      "notice": "Siirretty keikka (alkuperäinen 16.10.2026): vanhat liput käyvät sellaisinaan. Palautus 15.12.2026 mennessä Tiketin lomakkeella.",
-      "notice_en": "Rescheduled gig (originally 16 Oct 2026): original tickets remain valid.",
       "slug": "petri-nygard-2027-02-19"
     },
     {
