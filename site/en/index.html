@@ -272,10 +272,16 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
   radial-gradient(ellipse at 80% 0%,rgba(255,150,80,.35),transparent 55%),
   linear-gradient(160deg,#2b120a 0%,#4a1c0d 45%,#0d0b0a 100%);overflow:hidden}
 .olav-title{margin-bottom:1.4rem}
+.olav-banner{margin:0 0 1.8rem;border-radius:var(--r);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.olav-banner img{display:block;width:100%;height:auto;aspect-ratio:1320/747;object-fit:cover}
+@media(max-width:700px){.olav-banner img{aspect-ratio:1/1;object-position:42% 50%}}
 .olav-logo{width:min(440px,100%);height:auto}
 .olav h2 em{font-style:normal;color:var(--copper-hi);display:block}
 .olav p{margin:1.4rem 0 2rem}
-.olav-intro{max-width:760px;margin-bottom:2.4rem}
+.olav-intro{margin-bottom:2.4rem}
+.olav-intro p{max-width:760px}
+@media(min-width:901px){.olav-intro{display:grid;grid-template-columns:1fr 1.35fr;column-gap:3rem;align-items:center}
+  .olav-banner{grid-column:2;grid-row:1;margin:0}.olav-text{grid-column:1;grid-row:1}.olav-text .lead{margin-top:0}}
 .olav-dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1.2rem}
 .olav-card{position:relative;display:flex;flex-direction:column;border:1px solid rgba(255,190,140,.25);border-radius:var(--r);background:rgba(0,0,0,.28);overflow:hidden;transition:border-color .2s,background .2s}
 .olav-card:hover{border-color:var(--copper);background:rgba(232,135,58,.1)}
@@ -479,9 +485,11 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 <section class="olav" id="olavinlinna">
   <div class="wrap">
     <div class="olav-intro reveal">
-      <h2 class="olav-title"><img class="olav-logo" src="/static/live-at-olavinlinna.png" alt="Live at Olavinlinna" width="1000" height="336"></h2>
+      <h2 class="olav-banner"><img src="/static/olavinlinna/kansikuva-2027.jpg" alt="Live at Olavinlinna 2027" width="1320" height="747"></h2>
+      <div class="olav-text">
       <p class="lead">Every August the concerts move to Olavinlinna, the 15th-century castle in Savonlinna. All concerts are all ages, and tickets are sold by <a href="https://www.lippu.fi/artist/live-at-olavinlinna/" target="_blank" rel="noopener" style="color:var(--copper-hi)">Lippu.fi</a>.</p>
       <p class="olav-org">The Live at Olavinlinna concerts are organised by Fullsteam Agency Oy. House of Olaf is the local production partner in Savonlinna.</p>
+      </div>
     </div>
     <div class="olav-dates reveal" id="olav-dates"></div>
   </div>
