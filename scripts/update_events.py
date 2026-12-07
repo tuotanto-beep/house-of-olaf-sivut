@@ -94,6 +94,7 @@ def clean_text(raw: str) -> dict:
     paras = [re.sub(r"\s*Aikataulu:.*$", "", p).strip() for p in paras]
     paras = [re.sub(r"\s{2,}", " ", p) for p in paras]
     paras = [p.replace(" - ", " – ") for p in paras]  # tavuviiva ajatusviivan paikalla
+    paras = [re.sub(r"([’”])-(?=[a-zäöå])", r"\1 -", p) for p in paras]  # ’Nimi’-kiertue -> ’Nimi’ -kiertue
     paras = [p for p in paras if len(p) > 40]
     long = " ".join(paras[:8])
     long = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", long, count=1, flags=re.I)
