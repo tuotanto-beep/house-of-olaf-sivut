@@ -354,8 +354,9 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 .partners h4{margin-bottom:1rem}
 .partners div{display:flex;flex-wrap:wrap;gap:2rem;align-items:center}
 .partners img{height:44px;width:auto;object-fit:contain}
-.partners img{height:52px}
-.partners .light{background:#fff;padding:6px 10px;border-radius:8px;height:60px}
+.partners img{height:56px}
+.partners img.tiketti{height:34px}
+.partners div{gap:1.6rem 2.4rem}
 .outro{text-align:center;padding:clamp(70px,10vw,130px) 0;background:radial-gradient(ellipse at 50% 100%,rgba(232,135,58,.22),transparent 65%)}
 .outro h2{font-size:clamp(3rem,9vw,8rem);margin-bottom:1.6rem}
 @media(max-width:800px){.foot{grid-template-columns:1fr 1fr}}
@@ -614,9 +615,9 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <div class="partners">
       <h4>Yhteistyökumppanit ja tukijat</h4>
       <div>
-        <img class="light" src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/c2b6deb7-92eb-4a3d-9978-570d530c7a1a/Savonlinna_logo_vaaka_punainen_rgb-1.png?format=500w" alt="Savonlinna">
-        <img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/a9fc80ff-16bd-4c36-a856-7c7ea59acdaf/mes_logo.png?format=500w" alt="Musiikin edistämissäätiö MES">
-        <a href="https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864" target="_blank" rel="noopener"><img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/2a9c4368-357b-4ec3-8308-e728ad268c0f/tiketti_basiclogo_yellow_negative_RGB+%281%29.png?format=500w" alt="Tiketti"></a>
+        <img src="/static/logot/savonlinna.png" alt="Savonlinna" width="500" height="288">
+        <img src="/static/logot/mes.png" alt="Musiikin edistämissäätiö MES" width="500" height="178">
+        <a href="https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864" target="_blank" rel="noopener"><img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/2a9c4368-357b-4ec3-8308-e728ad268c0f/tiketti_basiclogo_yellow_negative_RGB+%281%29.png?format=500w" alt="Tiketti" class="tiketti"></a>
       </div>
     </div>
     <p class="copy">© <span id="year"></span> Olaf Castle Oy</p>

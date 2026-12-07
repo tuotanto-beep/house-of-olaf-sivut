@@ -363,8 +363,9 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 .partners h4{margin-bottom:1rem}
 .partners div{display:flex;flex-wrap:wrap;gap:2rem;align-items:center}
 .partners img{height:44px;width:auto;object-fit:contain}
-.partners img{height:52px}
-.partners .light{background:#fff;padding:6px 10px;border-radius:8px;height:60px}
+.partners img{height:56px}
+.partners img.tiketti{height:34px}
+.partners div{gap:1.6rem 2.4rem}
 .outro{text-align:center;padding:clamp(70px,10vw,130px) 0;background:radial-gradient(ellipse at 50% 100%,rgba(232,135,58,.22),transparent 65%)}
 .outro h2{font-size:clamp(3rem,9vw,8rem);margin-bottom:1.6rem}
 @media(max-width:800px){.foot{grid-template-columns:1fr 1fr}}
@@ -623,9 +624,9 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
     <div class="partners">
       <h4>Partners and supporters</h4>
       <div>
-        <img class="light" src="https://houseofolaf.com/img/27df83e24703.png" alt="Savonlinna">
-        <img src="https://houseofolaf.com/img/1cdfcd3f0e2b.jpg" alt="Musiikin edistämissäätiö MES">
-        <a href="https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864" target="_blank" rel="noopener"><img src="https://houseofolaf.com/img/cc258661d89a.png" alt="Tiketti"></a>
+        <img src="/static/logot/savonlinna.png" alt="Savonlinna" width="500" height="288">
+        <img src="/static/logot/mes.png" alt="Musiikin edistämissäätiö MES" width="500" height="178">
+        <a href="https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864" target="_blank" rel="noopener"><img src="https://houseofolaf.com/img/cc258661d89a.png" alt="Tiketti" class="tiketti"></a>
       </div>
     </div>
     <p class="copy">© <span id="year"></span> Olaf Castle Oy</p>
