@@ -54,7 +54,7 @@ tiedoilla `paikka` (missä kohtaa sivua) ja `keikka` (artisti). Käyttöönotto:
 
 ## Kausittaiset nostot (automaattiset)
 
-- **Pikkujoulut**: myynti näkyy 20.8.–15.12., kauden keikat 1.11.–15.12.
+- **Pikkujoulut**: nosto näkyy 20.8.–7.12., kauden keikat 1.11.–15.12.
   (`PJ`-arvot `template.html`:ssä)
 - **Joululahjat**: lahjakorttiosio 15.11.–24.12.
 

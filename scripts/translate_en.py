@@ -80,8 +80,16 @@ PAIRS = [
      "This season’s gigs will be announced soon. You can already ask for a group quote."),
     # --- lahjakortti ---
     ("Anna lahjaksi keikkailta", "Give a night of live music"),
-    ("Lahjakortilla voi ostaa lippuja kaikkiin House of Olafin keikkoihin, joita Tiketti myy. Voit myös ostaa lipun suoraan tiettyyn keikkaan.",
-     "A gift card can be used for any House of Olaf gig sold by Tiketti. You can also buy a ticket for a specific gig."),
+    ("<b>Sähköpostiin PDF:nä</b> – sopii myös viime hetken lahjaksi", "<b>Delivered by email as a PDF</b> – perfect for last-minute gifts"),
+    ("<b>Voimassa 12 kuukautta</b> ja käy myös osissa", "<b>Valid for 12 months</b> and can be used in parts"),
+    ("<b>Kaikkiin House of Olafin keikkoihin</b>, joita Tiketti myy", "<b>For all House of Olaf gigs</b> sold by Tiketti"),
+    ("tai valitse keikka lahjaksi ↓", "or pick a gig as a gift ↓"),
+    ("Lahjakortin voi tilata myös postitse lahjakuoressa tai noutaa R-kioskilta.", "The gift card can also be posted in a gift envelope or picked up at an R-kioski."),
+    ('aria-label="Osta House of Olafin lahjakortti Tiketistä"', 'aria-label="Buy a House of Olaf gift card from Tiketti"'),
+    ("<span>Lahjakortti</span>", "<span>Gift card</span>"),
+    ("Keikkailta<br>House of Olafissa", "A night of live music<br>at House of Olaf"),
+    ("Osta lippu lahjaksi →", "Buy a ticket as a gift →"),
+    ('`Jouluaattoon ${dx} päivää`:dx===1?"Huomenna on jouluaatto":"Jouluaatto – lahjakortti sähköpostiin vielä tänään"', '`${dx} days to Christmas Eve`:dx===1?"Christmas Eve is tomorrow":"Christmas Eve – gift card by email today"'),
     ("Osta lahjakortti", "Buy a gift card"),
     ("<h3>Tai lippu lahjaksi</h3>", "<h3>Or give a ticket</h3>"),
     # --- keikat ---

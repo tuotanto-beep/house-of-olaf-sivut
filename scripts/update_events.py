@@ -429,7 +429,7 @@ def main() -> int:
     # kausittaiset valikkolinkit valmiiksi HTML:ään (ei sivun hyppimistä latauksessa); sama ehto kuin sivun JS:ssä
     today_md = int(dt.datetime.now(TZ).strftime("%m%d"))
     nav = ""
-    if 820 <= today_md <= 1215:
+    if 820 <= today_md <= 1207:  # pikkujoulujen nosto päättyy 7.12. (sama kuin PJ.promoTo)
         nav += '<li><a href="#pikkujoulut">Pikkujoulut</a></li>'
     if 1115 <= today_md <= 1224:
         nav += '<li><a href="#lahja">Lahjakortit</a></li>'

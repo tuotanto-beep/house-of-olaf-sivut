@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08 07:42",
+  "updated": "2026-12-08 22:31",
   "events": [
     {
       "id": "118360",
@@ -398,6 +398,7 @@
       "description": "Tehosekoitin nousee Olavinlinnan lavalle perjantaina 27.8.2027 osana Live at Olavinlinna -konserttisarjaa.",
       "description_long": "Tehosekoitin nousee Olavinlinnan lavalle perjantaina 27.8.2027 osana Live at Olavinlinna -konserttisarjaa.",
       "_ohje": "Lisätty käsin 7.12.2026 ennen kuin järjestäjän sivu julkaisi konsertin. Kuva ja lippulinkki House of Olafilta.",
+      "on_sale_since": "2026-12-07",
       "slug": "tehosekoitin-2027-08-27"
     }
   ]

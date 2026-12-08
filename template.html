@@ -276,6 +276,46 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .gift-note a{color:inherit}
 .badge.pj{background:#2f7a5f;color:#fff}
 @media(max-width:800px){.gift .wrap{grid-template-columns:1fr}}
+/* joululahjat: näyttävämpi, mutta yksi selvä ostopolku */
+.gift.xmas{position:relative;overflow:hidden;background:
+  radial-gradient(ellipse at 85% 10%,rgba(255,200,120,.35),transparent 45%),
+  radial-gradient(ellipse at 10% 100%,rgba(255,120,60,.25),transparent 50%),
+  linear-gradient(135deg,#3d0d08 0%,#7a1d12 45%,#b23a1c 75%,#e8873a 100%)}
+.gift.xmas::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,rgba(255,236,200,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,220,160,.6) 1px,transparent 1.4px);
+  background-size:120px 120px,70px 70px;background-position:0 0,35px 55px}
+.gift.xmas .wrap{position:relative;grid-template-columns:1.15fr .85fr;row-gap:2.6rem}
+.gift .xmas-count{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#3d0d08;background:#ffd38a;border-radius:999px;padding:.45em 1em;margin:0 0 1rem!important}
+.gift.xmas h2{font-size:clamp(2.8rem,7vw,5.6rem);text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.xmas-facts{list-style:none;margin:1.2rem 0 1.6rem;display:grid;gap:.55rem;color:#ffe6d2}
+.xmas-facts li{position:relative;padding-left:1.5em}
+.xmas-facts li::before{content:"✓";position:absolute;left:0;font-weight:800;color:#ffd38a}
+.xmas-facts b{color:#fff}
+.gift.xmas .btn-primary.xmas-buy{background:#ffd38a;color:#2a0b06;font-size:1.05rem;padding:1em 1.6em;min-height:56px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.gift.xmas .btn-primary.xmas-buy:hover{background:#fff}
+.xmas-alt{color:#ffe6d2;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.giftcard{display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1.6/1;max-width:420px;width:100%;justify-self:center;padding:1.4rem 1.5rem;border-radius:18px;text-decoration:none;color:#f4ece1;
+  background:linear-gradient(135deg,#1a120d,#2b1a10 55%,#4a2a14);border:1px solid rgba(255,211,138,.55);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+  transform:rotate(-4deg);transition:transform .4s;position:relative;overflow:hidden}
+.giftcard::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,230,180,.22) 50%,transparent 60%);transform:translateX(-60%);transition:transform .9s}
+.giftcard:hover{transform:rotate(-1deg) scale(1.02)}
+.giftcard:hover::after{transform:translateX(60%)}
+.gc-top{display:flex;justify-content:space-between;align-items:center}
+.gc-top img{height:58px;width:auto}
+.gc-top span{font:800 .78rem/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:#ffd38a}
+.gc-name{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.02}
+.gc-foot{font-size:.78rem;color:#cdbca9;letter-spacing:.08em}
+.xmas-gigs{grid-column:1/-1}
+.xmas-gigs h3{font:800 .8rem/1 var(--body);letter-spacing:.2em;color:#ffd38a;margin-bottom:.9rem}
+#gift-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:1rem}
+.gift-gig{display:flex;flex-direction:column;background:rgba(13,11,10,.45);border:1px solid rgba(255,220,190,.25);border-radius:14px;overflow:hidden;text-decoration:none;transition:transform .25s,background .25s}
+.gift-gig:hover{transform:translateY(-3px);background:rgba(13,11,10,.65)}
+.gift-gig img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#2a1a12}
+.gift-gig span{padding:.75rem .9rem 0;font-weight:800;line-height:1.2}
+.gift-gig small{padding:.25rem .9rem 0;font-size:.82rem;color:#ffd2a8}
+.gift-gig em{margin:.7rem .9rem .9rem;font-style:normal;font-weight:800;font-size:.85rem;color:#ffd38a}
+@media(max-width:600px){#gift-ideas{grid-template-columns:1fr 1fr;gap:.7rem}.gift-gig span{font-size:.92rem;padding:.6rem .7rem 0}.gift-gig small{font-size:.74rem;padding:.2rem .7rem 0}.gift-gig em{font-size:.78rem;margin:.5rem .7rem .7rem}}
+@media(max-width:800px){.gift.xmas .wrap{grid-template-columns:1fr}.giftcard{max-width:340px;transform:rotate(-3deg)}.gift.xmas .btn-primary.xmas-buy{width:100%;justify-content:center}}
 
 /* olavinlinna */
 .olav{background:
@@ -470,14 +510,29 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
   </div>
 </section>
 
-<section class="gift" id="lahja" hidden>
+<section class="gift xmas" id="lahja" hidden>
   <div class="wrap">
-    <div>
+    <div class="xmas-main">
+      <p class="xmas-count" id="xmas-count"></p>
       <h2>Anna lahjaksi keikkailta</h2>
-      <p>Lahjakortilla voi ostaa lippuja kaikkiin House of Olafin keikkoihin, joita Tiketti myy. Voit myös ostaa lipun suoraan tiettyyn keikkaan.</p>
-      <a class="btn btn-primary" data-place="gift" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&utm_medium=referral&utm_campaign=lahjakortti" target="_blank" rel="noopener">Osta lahjakortti</a>
+      <ul class="xmas-facts">
+        <li><b>Sähköpostiin PDF:nä</b> – sopii myös viime hetken lahjaksi</li>
+        <li><b>Voimassa 12 kuukautta</b> ja käy myös osissa</li>
+        <li><b>Kaikkiin House of Olafin keikkoihin</b>, joita Tiketti myy</li>
+      </ul>
+      <div class="gift-cta">
+        <a class="btn btn-primary xmas-buy" data-place="gift" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&utm_medium=referral&utm_campaign=lahjakortti" target="_blank" rel="noopener">Osta lahjakortti
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="xmas-alt" href="#lahjakeikat">tai valitse keikka lahjaksi ↓</a>
+      </div>
+      <p class="gift-note">Lahjakortin voi tilata myös postitse lahjakuoressa tai noutaa R-kioskilta.</p>
     </div>
-    <div class="gift-ideas" id="gift-ideas"></div>
+    <a class="giftcard" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&utm_medium=referral&utm_campaign=lahjakortti" target="_blank" rel="noopener" aria-label="Osta House of Olafin lahjakortti Tiketistä">
+      <span class="gc-top"><img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b2a0dbce-c937-461b-8488-a9dde7f5d073/HofO_rough.png?format=300w" alt="" width="300" height="300"><span>Lahjakortti</span></span>
+      <span class="gc-name">Keikkailta<br>House of Olafissa</span>
+      <span class="gc-foot">Asemantie 19 · Savonlinna</span>
+    </a>
+    <div class="xmas-gigs" id="lahjakeikat"><h3>Tai lippu lahjaksi</h3><div id="gift-ideas"></div></div>
   </div>
 </section>
 
@@ -802,15 +857,20 @@ document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e
 const m=now.getMonth(), xmas=(m===10&&now.getDate()>=15)||(m===11&&now.getDate()<=24);
 if(xmas){
   const g=document.getElementById("lahja");g.hidden=false;
-  const ideas=club.filter(e=>e.date.slice(0,4)>String(now.getFullYear())&&e.date.slice(5,7)<"06"&&e.status!=="soldout").sort((a,b)=>(isNew(b)-isNew(a))||a.date.localeCompare(b.date)).slice(0,4);
-  document.getElementById("gift-ideas").innerHTML=ideas.length?'<h3>Tai lippu lahjaksi</h3>'+ideas.map(e=>`<a data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener"><span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></a>`).join(""):"";
+  /* lahjaideat: ensi vuoden keikat (myös Olavinlinna), uutuudet ensin */
+  const ideas=events.filter(e=>e.date.slice(0,4)>String(now.getFullYear())&&e.status!=="soldout").sort((a,b)=>(isNew(b)-isNew(a))||a.date.localeCompare(b.date)).slice(0,4);
+  document.getElementById("gift-ideas").innerHTML=ideas.map(e=>`<a class="gift-gig" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener">${e.image?`<img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy">`:""}<span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.venue==="Olavinlinna"?" · Olavinlinna":""}${e.price?" · "+esc(e.price):""}</small><em>Osta lippu lahjaksi →</em></a>`).join("");
+  if(!ideas.length)document.getElementById("lahjakeikat").remove();
+  /* jouluun jäljellä (rehellinen laskuri päivinä) */
+  const dx=Math.round((new Date(now.getFullYear(),11,24)-pd(todayStr))/864e5);
+  document.getElementById("xmas-count").textContent=dx>1?`Jouluaattoon ${dx} päivää`:dx===1?"Huomenna on jouluaatto":"Jouluaatto – lahjakortti sähköpostiin vielä tänään";
   document.querySelectorAll(".xmas-off").forEach(el=>el.remove());
   const nav=document.querySelector(".nav ul");if(!nav.querySelector('a[href="#lahja"]'))nav.insertAdjacentHTML("afterbegin",'<li><a href="#lahja">Lahjakortit</a></li>');
 }
-/* Pikkujoulut: myynti 20.8. alkaen, kausi 1.11.–15.12. (muuta tarvittaessa PJ-arvoja) */
-const PJ={promoFrom:820,seasonFrom:1101,seasonTo:1215};
+/* Pikkujoulut: nosto 20.8.–7.12. (sen jälkeen ei ehditä myymään), kausi 1.11.–15.12. (muuta tarvittaessa PJ-arvoja) */
+const PJ={promoFrom:820,promoTo:1207,seasonFrom:1101,seasonTo:1215};
 const md=(now.getMonth()+1)*100+now.getDate();
-const pjPromo=md>=PJ.promoFrom&&md<=PJ.seasonTo;
+const pjPromo=md>=PJ.promoFrom&&md<=PJ.promoTo;
 const pjEvents=club.filter(e=>isPj(e)&&e.date.startsWith(String(now.getFullYear()))&&e.status!=="soldout"&&doorsAt(e)>new Date());
 if(pjPromo){
   const b=document.getElementById("pikkujoulut");b.hidden=false;
