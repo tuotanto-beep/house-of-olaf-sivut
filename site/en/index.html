@@ -867,8 +867,8 @@ document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e
 const m=now.getMonth(), xmas=(m===10&&now.getDate()>=15)||(m===11&&now.getDate()<=24);
 if(xmas){
   const g=document.getElementById("lahja");g.hidden=false;
-  /* lahjaideat: ensi vuoden keikat (myös Olavinlinna), uutuudet ensin */
-  const ideas=events.filter(e=>e.date.slice(0,4)>String(now.getFullYear())&&e.status!=="soldout").sort((a,b)=>(isNew(b)-isNew(a))||a.date.localeCompare(b.date)).slice(0,4);
+  /* lahjaideat: kaikki joulun jälkeiset keikat (myös Olavinlinna) aikajärjestyksessä */
+  const ideas=events.filter(e=>e.date>`${now.getFullYear()}-12-24`&&e.status!=="soldout");
   document.getElementById("gift-ideas").innerHTML=ideas.map(e=>`<a class="gift-gig" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener">${e.image?`<img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy">`:""}<span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.venue==="Olavinlinna"?" · Olavinlinna":""}${e.price?" · "+esc(e.price):""}</small><em>Buy a ticket as a gift →</em></a>`).join("");
   if(!ideas.length)document.getElementById("lahjakeikat").remove();
   /* jouluun jäljellä (rehellinen laskuri päivinä) */
