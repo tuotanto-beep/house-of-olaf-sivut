@@ -88,7 +88,7 @@ PAIRS = [
     ('aria-label="Osta House of Olafin lahjakortti Tiketistä"', 'aria-label="Buy a House of Olaf gift card from Tiketti"'),
     ("<span>Lahjakortti</span>", "<span>Gift card</span>"),
     ("Keikkailta<br>House of Olafissa", "A night of live music<br>at House of Olaf"),
-    ("Osta lippu lahjaksi →", "Buy a ticket as a gift →"),
+    ("Osta lahjaksi →", "Buy as a gift →"),
     ('`Jouluaattoon ${dx} päivää`:dx===1?"Huomenna on jouluaatto":"Jouluaatto – lahjakortti sähköpostiin vielä tänään"', '`${dx} days to Christmas Eve`:dx===1?"Christmas Eve is tomorrow":"Christmas Eve – gift card by email today"'),
     ("Osta lahjakortti", "Buy a gift card"),
     ("<h3>Tai lippu lahjaksi</h3>", "<h3>Or give a ticket</h3>"),
