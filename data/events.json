@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09 11:07",
+  "updated": "2026-12-09 11:09",
   "events": [
     {
       "id": "118360",
@@ -136,7 +136,7 @@
       "date": "2027-03-19",
       "name": "Miljoonasade",
       "artist": "Miljoonasade",
-      "subtitle": "",
+      "subtitle": "Sateentekijät-klubikiertue",
       "price": "alk. 36,50 €",
       "doors": "20:00",
       "age": "K-18",
@@ -146,7 +146,7 @@
         "Rock"
       ],
       "url": "https://www.tiketti.fi/miljoonasade-house-of-olaf-savonlinna-lippuja/122194",
-      "image": "https://www.tiketti.fi/kuvat/EV122194_7_768x470_miljoonasade.jpg",
+      "image": "https://houseofolaf.com/static/keikat/miljoonasade.jpg",
       "venue": "House of Olaf",
       "food": true,
       "door_price": "39,50 €",
