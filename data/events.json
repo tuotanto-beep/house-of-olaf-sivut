@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08 22:31",
+  "updated": "2026-12-09 10:05",
   "events": [
     {
       "id": "118360",
@@ -308,6 +308,34 @@
       "description": "Suomen kuumimpiin poptähtiin kuuluva Olga palaa House of Olafiin kesällä 2027 – edellinen keikka House of Olafissa syksyllä 2026 täytti talon äärimmilleen energiaa.",
       "showtime": "22:00",
       "slug": "olga-2027-07-23"
+    },
+    {
+      "id": "123219",
+      "source": "tiketti",
+      "date": "2027-07-31",
+      "name": "Mikko Kuustonen",
+      "artist": "Mikko Kuustonen",
+      "subtitle": "",
+      "price": "alk. 39,90 €",
+      "doors": "17:30",
+      "age": "K-18",
+      "status": "available",
+      "on_sale_since": "2026-12-10",
+      "genres": [
+        "Pop",
+        "Rock"
+      ],
+      "url": "https://www.tiketti.fi/mikko-kuustonen-house-of-olaf-savonlinna-lippuja/123219",
+      "image": "https://www.tiketti.fi/kuvat/EV123219_7_768x470_kuustonen_tiketti.jpg",
+      "venue": "House of Olaf",
+      "food": true,
+      "door_price": "45 €",
+      "showtime": "19:00",
+      "description_long": "Mikko Kuustonen tekee odotetun paluun konserttilavoille uuden yhtyeensä kanssa. Karismaattinen artisti on tullut tunnetuksi paitsi lauluistaan myös unohtumattomista esiintymisistään korkeatasoisten bändiensä kanssa. Myös uusi kokoonpano koostuu superlahjakkaista muusikoista, joten luvassa on taatusti yhdessäsoittamisen riemua, koskettavuutta ja elämyksiä. Kuustonen on monien estradien artisti, mutta ennen kaikkea hän on laulaja, lauluntekijä ja muusikko, joka on esiintynyt jo lähes 50 vuoden ajan. Enkelit lentää sun uniin, Taivas varjele, Kaktusviinaa, Aurora ja monet muut klassikot ovat soineet paitsi klubeilla ja konserttisaleissa myös tiuhaan radioaalloilla. Mikko Kuustonen luo konsertteihinsa ainutlaatuista yllättävyyttä ja lämpöä. Hän on laaja-alainen ja puhutteleva taiteilija, joka on pysynyt kaikessa tekemisessään uskollisena omille arvoilleen. Siten hän on säilynyt ajankohtaisena vuosikymmenestä ja sukupolvesta toiseen. Sooloalbumeita Mikko Kuustonen on julkaissut neljätoista, joista monet ovat yltäneet kulta- tai platinalevyyn. Lisäksi muusikko-Kuustosen uralle on mahtunut yhtyeitä Q-Stonesta Kaartamo-Kettunen-Kuustoseen. Uusi albumi Elävien kirjoissa julkaistiin syksyllä 2026 ja se on jo ehtinyt vakuuttaa kuulijansa. Kokoonpano: Mikko Kuustonen (laulu, akustinen kitara, huuliharppu), Varre Vartiainen (kitarat), Tuomo Prättälä (kosketinsoittimet ja laulu), Ansku Mellanen (basso ja laulu) ja Harri Ala-Kojola (rummut).",
+      "description": "Mikko Kuustonen tekee odotetun paluun konserttilavoille uuden yhtyeensä kanssa. Karismaattinen artisti on tullut tunnetuksi paitsi lauluistaan myös unohtumattomista esiintymisistään korkeatasoisten bändiensä kanssa.",
+      "notice": "Lipunmyynti alkaa To 10.12.2026 klo 9.00",
+      "notice_en": "Tickets on sale from 10.12.2026 at 09:00",
+      "slug": "mikko-kuustonen-2027-07-31"
     },
     {
       "id": "olavinlinna-2027-08-13",

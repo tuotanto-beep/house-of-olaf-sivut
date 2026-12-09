@@ -163,6 +163,7 @@ def fetch_tiketti() -> list:
             "age": e.get("ageinfo") or "",
             "status": INDICATOR.get(e.get("indicator"), "available"),
             "on_sale_since": (e.get("activation_date_net") or "")[:10],
+            "sale_starts": e.get("activation_date_net") or "",
             "genres": sorted({genres[t] for t in e.get("tags", []) if t in genres}),
             "url": BASE + e["url"],
             "image": img.replace("_300x184", "_768x470"),  # isompi versio samasta kuvasta
@@ -394,6 +395,14 @@ def main() -> int:
     events += [e for e in merge_olavinlinna(lao, manual, previous) if e.get("date", "") >= today]
     apply_overrides(events)
     apply_artist_images(events)
+    # lipunmyynti ei ole vielä alkanut -> ilmoitus kortille ja keikkasivulle (poistuu itsestään)
+    now_s = dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
+    for e in events:
+        st = e.pop("sale_starts", "")
+        if st and st > now_s and not e.get("notice"):
+            d = dt.datetime.strptime(st[:16], "%Y-%m-%d %H:%M")
+            e["notice"] = f"Lipunmyynti alkaa {event_pages.fi_date(d.date().isoformat())} klo {d.hour}.{d:%M}"
+            e["notice_en"] = f"Tickets on sale from {d:%d.%m.%Y} at {d:%H:%M}"
     events.sort(key=lambda e: e["date"])
     for e in events:
         e["slug"] = e.get("slug_pysyva") or event_pages.slugify(e)  # pysyvä osoite, jos nimeä muutetaan
