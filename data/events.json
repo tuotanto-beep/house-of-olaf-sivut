@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09 11:14",
+  "updated": "2026-12-09 13:39",
   "events": [
     {
       "id": "118360",
@@ -129,6 +129,32 @@
       "description_long": "",
       "description": "",
       "slug": "sara-2027-02-20"
+    },
+    {
+      "id": "123257",
+      "source": "tiketti",
+      "date": "2027-03-13",
+      "name": "Stig",
+      "artist": "Stig",
+      "subtitle": "",
+      "price": "alk. 27,50 €",
+      "doors": "20:00",
+      "age": "K-18",
+      "status": "available",
+      "on_sale_since": "2026-12-09",
+      "genres": [
+        "Hiphop/Rap",
+        "Pop"
+      ],
+      "url": "https://www.tiketti.fi/stig-house-of-olaf-savonlinna-lippuja/123257",
+      "image": "https://houseofolaf.com/static/keikat/stig.jpg",
+      "venue": "House of Olaf",
+      "food": true,
+      "door_price": "30 €",
+      "showtime": "21:00",
+      "description_long": "Lukuisia kulta- ja platinasinglejä julkaissut STIG on tarjoillut suomalaisille kestohitin toisensa perään, kuten Puumaa mä metsästän ja Original gigolo (feat. Teflon Brothers). Vuonna 2015 ilmestyneeltä STIG-albumilta löytyi jättihitti Roy Orbison, joka oli koko vuoden yhdeksänneksi soitetuin kappale Suomen radioissa. Vain elämää -ohjelman 11. tuotantokaudella STIG hurmasi myös TV-yleisön ja ihastutti muun muassa ilmiömäisen suosion saavuttaneella Kuningaskobra-hitillään. Nyt hittiputki saapuu Savonlinnaan, ja luvassa on lauantai-illan bileet House of Olafissa!",
+      "description": "Lukuisia kulta- ja platinasinglejä julkaissut STIG on tarjoillut suomalaisille kestohitin toisensa perään, kuten Puumaa mä metsästän ja Original gigolo (feat. Teflon Brothers). Vuonna 2015 ilmestyneeltä STIG-albumilta löytyi jättihitti Roy Orbison, joka oli koko vuoden yhdeksänneksi soitetuin kappale Suomen radioissa.…",
+      "slug": "stig-2027-03-13"
     },
     {
       "id": "122194",
@@ -338,6 +364,26 @@
       "slug": "mikko-kuustonen-2027-07-31"
     },
     {
+      "id": "olavinlinna-2027-08-06",
+      "source": "lippu.fi",
+      "series": "Live at Olavinlinna",
+      "date": "2027-08-06",
+      "name": "Live at Olavinlinna: Vesterinen Yhtyeineen",
+      "artist": "Vesterinen Yhtyeineen",
+      "subtitle": "",
+      "price": "",
+      "doors": "",
+      "age": "Ikärajaton",
+      "status": "available",
+      "genres": [],
+      "url": "https://www.lippu.fi/event/vesterinen-yhtyeineen-live-at-olavinlinna-olavinlinna-22502736/",
+      "image": "https://fullsteam.fi/fileadmin/_processed_/b/7/csm_Vesterinen_Yhtyeineen_Anton_Sucksdorff_promo1_97724f5334.jpg",
+      "venue": "Olavinlinna",
+      "description": "Hurjaa suosiota nauttiva Vesterinen Yhtyeineen palaa konsertoimaan Olavinlinnaan kesällä 2027. Tällä kertaa yhtye saa vahvistusta jousisoittajista ja puhaltajista orkesterin koon kasvaessa peräti 18-henkiseksi.",
+      "description_long": "Hurjaa suosiota nauttiva Vesterinen Yhtyeineen palaa konsertoimaan Olavinlinnaan kesällä 2027. Tällä kertaa yhtye saa vahvistusta jousisoittajista ja puhaltajista orkesterin koon kasvaessa peräti 18-henkiseksi.",
+      "slug": "vesterinen-yhtyeineen-2027-08-06"
+    },
+    {
       "id": "olavinlinna-2027-08-13",
       "source": "lippu.fi",
       "series": "Live at Olavinlinna",
@@ -397,7 +443,7 @@
       "age": "Ikärajaton",
       "status": "available",
       "genres": [],
-      "url": "https://www.lippu.fi/artist/live-at-olavinlinna/",
+      "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22500001/",
       "image": "https://fullsteam.fi/fileadmin/_processed_/e/b/csm_Pauli_Hanhiniemi_20.0_Mt_-_Valokuvaaja_Salla_Seeslahti_7d3e763d34.jpg",
       "venue": "Olavinlinna",
       "description": "Laulaja-lauluntekijä Pauli Hanhiniemi juhlistaa pitkää ja merkittävää uraansa yhdessä Jyväskylä Sinfonian kanssa konsertissa, joka kokoaa yhteen kotimaisen rockin, herkkyyden ja suurten tunteiden parhaat hetket.",
@@ -421,11 +467,11 @@
         "Rock"
       ],
       "url": "https://www.lippu.fi/event/tehosekoitin-live-at-olavinlinna-olavinlinna-22502684/",
-      "image": "https://houseofolaf.com/static/olavinlinna/tehosekoitin-2027-08-27.jpg",
+      "image": "https://fullsteam.fi/fileadmin/_processed_/f/2/csm_tehosekoitin-7278-kuva-tero-ahonen-01-vaaka_c475669cd8.jpg",
       "venue": "Olavinlinna",
       "description": "Tehosekoitin nousee Olavinlinnan lavalle perjantaina 27.8.2027 osana Live at Olavinlinna -konserttisarjaa.",
       "description_long": "Tehosekoitin nousee Olavinlinnan lavalle perjantaina 27.8.2027 osana Live at Olavinlinna -konserttisarjaa.",
-      "_ohje": "Lisätty käsin 7.12.2026 ennen kuin järjestäjän sivu julkaisi konsertin. Kuva ja lippulinkki House of Olafilta.",
+      "_ohje": "Lisätty käsin 7.12.2026. Kuva tulee nyt järjestäjän sivulta (Fullsteam), lippulinkki House of Olafilta.",
       "on_sale_since": "2026-12-07",
       "slug": "tehosekoitin-2027-08-27"
     }
