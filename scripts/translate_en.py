@@ -81,7 +81,7 @@ PAIRS = [
     # --- lahjakortti ---
     ("Anna lahjaksi keikkailta", "Give a night of live music"),
     ("<b>Sähköpostiin PDF:nä</b> – sopii myös viime hetken lahjaksi", "<b>Delivered by email as a PDF</b> – perfect for last-minute gifts"),
-    ("<b>Voimassa 12 kuukautta</b> ja käy myös osissa", "<b>Valid for 12 months</b> and can be used in parts"),
+    ("<b>Voimassa 12 kuukautta</b>, voi käyttää myös osissa", "<b>Valid for 12 months</b> and can be used in parts"),
     ("<b>Kaikkiin House of Olafin keikkoihin</b>, joita Tiketti myy", "<b>For all House of Olaf gigs</b> sold by Tiketti"),
     ("tai valitse keikka lahjaksi ↓", "or pick a gig as a gift ↓"),
     ("Lahjakortin voi tilata myös postitse lahjakuoressa tai noutaa R-kioskilta.", "The gift card can also be posted in a gift envelope or picked up at an R-kioski."),
