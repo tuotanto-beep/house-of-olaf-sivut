@@ -113,6 +113,28 @@ a{color:#ffb066}</style>
 """
 
 
+COOKIES = """<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evästeet ja tietosuoja – House of Olaf</title><meta name="robots" content="noindex">
+__ANALYTICS__
+<style>body{background:#0d0b0a;color:#f4ece1;font:17px/1.6 system-ui,sans-serif;margin:0;padding:32px 20px}main{max-width:680px;margin:0 auto}
+a{color:#ffb066}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin-top:1.8rem}</style></head>
+<body><main>
+<p><a href="/">← House of Olaf</a></p>
+<h1>Evästeet ja tietosuoja</h1>
+<h2>Kävijätilastot (Umami)</h2>
+<p>Seuraamme sivun käyttöä Umami-palvelulla. Se ei käytä evästeitä eikä tallenna tietoja, joilla yksittäinen kävijä voitaisiin tunnistaa. Tilastoista näemme esimerkiksi, mitä sivuja katsotaan ja mitä lippulinkkejä klikataan.</p>
+<h2>Meta-pikseli (Facebook ja Instagram)</h2>
+<p>Jos hyväksyt evästeet, sivulle ladataan Meta Platforms Ireland Ltd:n pikseli. Sen avulla mittaamme ja kohdennamme mainontaamme Facebookissa ja Instagramissa. Pikseli välittää Metalle tiedon sivun katselusta ja siitä, kun siirryt ostamaan lippuja tai lahjakortteja. Meta voi yhdistää tiedon Facebook- tai Instagram-tiliisi Metan omien ehtojen mukaisesti. Jos et hyväksy, pikseliä ei ladata.</p>
+<p><a href="#" data-cookie-settings>Muuta evästeasetuksia</a></p>
+<h2>Lipunmyynti</h2>
+<p>Liput ja lahjakortit ostetaan Tiketistä tai Lippu.fi:stä, joiden omat tietosuojaehdot koskevat ostoja.</p>
+<h2>Yhteystiedot</h2>
+<p>Olaf Castle Oy, Asemantie 19, 57100 Savonlinna · <a href="mailto:tuotanto@houseofolaf.com">tuotanto@houseofolaf.com</a></p>
+</main></body></html>
+"""
+
+
 def legacy_targets() -> dict:
     """Vanhat keikkaosoitteet (data/legacy_urls.json) -> nykyinen keikkasivu tai keikkalista."""
     import json
@@ -207,6 +229,11 @@ def main() -> int:
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', "utf-8")
     (out / "index.html").write_text(page, "utf-8")
+    if not artifact:  # evästeet ja tietosuoja -sivu, samalla seurannalla kuin muut sivut
+        import re as _re
+        head = _re.search(r'<script defer src="https://cloud\.umami\.is.*?</style>', page, _re.S)
+        (out / "evasteet").mkdir(exist_ok=True)
+        (out / "evasteet" / "index.html").write_text(COOKIES.replace("__ANALYTICS__", head.group(0) if head else ""), "utf-8")
     if not artifact:  # englanninkielinen etusivu /en/
         from translate_en import to_english
         en, missing = to_english(page)

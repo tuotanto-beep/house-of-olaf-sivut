@@ -4,5 +4,9 @@
     "provider": "umami",
     "website_id": "beac1810-c4a1-45d8-910b-34c407eac9c3",
     "domain": "houseofolaf.com"
+  },
+  "meta_pixel": {
+    "_ohje": "Meta (Facebook/Instagram) -pikseli. Ladataan vain, jos kävijä hyväksyy evästeet. Tyhjä id = ei pikseliä eikä evästeilmoitusta. Id on vanhalta Squarespace-sivulta.",
+    "id": "1234088798887035"
   }
 }

@@ -184,6 +184,7 @@ PAIRS = [
     (">010 843 1611</a>", ">+358 10 843 1611</a>"),
     ("Tiketin puhelinpalvelu arkisin klo 10–18", "Tiketti phone service on weekdays 10–18"),
     # --- footer ---
+    ('<a href="/evasteet/">Evästeet ja tietosuoja</a> · <a href="#" data-cookie-settings>Evästeasetukset</a>', '<a href="/evasteet/">Cookies and privacy (in Finnish)</a> · <a href="#" data-cookie-settings>Cookie settings</a>'),
     ("<h4>Osoite</h4>", "<h4>Address</h4>"),
     ("Avaa kartalla →", "Open map →"),
     ("<h4>Liput</h4>", "<h4>Tickets</h4>"),

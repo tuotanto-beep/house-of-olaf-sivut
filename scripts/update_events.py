@@ -333,6 +333,36 @@ def meta_tags(events: list) -> str:
     return "\n".join(tags)
 
 
+# Meta-pikseli vain suostumuksella: kävijä valitsee bannerista; valinta muistetaan (localStorage).
+# Klikkaukset Tikettiin/Lippu.fi:hin kirjataan Metalle InitiateCheckout-tapahtumina (mainosten optimointi).
+PIXEL_JS = r"""<script>
+(function(){var ID="__PIXEL__",K="hoo-consent",EN=document.documentElement.lang==="en";
+function load(){if(window.fbq)return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",ID);fbq("track","PageView");}
+function banner(){if(document.getElementById("hoo-cb"))return;var d=document.createElement("div");d.id="hoo-cb";d.setAttribute("role","dialog");d.setAttribute("aria-label",EN?"Cookies":"Evästeet");
+d.innerHTML='<p>'+(EN?'May we use the Meta (Facebook/Instagram) pixel to measure and target our ads? Our visitor statistics work without cookies either way.':'Saammeko käyttää Metan (Facebook/Instagram) pikseliä mainontamme mittaamiseen ja kohdentamiseen? Kävijätilastomme toimivat joka tapauksessa ilman evästeitä.')+' <a href="/evasteet/">'+(EN?'More':'Lisätietoa')+'</a></p><div><button type="button" data-v="no">'+(EN?'Only necessary':'Vain välttämättömät')+'</button><button type="button" data-v="yes" class="y">'+(EN?'Accept':'Hyväksy')+'</button></div>';
+d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;try{localStorage.setItem(K,b.dataset.v)}catch(x){}d.remove();if(b.dataset.v==="yes")load();});
+document.body.appendChild(d);}
+var c=null;try{c=localStorage.getItem(K)}catch(x){}
+if(c==="yes")load();
+document.addEventListener("DOMContentLoaded",function(){if(c!=="yes"&&c!=="no")banner();
+  document.querySelectorAll("[data-cookie-settings]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();try{localStorage.removeItem(K)}catch(x){}c=null;banner();});});});
+document.addEventListener("click",function(ev){var a=ev.target.closest("a[href]");if(!a||!window.fbq)return;var h=a.href;
+  if(/tiketti\.fi|lippu\.fi/.test(h)){var gift=/lahjakortti/.test(h),food=/ruokailu|burger/.test(h);
+    fbq("track","InitiateCheckout",{content_name:gift?"Lahjakortti":(a.getAttribute("data-keikka")||""),content_category:gift?"lahjakortti":food?"ruokailu":"lippu"});}});
+})();
+</script>
+<style>#hoo-cb{position:fixed;left:12px;right:12px;bottom:12px;z-index:200;max-width:560px;margin:0 auto;background:#17130f;color:#f4ece1;border:1px solid rgba(244,236,225,.2);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:15px/1.45 Archivo,system-ui,sans-serif}
+#hoo-cb p{margin:0 0 10px}#hoo-cb a{color:#ffb066}#hoo-cb div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#hoo-cb button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,236,225,.35);background:transparent;color:inherit;font:700 14px Archivo,system-ui,sans-serif;cursor:pointer}
+#hoo-cb button.y{background:#e8873a;border-color:#e8873a;color:#0d0b0a}</style>"""
+
+
+def pixel_snippet() -> str:
+    path = ROOT / "data" / "site_config.json"
+    pid = (json.loads(path.read_text("utf-8")).get("meta_pixel", {}) if path.exists() else {}).get("id", "")
+    return PIXEL_JS.replace("__PIXEL__", html.escape(pid)) if pid.isdigit() else ""
+
+
 def analytics_snippet() -> str:
     """Tilastotyökalun skripti data/site_config.json:n mukaan (tyhjä = ei seurantaa)."""
     path = ROOT / "data" / "site_config.json"
@@ -426,7 +456,7 @@ def main() -> int:
     def safe(obj):
         return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
-    analytics = analytics_snippet()
+    analytics = analytics_snippet() + "\n" + pixel_snippet()
     lean = {"updated": stamp, "events": [{k: v for k, v in e.items() if k != "description_long"} for e in events]}
     page = (ROOT / "template.html").read_text("utf-8")
     page = page.replace("<!--__ANALYTICS__-->", analytics)
