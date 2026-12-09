@@ -123,12 +123,12 @@ a{color:#ffb066}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin-
 <p><a href="/">← House of Olaf</a></p>
 <h1>Evästeet ja tietosuoja</h1>
 <h2>Kävijätilastot (Umami)</h2>
-<p>Seuraamme sivun käyttöä Umami-palvelulla. Se ei käytä evästeitä eikä tallenna tietoja, joilla yksittäinen kävijä voitaisiin tunnistaa. Tilastoista näemme esimerkiksi, mitä sivuja katsotaan ja mitä lippulinkkejä klikataan.</p>
+<p>Seuraamme sivuston käyttöä Umami-palvelulla. Se ei käytä evästeitä eikä tallenna tietoja, joilla yksittäinen kävijä voitaisiin tunnistaa. Tilastoista näemme esimerkiksi, mitä sivuja katsotaan ja mitä lippulinkkejä klikataan.</p>
 <h2>Meta-pikseli (Facebook ja Instagram)</h2>
-<p>Jos hyväksyt evästeet, sivulle ladataan Meta Platforms Ireland Ltd:n pikseli. Sen avulla mittaamme ja kohdennamme mainontaamme Facebookissa ja Instagramissa. Pikseli välittää Metalle tiedon sivun katselusta ja siitä, kun siirryt ostamaan lippuja tai lahjakortteja. Meta voi yhdistää tiedon Facebook- tai Instagram-tiliisi Metan omien ehtojen mukaisesti. Jos et hyväksy, pikseliä ei ladata.</p>
+<p>Jos hyväksyt evästeet, sivulle ladataan Meta Platforms Ireland Ltd:n pikseli. Sen avulla mittaamme ja kohdennamme mainontaamme Facebookissa ja Instagramissa. Pikseli välittää Metalle tiedon sivun katselusta ja siitä, kun siirryt Tikettiin tai Lippu.fi:hin ostamaan lippuja tai lahjakortteja. Meta voi yhdistää tiedon Facebook- tai Instagram-tiliisi Metan omien ehtojen mukaisesti. Jos et hyväksy evästeitä, pikseliä ei ladata.</p>
 <p><a href="#" data-cookie-settings>Muuta evästeasetuksia</a></p>
 <h2>Lipunmyynti</h2>
-<p>Liput ja lahjakortit ostetaan Tiketistä tai Lippu.fi:stä, joiden omat tietosuojaehdot koskevat ostoja.</p>
+<p>Liput ostetaan Tiketistä tai Lippu.fi:stä ja lahjakortit Tiketistä. Ostoihin sovelletaan niiden omia tietosuojaehtoja.</p>
 <h2>Yhteystiedot</h2>
 <p>Olaf Castle Oy, Asemantie 19, 57100 Savonlinna · <a href="mailto:tuotanto@houseofolaf.com">tuotanto@houseofolaf.com</a></p>
 </main></body></html>

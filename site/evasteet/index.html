@@ -6,7 +6,7 @@
 (function(){var ID="1234088798887035",K="hoo-consent",EN=document.documentElement.lang==="en";
 function load(){if(window.fbq)return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",ID);fbq("track","PageView");}
 function banner(){if(document.getElementById("hoo-cb"))return;var d=document.createElement("div");d.id="hoo-cb";d.setAttribute("role","dialog");d.setAttribute("aria-label",EN?"Cookies":"Evästeet");
-d.innerHTML='<p>'+(EN?'May we use the Meta (Facebook/Instagram) pixel to measure and target our ads? Our visitor statistics work without cookies either way.':'Saammeko käyttää Metan (Facebook/Instagram) pikseliä mainontamme mittaamiseen ja kohdentamiseen? Kävijätilastomme toimivat joka tapauksessa ilman evästeitä.')+' <a href="/evasteet/">'+(EN?'More':'Lisätietoa')+'</a></p><div><button type="button" data-v="no">'+(EN?'Only necessary':'Vain välttämättömät')+'</button><button type="button" data-v="yes" class="y">'+(EN?'Accept':'Hyväksy')+'</button></div>';
+d.innerHTML='<p>'+(EN?'May we use the Meta (Facebook/Instagram) pixel to measure and target our ads? Our visitor statistics work without cookies either way.':'Saammeko käyttää Metan (Facebookin ja Instagramin) pikseliä mainontamme mittaamiseen ja kohdentamiseen? Kävijätilastomme toimivat joka tapauksessa ilman evästeitä.')+' <a href="/evasteet/">'+(EN?'More':'Lisätietoa')+'</a></p><div><button type="button" data-v="no">'+(EN?'No thanks':'Ei kiitos')+'</button><button type="button" data-v="yes" class="y">'+(EN?'Accept':'Hyväksy')+'</button></div>';
 d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;try{localStorage.setItem(K,b.dataset.v)}catch(x){}d.remove();if(b.dataset.v==="yes")load();});
 document.body.appendChild(d);}
 var c=null;try{c=localStorage.getItem(K)}catch(x){}
@@ -28,12 +28,12 @@ a{color:#ffb066}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin-
 <p><a href="/">← House of Olaf</a></p>
 <h1>Evästeet ja tietosuoja</h1>
 <h2>Kävijätilastot (Umami)</h2>
-<p>Seuraamme sivun käyttöä Umami-palvelulla. Se ei käytä evästeitä eikä tallenna tietoja, joilla yksittäinen kävijä voitaisiin tunnistaa. Tilastoista näemme esimerkiksi, mitä sivuja katsotaan ja mitä lippulinkkejä klikataan.</p>
+<p>Seuraamme sivuston käyttöä Umami-palvelulla. Se ei käytä evästeitä eikä tallenna tietoja, joilla yksittäinen kävijä voitaisiin tunnistaa. Tilastoista näemme esimerkiksi, mitä sivuja katsotaan ja mitä lippulinkkejä klikataan.</p>
 <h2>Meta-pikseli (Facebook ja Instagram)</h2>
-<p>Jos hyväksyt evästeet, sivulle ladataan Meta Platforms Ireland Ltd:n pikseli. Sen avulla mittaamme ja kohdennamme mainontaamme Facebookissa ja Instagramissa. Pikseli välittää Metalle tiedon sivun katselusta ja siitä, kun siirryt ostamaan lippuja tai lahjakortteja. Meta voi yhdistää tiedon Facebook- tai Instagram-tiliisi Metan omien ehtojen mukaisesti. Jos et hyväksy, pikseliä ei ladata.</p>
+<p>Jos hyväksyt evästeet, sivulle ladataan Meta Platforms Ireland Ltd:n pikseli. Sen avulla mittaamme ja kohdennamme mainontaamme Facebookissa ja Instagramissa. Pikseli välittää Metalle tiedon sivun katselusta ja siitä, kun siirryt Tikettiin tai Lippu.fi:hin ostamaan lippuja tai lahjakortteja. Meta voi yhdistää tiedon Facebook- tai Instagram-tiliisi Metan omien ehtojen mukaisesti. Jos et hyväksy evästeitä, pikseliä ei ladata.</p>
 <p><a href="#" data-cookie-settings>Muuta evästeasetuksia</a></p>
 <h2>Lipunmyynti</h2>
-<p>Liput ja lahjakortit ostetaan Tiketistä tai Lippu.fi:stä, joiden omat tietosuojaehdot koskevat ostoja.</p>
+<p>Liput ostetaan Tiketistä tai Lippu.fi:stä ja lahjakortit Tiketistä. Ostoihin sovelletaan niiden omia tietosuojaehtoja.</p>
 <h2>Yhteystiedot</h2>
 <p>Olaf Castle Oy, Asemantie 19, 57100 Savonlinna · <a href="mailto:tuotanto@houseofolaf.com">tuotanto@houseofolaf.com</a></p>
 </main></body></html>
