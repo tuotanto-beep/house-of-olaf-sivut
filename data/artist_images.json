@@ -42,5 +42,12 @@
     "image": "https://houseofolaf.com/static/keikat/mariska.jpg",
     "from": "2026-12-09",
     "until": "2027-12-31"
+  },
+  {
+    "artist": "Mikko Kuustonen",
+    "image": "https://houseofolaf.com/static/keikat/mikko-kuustonen.jpg",
+    "from": "2026-12-09",
+    "until": "2027-12-31",
+    "_huom": "kuva: Ville Juurikkala"
   }
 ]

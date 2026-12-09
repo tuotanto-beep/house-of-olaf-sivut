@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09 11:12",
+  "updated": "2026-12-09 11:14",
   "events": [
     {
       "id": "118360",
@@ -326,7 +326,7 @@
         "Rock"
       ],
       "url": "https://www.tiketti.fi/mikko-kuustonen-house-of-olaf-savonlinna-lippuja/123219",
-      "image": "https://www.tiketti.fi/kuvat/EV123219_7_768x470_kuustonen_tiketti.jpg",
+      "image": "https://houseofolaf.com/static/keikat/mikko-kuustonen.jpg",
       "venue": "House of Olaf",
       "food": true,
       "door_price": "45 €",
