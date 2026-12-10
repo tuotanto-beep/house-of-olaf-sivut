@@ -919,7 +919,7 @@ function card(e,i){
         ${e.food&&!today?`<a class="food" data-keikka="${esc(e.artist)}" href="${esc(tix(FOOD_URL,"card-food"))}" target="_blank" rel="noopener">${ICON.food}${dt===1?"Ruokailu 19,90 € – tänään klo 24 asti":"Ruokailu 19,90 €"}</a>`:""}
       </div>
       <div class="card-foot">
-        <div class="price-col">${today&&(ph==="doors"||ph==="live")&&!sold&&e.door_price?`<div class="price"><small>ovelta</small>${esc(e.door_price)}</div><span class="door-price">jos lippuja on jäljellä</span>`:`<div class="price">${price?`<small>alk. </small>${esc(price)}`:""}</div>${e.door_price&&!sold?`<span class="door-price${today?" today-door":""}">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}`}</div>
+        <div class="price-col">${today&&(ph==="doors"||ph==="live")&&!sold&&e.door_price?`<div class="price"><small>ovelta</small>${esc(e.door_price)}</div><span class="door-price">jos lippuja on jäljellä</span>`:`<div class="price">${price?`${/^alk/i.test(e.price||"")?"<small>alk. </small>":""}${esc(price)}`:""}</div>${e.door_price&&!sold?`<span class="door-price${today?" today-door":""}">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}`}</div>
         <a class="btn btn-primary" data-keikka="${esc(e.artist)}" ${sold||(today&&(ph==="doors"||ph==="live"))?'aria-disabled="true" tabindex="-1"':`href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener"`}>${sold?"Loppuunmyyty":(today&&(ph==="doors"||ph==="live")?"Liput ovelta":(today&&i<3?"Osta liput tälle illalle":"Osta liput"))}</a>
       </div>
     </div></article>`;

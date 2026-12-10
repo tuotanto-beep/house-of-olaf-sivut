@@ -413,6 +413,16 @@ def apply_overrides(events: list) -> None:
 
 def main() -> int:
     events = fetch_tiketti()
+    # käsin lisätyt klubikeikat (data/club_manual.json), kunnes Tiketti julkaisee saman päivän keikan
+    cm_path = ROOT / "data" / "club_manual.json"
+    for m in (json.loads(cm_path.read_text("utf-8")) if cm_path.exists() else []):
+        m = {k: v for k, v in m.items() if not k.startswith("_")}
+        twin = [e for e in events if e["date"] == m["date"] and e.get("venue", "House of Olaf") == "House of Olaf"]
+        if twin:
+            twin[0].setdefault("slug_pysyva", event_pages.slugify(m))  # sama keikkasivun osoite säilyy
+        elif m["date"] >= dt.datetime.now(TZ).date().isoformat():
+            events.append(m)
+    events.sort(key=lambda e: e["date"])
     today = dt.datetime.now(TZ).date().isoformat()
     manual_path = ROOT / "data" / "manual_events.json"
     manual = json.loads(manual_path.read_text("utf-8")) if manual_path.exists() else []

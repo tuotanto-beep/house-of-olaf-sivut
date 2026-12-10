@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10 13:57",
+  "updated": "2026-12-10 14:28",
   "events": [
     {
       "id": "118360",
@@ -51,6 +51,32 @@
       "description": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen…",
       "slug_pysyva": "julma-henri-2026-12-12",
       "slug": "julma-henri-2026-12-12"
+    },
+    {
+      "id": "manual-2027-02-06",
+      "source": "manual",
+      "date": "2027-02-06",
+      "artist": "Brymir + Omnivortex",
+      "subtitle": "",
+      "price": "25 €",
+      "door_price": "28 €",
+      "doors": "20:00",
+      "showtime": "21:00",
+      "age": "",
+      "status": "available",
+      "food": false,
+      "on_sale_since": "2026-12-10",
+      "genres": [
+        "Metal"
+      ],
+      "venue": "House of Olaf",
+      "url": "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864",
+      "image": "https://houseofolaf.com/static/keikat/brymir.jpg",
+      "notice": "Liput tulevat pian myyntiin Tiketissä",
+      "notice_en": "Tickets coming soon to Tiketti",
+      "description": "Melodisen death metalin nopeimpiin, kauneimpiin ja raskaimpiin yhtyeisiin kuuluva Brymir tekee keväällä 2027 Euroopan kiertueen lisäksi muutaman headline-keikan Suomessa. Illan avaa blackened death metal -yhtye Omnivortex.",
+      "description_long": "Melodisen death metalin nopeimpiin, kauneimpiin ja raskaimpiin yhtyeisiin kuuluva Brymir suuntaa kattavalle Euroopan kiertueelle keväällä 2027, unohtamatta kuitenkaan kotimaisia fanejaan. Suomessa yhtye tekee muutaman headline-vedon keväällä 2027. Kiertue pysähtyy Savonlinnan House of Olafissa 6. päivä helmikuuta 2027. Illan avaa äärimmäisen tiukka blackened death metal -yhtye Omnivortex. Mahtipontisista melodioista, hengästyttävän nopeista temmoista ja sopivan typerästä hölmöilystä tunnettu Brymir on palannut ryminällä keikkalavoille. Yhtyeen viides albumi ”What We Leave Behind” ilmestyi 2. päivä lokakuuta 2026, täyttäen kaikki odotukset ja enemmänkin. Hanki liput ja hyppää mukaan Fish Pittiin!",
+      "slug": "brymir-omnivortex-2027-02-06"
     },
     {
       "id": "122958",
