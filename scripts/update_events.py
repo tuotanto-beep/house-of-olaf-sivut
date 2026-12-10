@@ -60,6 +60,12 @@ BOILER = re.compile(
 )
 
 
+def shorten(text: str, n: int) -> str:
+    """Lyhentää sanan rajalta. Lauseen loppuun osuessa ei lisätä "…" pisteen perään ("radioissa.…")."""
+    cut = text[:n].rsplit(" ", 1)[0].rstrip(",;:–- ")
+    return cut if cut.endswith((".", "!", "?")) else cut + "…"
+
+
 def clean_text(raw: str) -> dict:
     """Poimii Tiketin vapaatekstistä esittelyn, showtimen ja ovihinnan."""
     t = raw.replace("\xa0", " ")
@@ -99,13 +105,13 @@ def clean_text(raw: str) -> dict:
     long = " ".join(paras[:8])
     long = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", long, count=1, flags=re.I)
     if len(long) > 1600:
-        long = long[:1600].rsplit(" ", 1)[0] + "…"
+        long = shorten(long, 1600)
     out["description_long"] = long
     desc = " ".join(paras[:2])
     # ensimmäinen lause on usein mainosotsikko "ARTISTI House of Olafissa pe 1.1.2027!"
     desc = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", desc, count=1, flags=re.I)
     if len(desc) > 320:
-        desc = desc[:320].rsplit(" ", 1)[0] + "…"
+        desc = shorten(desc, 320)
     out["description"] = desc
     return out
 
@@ -431,7 +437,8 @@ def main() -> int:
         st = e.pop("sale_starts", "")
         if st and st > now_s and not e.get("notice"):
             d = dt.datetime.strptime(st[:16], "%Y-%m-%d %H:%M")
-            e["notice"] = f"Lipunmyynti alkaa {event_pages.fi_date(d.date().isoformat())} klo {d.hour}.{d:%M}"
+            day = event_pages.fi_date(d.date().isoformat())
+            e["notice"] = f"Lipunmyynti alkaa {day[:1].lower() + day[1:]} klo {d.hour}.{d:%M}"  # lauseen keskellä pienellä: "to 10.12.2026"
             e["notice_en"] = f"Tickets on sale from {d:%d.%m.%Y} at {d:%H:%M}"
     events.sort(key=lambda e: e["date"])
     for e in events:
