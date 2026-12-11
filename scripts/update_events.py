@@ -441,6 +441,14 @@ def main() -> int:
     events += [e for e in merge_olavinlinna(lao, manual, previous) if e.get("date", "") >= today]
     apply_overrides(events)
     apply_artist_images(events)
+    # Tiketti merkitsee keikan "loppuunmyydyksi", kun verkkomyynti päättyy ovien auetessa.
+    # Keikkapäivänä ovien jälkeen pidetään siksi edellinen tila (ovelta myydään, jos lippuja on jäljellä).
+    prev_status = {str(p.get("id")): p.get("status") for p in previous}
+    now_hm = dt.datetime.now(TZ).strftime("%H:%M")
+    for e in events:
+        if (e.get("status") == "soldout" and e["date"] == today and prev_status.get(str(e.get("id"))) not in (None, "soldout")
+                and now_hm >= (e.get("doors") or "00:00")):
+            e["status"] = prev_status[str(e["id"])]
     # lipunmyynti ei ole vielä alkanut -> ilmoitus kortille ja keikkasivulle (poistuu itsestään)
     now_s = dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
     for e in events:

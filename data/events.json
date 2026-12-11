@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11 20:09",
+  "updated": "2026-12-11 20:19",
   "events": [
     {
       "id": "118360",
@@ -11,7 +11,7 @@
       "price": "alk. 32,50 €",
       "doors": "20:00",
       "age": "K-18",
-      "status": "soldout",
+      "status": "available",
       "on_sale_since": "2026-05-21",
       "genres": [
         "Pop"
