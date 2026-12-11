@@ -36,7 +36,11 @@
     "slug_pysyva": "julma-henri-2026-12-12",
     "_huom": "Steen1 lisätty otsikkoon House of Olafin pyynnöstä 7.12.2026. Keikkasivun osoite pidetään ennallaan.",
     "description_long": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen Suomeen ja siitä tähän päivään. Teoksessa henkilökohtainen muisti limittyy sukupolvikokemukseen. Keskiössä ovat mieheksi kasvaminen, omaan historiaan astuminen ja aiemmin tiedostamattoman liittäminen osaksi omaa tarinaa. Vuonna 2007 Al Qaida Finland -albumilla laajempaan tietoisuuteen noussut Julma Henri on rakentanut yli kaksikymmentä vuotta omaa, valtavirrasta riippumatonta maailmaansa suomalaisen underground rapin ytimessä. POLARIS LIVE tuo yli kaksikymmentävuotisen uran yhteen uuden albumin maailman kanssa.",
-    "_oikoluku": "8.12.2026: \"Al Qaida Finland albumilla\" -> \"-albumilla\". Poista description_long, jos Tiketin teksti korjataan."
+    "_oikoluku": "8.12.2026: \"Al Qaida Finland albumilla\" -> \"-albumilla\". Poista description_long, jos Tiketin teksti korjataan.",
+    "showtime": "22:00",
+    "set_min": 120,
+    "notice": "Aikataulu: Steen1 klo 22.00 · Julma Henri klo 23.00",
+    "notice_en": "Schedule: Steen1 at 22:00 · Julma Henri at 23:00"
   },
   "123219": {
     "_huom": "Kokoonpano-luettelon välimerkit korjattu (Tiketin tekstissä rivinvaihdot puuttuivat).",
