@@ -299,7 +299,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
       {f'<p class="saving big" id="saving" hidden>Ennakkolippu <b>{save_txt} halvemmalla</b> kuin ovelta</p>' if save_txt else ""}
       <p class="saving" id="doorline" hidden></p>
       <div class="cta" id="cta">
-        <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{buy_label} →</a>
+        {f'<span class="btn btn-primary" aria-disabled="true">Liput myynnissä pian</span>' if e.get("sale_open") is False else f'''<a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{buy_label} →</a>'''}
       </div>
       <div class="small-links">
         <span id="food">{food}</span>
@@ -315,7 +315,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
   {f'<section><h2>Muut tulevat keikat</h2><div class="more">{more_html}</div></section>' if more_html else ""}
 </main>
 <footer><div class="wrap">House of Olaf · Asemantie 19, 57100 Savonlinna · <a href="/">houseofolaf.com</a> · <a href="https://www.instagram.com/house_of_olaf/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/houseofolaf" target="_blank" rel="noopener">Facebook</a></div></footer>
-<div class="mbar"><div><small id="mlab">{a(fi_date(e["date"]))}</small><strong>{kk}</strong></div>
+<div class="mbar"{' hidden' if e.get("sale_open") is False else ''}><div><small id="mlab">{a(fi_date(e["date"]))}</small><strong>{kk}</strong></div>
   <a class="btn btn-primary" href="{a(tix(e['url'], 'keikkasivu-mbar'))}" target="_blank" rel="noopener" data-keikka="{kk}"{buy_attr}>{"Loppuunmyyty" if sold else ("Osta liput · " + price.replace("alk. ", "") if price else "Osta liput")}</a></div>
 <script>
 {{

@@ -762,14 +762,16 @@ const phaseOf=(e,n)=>{if(e.date!==todayStr)return "";const d=doorsAt(e),st=start
 /* seuraava keikka: ei loppuunmyyty eikä ohi */
 const next=club.find(e=>e.status!=="soldout"&&endAt(e)>new Date())||club.find(e=>endAt(e)>new Date())||club[0];
 const nextOk=n=>e=>e!==n&&e.status!=="soldout";
+/* käsin lisätty keikka, jonka lipunmyynti ei ole vielä alkanut: ei ostonappeja */
+const canBuy=e=>e.sale_open!==false;
 /* keikkasivu (hakukoneille ja lisätiedoille); ostonapit vievät edelleen suoraan Tikettiin */
 const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");
 /* saman kalenteriviikon toinen keikka ("Myös tällä viikolla") */
-const pari=next&&club.find(e=>e!==next&&e.status!=="soldout"&&e.date!==next.date&&weekStart(pd(e.date)).getTime()===weekStart(pd(next.date)).getTime()&&doorsAt(e)>new Date());
+const pari=next&&club.find(e=>e!==next&&e.status!=="soldout"&&canBuy(e)&&e.date!==next.date&&weekStart(pd(e.date)).getTime()===weekStart(pd(next.date)).getTime()&&doorsAt(e)>new Date());
 
 /* hero */
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
-  <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,place))}" target="_blank" rel="noopener">
+  <a class="mini" data-keikka="${esc(e.artist)}" href="${esc(canBuy(e)?tix(e.url,place):pageOf(e))}"${canBuy(e)?' target="_blank" rel="noopener"':""}>
     ${e.image?`<img class="mini-img" src="${esc(e.image)}" alt="" loading="lazy">`:'<span></span>'}<div><small class="mini-when${daysTo(e)===0?" today":""}">${daysTo(e)===0?'<i class="pulse"></i>Tänään · ':daysTo(e)===1?"Huomenna · ":weeksTo(e)===0?"Tällä viikolla · ":""}${fmt(e.date)}</small><div class="mini-name">${esc(e.artist)}${e.subtitle?`<span class="mini-tour">${esc(e.subtitle)}</span>`:""}</div><div class="mini-sub">${[e.venue&&e.venue!=="House of Olaf"?esc(e.venue):"",e.price?esc(e.price):""].filter(Boolean).join(" · ")}${st?` · <span style="color:var(--warn)">${st[1]}</span>`:""}</div></div>
     <span class="arrow">→</span></a>`};
 function renderHero(){
@@ -858,7 +860,7 @@ const m=now.getMonth(), xmas=(m===10&&now.getDate()>=15)||(m===11&&now.getDate()
 if(xmas){
   const g=document.getElementById("lahja");g.hidden=false;
   /* lahjaideat: kaikki joulun jälkeiset keikat (myös Olavinlinna) aikajärjestyksessä */
-  const ideas=events.filter(e=>e.date>`${now.getFullYear()}-12-24`&&e.status!=="soldout");
+  const ideas=events.filter(e=>e.date>`${now.getFullYear()}-12-24`&&e.status!=="soldout"&&canBuy(e));
   document.getElementById("gift-ideas").innerHTML=ideas.map(e=>`<a class="gift-gig" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener">${e.image?`<img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy">`:""}<span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.venue==="Olavinlinna"?" · Olavinlinna":""}${e.price?" · "+esc(e.price):""}</small><em>Osta lahjaksi →</em></a>`).join("");
   if(!ideas.length)document.getElementById("lahjakeikat").remove();
   /* jouluun jäljellä (rehellinen laskuri päivinä) */
@@ -920,7 +922,7 @@ function card(e,i){
       </div>
       <div class="card-foot">
         <div class="price-col">${today&&(ph==="doors"||ph==="live")&&!sold&&e.door_price?`<div class="price"><small>ovelta</small>${esc(e.door_price)}</div><span class="door-price">jos lippuja on jäljellä</span>`:`<div class="price">${price?`${/^alk/i.test(e.price||"")?"<small>alk. </small>":""}${esc(price)}`:""}</div>${e.door_price&&!sold?`<span class="door-price${today?" today-door":""}">Ovelta ${esc(e.door_price)}, jos jäljellä</span>`:""}`}</div>
-        <a class="btn btn-primary" data-keikka="${esc(e.artist)}" ${sold||(today&&(ph==="doors"||ph==="live"))?'aria-disabled="true" tabindex="-1"':`href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener"`}>${sold?"Loppuunmyyty":(today&&(ph==="doors"||ph==="live")?"Liput ovelta":(today&&i<3?"Osta liput tälle illalle":"Osta liput"))}</a>
+        ${canBuy(e)?`<a class="btn btn-primary" data-keikka="${esc(e.artist)}" ${sold||(today&&(ph==="doors"||ph==="live"))?'aria-disabled="true" tabindex="-1"':`href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener"`}>${sold?"Loppuunmyyty":(today&&(ph==="doors"||ph==="live")?"Liput ovelta":(today&&i<3?"Osta liput tälle illalle":"Osta liput"))}</a>`:'<span class="btn btn-primary" aria-disabled="true">Myynnissä pian</span>'}
       </div>
     </div></article>`;
 }

@@ -26,6 +26,7 @@ DATA_JS = (
 )
 
 PAIRS = [
+    ('<span class="btn btn-primary" aria-disabled="true">Myynnissä pian</span>', '<span class="btn btn-primary" aria-disabled="true">On sale soon</span>'),
     # --- kahden keikan viikko, pysyvä H1, keikkasivulinkit ---
     ('const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");', 'const pageOf=e=>tix(e.url,"nimi");'),
     ('"Tällä viikolla 2 keikkaa"', '"2 gigs this week"'),
