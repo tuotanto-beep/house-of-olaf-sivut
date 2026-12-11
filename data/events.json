@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10 14:30",
+  "updated": "2026-12-11 13:49",
   "events": [
     {
       "id": "118360",
@@ -231,6 +231,30 @@
       "description_long": "Lokakuussa 2026 ilmestynyt Resodance-albumi vie Turmion Kätilöt Suomen keikkalavoille. Esiintymiset liittyvät bändin 12. studioalbumiin, joka ilmestyi 23. lokakuuta. Resodance-pitkäsoitolla Turmion Kätilöt vie tunnistettavan tyylinsä sähköiseen ääripisteeseen, jota edustaa myös heinäkuun lopussa ilmestynyt single Raivotarjonta. – Raivotarjonta ei etene – se hengittää. Levottomien rytmien ja riisuttujen harmonioiden varaan rakentuva kappale ammentaa vaikutteita 1990-luvun lopun ja 2000-luvun alun kylmästä ja armottomasta konemusiikista, jossa yksinkertaisuus muuttuu murskaavaksi jännitteen, kontrastien ja puhtaan painon kautta, Turmion Kätilöt -solisti MC Raaka Pee kuvailee. Uunituore single Lunastakaa jatkaa Kätilöille ominaista kieron mustan huumorin, raskaan industrial metalin ja elektronisen sykkeen loistavaa yhteiseloa. – Lunastakaa-sanoitus syntyi uutisjutuista, jotka käsittelivät vallan väärinkäyttöä ja hyväksikäyttöä sekä kysymyksiä siitä, kuinka pahasti ihminen voidaan rikkoa ja voiko tapahtuneelle koskaan saada oikeutta tai hyvitystä. Myöhemmin joku löysi sanoituksesta myös itseironisemman tulkinnan: artistit muuttavat itsensä hyödykkeiksi rahan, näkyvyyden tai hyväksynnän vastineeksi. Se sopii tähän maailmaan pelottavan hyvin, viisun sanoittanut toinen laulaja Shag-U toteaa.",
       "description": "Lokakuussa 2026 ilmestynyt Resodance-albumi vie Turmion Kätilöt Suomen keikkalavoille. Esiintymiset liittyvät bändin 12. studioalbumiin, joka ilmestyi 23. lokakuuta. Resodance-pitkäsoitolla Turmion Kätilöt vie tunnistettavan tyylinsä sähköiseen ääripisteeseen, jota edustaa myös heinäkuun lopussa ilmestynyt single…",
       "slug": "turmion-katilot-2027-03-25"
+    },
+    {
+      "id": "123310",
+      "source": "tiketti",
+      "date": "2027-03-27",
+      "name": "Kake Randelin",
+      "artist": "Kake Randelin",
+      "subtitle": "",
+      "price": "alk. 32,50 €",
+      "doors": "20:00",
+      "age": "K-18",
+      "status": "available",
+      "on_sale_since": "2026-12-11",
+      "genres": [
+        "Iskelmä"
+      ],
+      "url": "https://www.tiketti.fi/kake-randelin-house-of-olaf-savonlinna-lippuja/123310",
+      "image": "https://www.tiketti.fi/kuvat/EV123310_7_768x470_5b225998407be727926296d6c5ccdadc4f7cd11379da3aca33ec9250cc372f7a_768x470.jpg",
+      "venue": "House of Olaf",
+      "food": true,
+      "door_price": "35 €",
+      "description_long": "Kirje kotiin, Avaa hakas, Nasta pimu, Tarja, Jannu huoleton, Pakko painaa pitkää päivää… Kake Randelin on koko kansan iskelmätähti, jonka hitit osaa ulkoa jo neljäs sukupolvi. Mäntyharjun oma poika on keikkaillut yli 40 vuotta ja on yhä yhtä pop kuin 80-luvulla. Nyt Kake saapuu bändeineen House of Olafiin pääsiäislauantaina! Luvassa on ilta täynnä rakastettuja klassikoita sekä tuoreempaa tuotantoa aina Juhannusyöstä uuteen Oman kylän mies -kappaleeseen.",
+      "description": "Kirje kotiin, Avaa hakas, Nasta pimu, Tarja, Jannu huoleton, Pakko painaa pitkää päivää… Kake Randelin on koko kansan iskelmätähti, jonka hitit osaa ulkoa jo neljäs sukupolvi. Mäntyharjun oma poika on keikkaillut yli 40 vuotta ja on yhä yhtä pop kuin 80-luvulla.",
+      "slug": "kake-randelin-2027-03-27"
     },
     {
       "id": "121933",
@@ -498,6 +522,26 @@
       "_ohje": "Lisätty käsin 7.12.2026. Kuva tulee nyt järjestäjän sivulta (Fullsteam), lippulinkki House of Olafilta.",
       "on_sale_since": "2026-12-07",
       "slug": "tehosekoitin-2027-08-27"
+    },
+    {
+      "id": "olavinlinna-2027-08-28",
+      "source": "lippu.fi",
+      "series": "Live at Olavinlinna",
+      "date": "2027-08-28",
+      "name": "Live at Olavinlinna: Jumppatytöt",
+      "artist": "Jumppatytöt",
+      "subtitle": "",
+      "price": "",
+      "doors": "",
+      "age": "Ikärajaton",
+      "status": "available",
+      "genres": [],
+      "url": "https://www.lippu.fi/artist/live-at-olavinlinna/",
+      "image": "https://fullsteam.fi/fileadmin/_processed_/5/d/csm_jumppatytoet_2ec08b9184.jpg",
+      "venue": "Olavinlinna",
+      "description": "Jumppatytöt on entisten voimistelijoiden matka menneisiin ja nykyisiin kehoihin – harjoittelun, kilpailun, vertailun, arvioinnin, ilon, kauneuden, yhteisöllisyyden ja vertaisuuden äärelle.",
+      "description_long": "Jumppatytöt on entisten voimistelijoiden matka menneisiin ja nykyisiin kehoihin – harjoittelun, kilpailun, vertailun, arvioinnin, ilon, kauneuden, yhteisöllisyyden ja vertaisuuden äärelle.",
+      "slug": "jumppatytot-2027-08-28"
     }
   ]
 }
