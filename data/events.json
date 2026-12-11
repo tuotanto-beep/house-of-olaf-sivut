@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11 20:19",
+  "updated": "2026-12-11 20:22",
   "events": [
     {
       "id": "118360",
@@ -24,6 +24,7 @@
       "showtime": "21:00",
       "description_long": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös UMK:ssa ihastuttanut VIIVI on raivannut tiensä suomalaisen pop-kentän kärkeen ja vakiinnuttanut paikkansa siellä. VIIVIn musiikin ytimessä on väkevä ja erottuva laulutulkinta, vahvan tarttumapinnan omaavat tekstit ja mahtipontiset kertosäkeet. Triplaplatinaa striimanneet hitit USA ja Lääke ovat tehneet VIIVIstä koko kansan tunteman artistin.",
       "description": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös…",
+      "set_min": 75,
       "slug": "viivi-2026-12-11"
     },
     {

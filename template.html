@@ -747,7 +747,8 @@ const olav=events.filter(e=>e.series==="Live at Olavinlinna");
 /* keikkapäivän aikataulu: ovet, keikka, "ohi" = tunti keikan alusta (silloin etusivu siirtyy seuraavaan) */
 const timeOf=(e,t)=>{const x=pd(e.date);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
 const doorsAt=e=>e.doors?timeOf(e,e.doors):new Date(startOf(e).getTime()-60*6e4);  /* oletus: ovet tuntia ennen */
-const endAt=e=>new Date(startOf(e).getTime()+60*6e4);
+/* keikan loppu: settipituus minuutteina (set_min, oletus 60) */
+const endAt=e=>new Date(startOf(e).getTime()+(e.set_min||60)*6e4);
 /* kalenteriviikko maanantaista sunnuntaihin: 0 = tämä viikko, 1 = ensi viikko */
 const weekStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const weeksTo=e=>Math.round((weekStart(pd(e.date))-weekStart(pd(todayStr)))/(7*864e5));
@@ -805,8 +806,8 @@ function renderHero(){
   /* hinta ja ennakkoetu */
   const pr=document.getElementById("hero-price"), adv=priceNum(next.price), door=priceNum(next.door_price), save=door-adv;
   const doorsTxt=next.doors?` klo ${tt(next.doors)}`:"";
-  if(ph==="doors"){pr.hidden=false;pr.innerHTML=next.status==="soldout"?'<span class="save-big">Keikka on loppuunmyyty</span>'
-      :`<span class="save-big">Liput ovelta <b>${next.door_price?esc(next.door_price):""}</b></span><span class="save-note">jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</span>`;}
+  if(ph==="doors"||ph==="live"){pr.hidden=false;pr.innerHTML=next.status==="soldout"?'<span class="save-big">Keikka on loppuunmyyty</span>'
+      :`<span class="save-big">${ph==="live"?"Liput vielä ovelta":"Liput ovelta"} <b>${next.door_price?esc(next.door_price):""}</b></span><span class="save-note">jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</span>`;}
   else if(next.price&&ph!=="live"){pr.hidden=false;
     pr.innerHTML=isToday?`${save>0?`<span class="save-big">Ennakkolippu <b>${fmtEur(save)} halvemmalla</b> kuin ovelta</span>`:""}${next.door_price?`<span class="door-big">Ovelta ${esc(next.door_price)} · ennakkoon ${esc(next.price)}</span>`:""}<span class="save-note">Ennakkomyynti päättyy, kun ovet aukeavat${doorsTxt}</span>`
       :`Ennakkoon ${esc(next.price)}${next.door_price?` · ovelta ${esc(next.door_price)}, jos lippuja on jäljellä`:""}`;}else pr.hidden=true;

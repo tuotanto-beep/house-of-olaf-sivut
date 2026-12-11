@@ -47,6 +47,7 @@
   },
   "118360": {
     "status": "available",
-    "_huom": "11.12.2026: Tiketti merkitsi loppuunmyydyksi verkkomyynnin päätyttyä ovien auetessa – ei loppuunmyyty."
+    "_huom": "11.12.2026: Tiketti merkitsi loppuunmyydyksi verkkomyynnin päätyttyä ovien auetessa – ei loppuunmyyty.",
+    "set_min": 75
   }
 }

@@ -26,6 +26,7 @@ DATA_JS = (
 )
 
 PAIRS = [
+    ('${ph==="live"?"Liput vielä ovelta":"Liput ovelta"} <b>', '${ph==="live"?"Tickets still at the door":"Tickets at the door"} <b>'),
     ('<span class="btn btn-primary" aria-disabled="true">Myynnissä pian</span>', '<span class="btn btn-primary" aria-disabled="true">On sale soon</span>'),
     # --- kahden keikan viikko, pysyvä H1, keikkasivulinkit ---
     ('const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");', 'const pageOf=e=>tix(e.url,"nimi");'),
@@ -222,7 +223,6 @@ PAIRS = [
     ("`${next.artist} on lavalla nyt`", "`${next.artist} on stage now`"),
     ("` klo ${tt(next.doors)}`", "` at ${tt(next.doors)}`"),
     ('<span class="save-big">Keikka on loppuunmyyty</span>', '<span class="save-big">This gig is sold out</span>'),
-    ("Liput ovelta <b>", "Tickets at the door <b>"),
     ("jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa", "if any are left · advance sales ended when the doors opened"),
     ("Ennakkolippu <b>${fmtEur(save)} halvemmalla</b> kuin ovelta", "Advance ticket <b>${fmtEur(save)} cheaper</b> than at the door"),
     ("Ovelta ${esc(next.door_price)} · ennakkoon ${esc(next.price)}", "At the door ${esc(next.door_price)} · advance ${esc(next.price)}"),

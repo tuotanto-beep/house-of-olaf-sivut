@@ -149,7 +149,7 @@ const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600
 const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+"h ":"")+(h||m?m+"min ":"")+s+"sek"};
 const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
 function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),[y,m,d]=D.date.split("-").map(Number);
-  const days=Math.round((new Date(y,m-1,d)-today)/864e5),show=at(D.show||D.doors),doors=D.doors?at(D.doors):new Date(show.getTime()-36e5),end=new Date(show.getTime()+36e5);
+  const days=Math.round((new Date(y,m-1,d)-today)/864e5),show=at(D.show||D.doors),doors=D.doors?at(D.doors):new Date(show.getTime()-36e5),end=new Date(show.getTime()+(+D.set||60)*6e4);
   const $=id=>document.getElementById(id),dl=$("doorline"),mbar=document.querySelector(".mbar"),food=$("food");
   const hide=(...els)=>els.forEach(e=>{if(e)e.hidden=true}),show_=(...els)=>els.forEach(e=>{if(e)e.hidden=false});
   let txt="",on=false;
@@ -283,7 +283,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
   <a href="/" aria-label="House of Olaf etusivu"><img src="{LOGO}" alt="House of Olaf"></a>
   <a class="back" href="/#keikat">← Kaikki keikat</a>
 </div></header>
-<main class="wrap" id="ev" data-date="{e["date"]}" data-doors="{e.get("doors") or ""}" data-show="{e.get("showtime") or ""}" data-artist="{kk}" data-door-price="{a(e.get("door_price") or "")}" data-sold="{"1" if sold else ""}" data-price="{a(price)}">
+<main class="wrap" id="ev" data-date="{e["date"]}" data-doors="{e.get("doors") or ""}" data-show="{e.get("showtime") or ""}" data-artist="{kk}" data-door-price="{a(e.get("door_price") or "")}" data-sold="{"1" if sold else ""}" data-set="{e.get("set_min") or ""}" data-price="{a(price)}">
   <div class="hero">
     <div class="poster"><img src="{a(img)}" alt="{kk}" width="768" height="470"></div>
     <div>
