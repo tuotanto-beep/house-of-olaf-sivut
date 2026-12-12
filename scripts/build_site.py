@@ -135,6 +135,54 @@ a{color:#ffb066}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin-
 """
 
 
+def history_page(head_extra: str) -> str:
+    """Keikkahistoria: data/history.json vuosittain, uusin vuosi ja keikka ensin."""
+    import json, html as H, datetime as dt
+    hist = json.loads((ROOT / "data" / "history.json").read_text("utf-8")).get("events", [])
+    days = ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"]
+    years = {}
+    for h in sorted(hist, key=lambda h: h["date"], reverse=True):
+        years.setdefault(h["date"][:4], []).append(h)
+    blocks = []
+    for y, items in years.items():
+        rows = "".join(
+            f'<li><time datetime="{h["date"]}">{days[dt.date.fromisoformat(h["date"]).weekday()]} '
+            f'{int(h["date"][8:])}.{int(h["date"][5:7])}.</time><span><b>{H.escape(h["artist"])}</b>'
+            f'{f"<small>{H.escape(h["sub"])}</small>" if h.get("sub") else ""}</span></li>' for h in items)
+        blocks.append(f'<section><h2>{y} <span>{len(items)} keikkaa</span></h2><ul>{rows}</ul></section>')
+    total = len(hist)
+    return f"""<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keikkahistoria – House of Olaf, Savonlinna</title>
+<meta name="description" content="House of Olafissa Savonlinnan veturitalleilla esiintyneet artistit vuosittain.">
+<link rel="canonical" href="{SITE_URL}keikkahistoria/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+{head_extra}
+<style>
+:root{{--ink:#0d0b0a;--paper:#f4ece1;--muted:#b5a898;--line:rgba(244,236,225,.14);--copper:#e8873a;--copper-hi:#ffb066}}
+*{{box-sizing:border-box;margin:0;padding:0}}body{{background:var(--ink);color:var(--paper);font:17px/1.55 Archivo,system-ui,sans-serif}}
+.wrap{{width:min(860px,92vw);margin:0 auto}}header{{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}}
+header img{{height:60px}}header a.back{{color:var(--paper);text-decoration:none;font-weight:800;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}}
+h1{{font:400 clamp(3rem,10vw,6rem)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:48px 0 12px}}
+.lead{{color:var(--muted);max-width:60ch;margin-bottom:36px}}
+section{{margin:0 0 40px}}h2{{font:400 2.6rem/1 Anton,Impact,sans-serif;color:var(--copper-hi);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px;display:flex;align-items:baseline;gap:14px}}
+h2 span{{font:700 .8rem Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}}
+ul{{list-style:none}}li{{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}}
+time{{color:var(--copper);font-weight:800;font-variant-numeric:tabular-nums}}li b{{font-weight:800}}li small{{display:block;color:var(--muted);font-size:.85rem}}
+.cta{{display:inline-block;margin:10px 0 60px;background:var(--copper);color:var(--ink);font-weight:800;text-decoration:none;padding:14px 26px;border-radius:999px}}
+footer{{color:var(--muted);font-size:.85rem;padding:30px 0 50px;border-top:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<header><a href="/"><img src="{SITE_URL}img/85e6a3976c06.png" alt="House of Olaf"></a><a class="back" href="/#keikat">Tulevat keikat →</a></header>
+<h1>Keikkahistoria</h1>
+<p class="lead">House of Olafin lavalla Savonlinnan vanhoissa veturitalleissa esiintyneet artistit. Lista täydentyy aina keikan jälkeen. Yhteensä {total} keikkaa listalla.</p>
+{"".join(blocks)}
+<a class="cta" href="/#keikat">Katso tulevat keikat</a>
+<footer>House of Olaf · Asemantie 19, 57100 Savonlinna · <a href="/" style="color:var(--copper-hi)">houseofolaf.com</a></footer>
+</div></body></html>
+"""
+
+
 def legacy_targets() -> dict:
     """Vanhat keikkaosoitteet (data/legacy_urls.json) -> nykyinen keikkasivu tai keikkalista."""
     import json
@@ -221,6 +269,7 @@ def main() -> int:
         write_redirect_pages(out)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
         pages.insert(1, f"{SITE_URL}en/")
+        pages.insert(2, f"{SITE_URL}keikkahistoria/")
         import json
         stamp = json.loads((ROOT / "data" / "events.json").read_text("utf-8")).get("updated", "")[:10]
         lastmod = f"<lastmod>{stamp}</lastmod>" if stamp else ""  # muuttuu vain, kun keikat muuttuvat
@@ -234,6 +283,8 @@ def main() -> int:
         head = _re.search(r'<script defer src="https://cloud\.umami\.is.*?</style>', page, _re.S)
         (out / "evasteet").mkdir(exist_ok=True)
         (out / "evasteet" / "index.html").write_text(COOKIES.replace("__ANALYTICS__", head.group(0) if head else ""), "utf-8")
+        (out / "keikkahistoria").mkdir(exist_ok=True)
+        (out / "keikkahistoria" / "index.html").write_text(history_page(head.group(0) if head else ""), "utf-8")
     if not artifact:  # englanninkielinen etusivu /en/
         from translate_en import to_english
         en, missing = to_english(page)

@@ -26,6 +26,8 @@ DATA_JS = (
 )
 
 PAIRS = [
+    ('<a href="/keikkahistoria/">Keikkahistoria</a>', '<a href="/keikkahistoria/">Past gigs (in Finnish)</a>'),
+    ('Keikkahistoria – kaikki keikat →', 'Past gigs →'),
     ('${ph==="live"?"Liput vielä ovelta":"Liput ovelta"} <b>', '${ph==="live"?"Tickets still at the door":"Tickets at the door"} <b>'),
     ('<span class="btn btn-primary" aria-disabled="true">Myynnissä pian</span>', '<span class="btn btn-primary" aria-disabled="true">On sale soon</span>'),
     # --- kahden keikan viikko, pysyvä H1, keikkasivulinkit ---

@@ -1,0 +1,89 @@
+{
+  "_ohje": "House of Olafin pidetyt keikat. Keikkahaku lisää jokaisen pidetyn keikan tänne automaattisesti seuraavana päivänä. Vanhoja keikkoja voi lisätä käsin samassa muodossa.",
+  "events": [
+    {
+      "date": "2026-10-09",
+      "artist": "helmi marleena",
+      "sub": "levyjulkkarikiertue",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-10-10",
+      "artist": "Lost Society & HOKKA",
+      "sub": "support St. Aurora",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-10-17",
+      "artist": "1K1K & Kaikkeus",
+      "sub": "",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-10-23",
+      "artist": "Semmarit",
+      "sub": "Dosetit sekaisin -klubikiertue 2026",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-10-24",
+      "artist": "Saimaa",
+      "sub": "Matka mielen ytimeen Vol. 2 -levynjulkkarikiertue",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-10-31",
+      "artist": "OLGA",
+      "sub": "#YOLO CLUB TOUR",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-11-06",
+      "artist": "Maija Vilkkumaa",
+      "sub": "Karaoke-queen",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-11-13",
+      "artist": "Happoradio",
+      "sub": "",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-11-14",
+      "artist": "Neljä Ruusua",
+      "sub": "",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-11-20",
+      "artist": "Ilta",
+      "sub": "Ystäväkiertue",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-11-27",
+      "artist": "Viikate",
+      "sub": "V30V",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-12-04",
+      "artist": "Timo Rautiainen & Trio Niskalaukaus",
+      "sub": "",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-12-05",
+      "artist": "Cledos",
+      "sub": "Closed Rooms",
+      "source": "vanha sivu"
+    },
+    {
+      "date": "2026-12-11",
+      "artist": "VIIVI",
+      "sub": "Herkkisten liiga",
+      "source": "vanha sivu"
+    }
+  ]
+}

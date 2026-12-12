@@ -443,6 +443,22 @@ def main() -> int:
         print("Live at Olavinlinna -haku epäonnistui, käytetään edellisiä tietoja:", err)
         lao = []
     events += [e for e in merge_olavinlinna(lao, manual, previous) if e.get("date", "") >= today]
+    # keikkahistoria: pidetyt House of Olafin keikat talteen (data/history.json)
+    hist_path = ROOT / "data" / "history.json"
+    hist = json.loads(hist_path.read_text("utf-8")) if hist_path.exists() else {"events": []}
+    have = {(h["date"], h["artist"].lower()) for h in hist["events"]}
+    added = 0
+    for p in previous:
+        if (p.get("date", "9999") < today and p.get("venue", "House of Olaf") == "House of Olaf"
+                and (p["date"], p["artist"].lower()) not in have):
+            sub = p.get("subtitle") or ""
+            hist["events"].append({"date": p["date"], "artist": p["artist"], "sub": "" if " klo " in f" {sub}" else sub,
+                                   "source": "tiketti"})
+            have.add((p["date"], p["artist"].lower())); added += 1
+    if added:
+        hist["events"].sort(key=lambda h: h["date"])
+        hist_path.write_text(json.dumps(hist, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        print(f"Keikkahistoriaan lisätty {added} keikkaa")
     apply_overrides(events)
     apply_artist_images(events)
     # Tiketti merkitsee keikan "loppuunmyydyksi", kun verkkomyynti päättyy ovien auetessa.
