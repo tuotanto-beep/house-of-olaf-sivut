@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12 07:42",
+  "updated": "2026-12-12 17:10",
   "events": [
     {
       "id": "120778",
@@ -26,8 +26,16 @@
       "description": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen…",
       "slug_pysyva": "julma-henri-2026-12-12",
       "set_min": 120,
-      "notice": "Aikataulu: Steen1 klo 22.00 · Julma Henri klo 23.00",
-      "notice_en": "Schedule: Steen1 at 22:00 · Julma Henri at 23:00",
+      "acts": [
+        [
+          "Steen1",
+          "22:00"
+        ],
+        [
+          "Julma Henri",
+          "23:00"
+        ]
+      ],
       "slug": "julma-henri-2026-12-12"
     },
     {

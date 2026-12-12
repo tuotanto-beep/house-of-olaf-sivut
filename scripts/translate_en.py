@@ -243,7 +243,6 @@ PAIRS = [
     (">Uutuus</span>", ">New</span>"),
     ('href="${e.slug?"/keikat/"+esc(e.slug)+"/":esc(tix(e.url,"card"))}"${e.slug?"":\' target="_blank" rel="noopener"\'}',
      'href="${esc(tix(e.url,"card"))}" target="_blank" rel="noopener"'),
-    ("${ICON.clock}Ovet ${esc(tt(e.doors))}", "${ICON.clock}Doors ${esc(tt(e.doors))}"),
     ('"Ruokailu 19,90 € – tänään klo 24 asti":"Ruokailu 19,90 €"', '"Meal €19.90 – order by midnight":"Meal €19.90"'),
     ("<small>ovelta</small>", "<small>door</small>"),
     ("jos lippuja on jäljellä", "if any are left"),

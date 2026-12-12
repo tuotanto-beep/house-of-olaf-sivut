@@ -203,7 +203,8 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     tt = lambda t: (t or "").replace(":", ".")
     when_bits = [when]
     if e.get("doors"):
-        when_bits.append(f"Ovet {tt(e['doors'])}" + (f" · SHOWTIME {tt(e['showtime'])}" if e.get("showtime") else ""))
+        acts = " · ".join(f"{n} {tt(h)}" for n, h in (e.get("acts") or []))
+        when_bits.append(f"Ovet {tt(e['doors'])}" + (f" · {acts}" if acts else (f" · SHOWTIME {tt(e['showtime'])}" if e.get("showtime") else "")))
     elif e.get("showtime"):
         when_bits.append(f"klo {tt(e['showtime'])}")
     if e.get("age"):
