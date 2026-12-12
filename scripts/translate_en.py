@@ -98,7 +98,7 @@ PAIRS = [
     ("<b>Sähköpostiin PDF:nä</b> – ehtii vielä jouluaattona", "<b>Delivered by email as a PDF</b> – still in time on Christmas Eve"),
     ("<b>Myös postitse lahjakuoressa</b> tai noudettuna R-kioskilta", "<b>Also by post in a gift envelope</b> or picked up at an R-kioski"),
     ("<h3>Tai lippu tiettyyn keikkaan</h3>", "<h3>Or a ticket to a specific gig</h3>"),
-    ("<h3>Kesälahjaksi: Live at Olavinlinna</h3>", "<h3>A summer gift: Live at Olavinlinna</h3>"),
+    ("<h3>Joululahjaksi: Live at Olavinlinna</h3>", "<h3>A Christmas gift: Live at Olavinlinna</h3>"),
     ("Liput Lippu.fi:stä – House of Olafin lahjakortti ei käy Olavinlinnan konsertteihin.", "Tickets from Lippu.fi – the House of Olaf gift card is not valid for the Olavinlinna concerts."),
     ('`Näytä kaikki ${list.length} keikkaa`', '`Show all ${list.length} gigs`'),
     ('`Jouluaattoon ${dx} päivää`:dx===1?"Huomenna on jouluaatto":"Tänään on jouluaatto"', '`${dx} days to Christmas Eve`:dx===1?"Christmas Eve is tomorrow":"It’s Christmas Eve"'),
