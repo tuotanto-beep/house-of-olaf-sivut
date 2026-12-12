@@ -1,6 +1,1140 @@
 {
-  "_ohje": "House of Olafin pidetyt keikat. Keikkahaku lisää jokaisen pidetyn keikan tänne automaattisesti seuraavana päivänä. Vanhoja keikkoja voi lisätä käsin samassa muodossa.",
+  "_ohje": "House of Olafin pidetyt keikat. Keikkahaku lisää jokaisen pidetyn keikan tänne automaattisesti seuraavana päivänä. Vanhat keikat on koottu Tiketin raportista (menneet tapahtumat). Peruutetut tapahtumat, burger-ateriat ja muut oheistuotteet eivät ole listalla.",
   "events": [
+    {
+      "date": "2022-06-16",
+      "artist": "Jaakko Saariluoma & Jukka Lindström",
+      "sub": "Olaf Comedy Night",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-06-18",
+      "artist": "22 Pistepirkko, The South/East, Trees, Jarkko Martikainen",
+      "sub": "House of Olafin avajaiset",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-07-01",
+      "artist": "Kissa, Arppa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-07-02",
+      "artist": "Kotiteollisuus",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-07-16",
+      "artist": "Maustetytöt X Agents",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-07-22",
+      "artist": "Litku Klemetti",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-07-29",
+      "artist": "Gasellit",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-08-05",
+      "artist": "Eläkeläiset",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-08-19",
+      "artist": "Malla",
+      "sub": "SINFF X House of Olaf",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-08-20",
+      "artist": "Lyyti",
+      "sub": "SINFF X House of Olaf",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-09-03",
+      "artist": "Alakulttuuripäivä",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-09-17",
+      "artist": "Minttu sekä Ville",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-09-23",
+      "artist": "Mary Ann Hawkins",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-10-08",
+      "artist": "Don Johnson Big Band",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-10-10",
+      "artist": "Savonlinna Big Band & Jepa Lambert",
+      "sub": "Soul from the Movies",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-10-19",
+      "artist": "Erja Lyytinen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-11-04",
+      "artist": "Musta Norppa – Pimeän ajan festivaali",
+      "sub": "perjantai",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-11-05",
+      "artist": "Musta Norppa – Pimeän ajan festivaali",
+      "sub": "lauantai",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-11-12",
+      "artist": "Viikate",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-11-19",
+      "artist": "Mariska",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-12-02",
+      "artist": "Teemu Vesterinen ystävineen",
+      "sub": "Olaf Comedy Night",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2022-12-09",
+      "artist": "Scandinavian Music Group",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-02-25",
+      "artist": "Ismo Alanko",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-03-11",
+      "artist": "Lipsaset",
+      "sub": "25 vuotta",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-03-24",
+      "artist": "Tuure Kilpeläinen",
+      "sub": "Kevättaika",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-03-25",
+      "artist": "Ege Zulu + jambo",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-04-01",
+      "artist": "Olaf Goes Psycho",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-04-14",
+      "artist": "Sexmane + Yrjänä",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-04-15",
+      "artist": "Anssi Kela",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-04-28",
+      "artist": "Erika Vikman",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-04-29",
+      "artist": "Savonlinna Big Band, Sami Pitkämö ja Juliana Vehviläinen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-04-30",
+      "artist": "Stepa",
+      "sub": "Xamk vappubileet",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-05-06",
+      "artist": "Timo Rautiainen & Trio Niskalaukaus",
+      "sub": "akustisena",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-05-20",
+      "artist": "Steve 'n' Seagulls",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-06-17",
+      "artist": "Arppa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-06-29",
+      "artist": "J. Karjalainen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-06-30",
+      "artist": "Kotiteollisuus",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-07-07",
+      "artist": "Mariska",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-07-14",
+      "artist": "DJ Oku Luukkainen + Very Special Guests",
+      "sub": "Tarantella Disco Revival",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-07-21",
+      "artist": "Yona",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-07-28",
+      "artist": "All Female Panel",
+      "sub": "Olaf Comedy Night",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-08-03",
+      "artist": "Jimi Tenor Band",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-08-19",
+      "artist": "Aavikko",
+      "sub": "SINFF X House of Olaf",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-08-25",
+      "artist": "SF-Blues",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-09-16",
+      "artist": "Paavoharju, Bonuslapsi",
+      "sub": "Yön Mustia Kukkia -levynjulkkarit",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-09-22",
+      "artist": "Honey B & The T Bones",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-10-06",
+      "artist": "Maustetytöt",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-10-07",
+      "artist": "Club For Five",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-10-13",
+      "artist": "Stam1na",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-10-20",
+      "artist": "Erja Lyytinen",
+      "sub": "20-vuotisjuhlakiertue",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-11-10",
+      "artist": "Gasellit",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-11-11",
+      "artist": "Samuli Putro",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-11-17",
+      "artist": "Kummeli",
+      "sub": "Ensimmäinen jäähyväiskiertue",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-11-18",
+      "artist": "Jonna Tervomaa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-11-25",
+      "artist": "Viikate",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-12-02",
+      "artist": "KUUMAA",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-12-03",
+      "artist": "KUUMAA",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-12-05",
+      "artist": "Minttu sekä Ville",
+      "sub": "Olaf Comedy Night",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2023-12-08",
+      "artist": "Illansuu",
+      "sub": "Joulu Illansuussa",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-02-03",
+      "artist": "Jarkko Martikainen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-02-10",
+      "artist": "Leavings-orkesteri solistinaan Timo Rautiainen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-03-01",
+      "artist": "Turmion Kätilöt",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-03-08",
+      "artist": "Jartse Tuominen, Doug Blair, Dave Lindholm",
+      "sub": "GTR-tour",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-03-16",
+      "artist": "Andrea Caré",
+      "sub": "Bella Italia",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-03-22",
+      "artist": "Ellinoora",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-03-30",
+      "artist": "pehmoaino",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-04-13",
+      "artist": "Anssi Kela",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-04-19",
+      "artist": "Diablo",
+      "sub": "Eternium 20 vuotta",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-04-26",
+      "artist": "Neljä Ruusua",
+      "sub": "Akustinen Unelma",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-05-10",
+      "artist": "Kaseva",
+      "sub": "”Eilen, tänään” – 50 vuotta",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-05-11",
+      "artist": "Sarof, Zerostreet & Decrowned",
+      "sub": "House of Metal",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-05-18",
+      "artist": "Steve 'n' Seagulls",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-05-24",
+      "artist": "Juha Tapio",
+      "sub": "Elämänviivat",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-05-25",
+      "artist": "Jaakko Laitinen & Väärä Raha",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-06-01",
+      "artist": "Kauko Röyhkä & Röyhkeät",
+      "sub": "soittaa Narttua",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-06-13",
+      "artist": "Coitus Int",
+      "sub": "50 Revival",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-06-14",
+      "artist": "Sir Elwoodin Hiljaiset Värit",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-06-28",
+      "artist": "Don Huonot",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-06-29",
+      "artist": "Suurlähettiläät",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-04",
+      "artist": "Battle Beast",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-12",
+      "artist": "Arppa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-13",
+      "artist": "Robin Packalen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-17",
+      "artist": "Metsatöll & Hiiekoda",
+      "sub": "Metsatöll 25 year anniversary tour",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-18",
+      "artist": "Maustetytöt",
+      "sub": "Kuolleet lehdet -elokuva",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-19",
+      "artist": "Darude, DJ Flea, DJ Matula & DJ Aerox",
+      "sub": "Sound of Olaf",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-20",
+      "artist": "Uniklubi",
+      "sub": "Rakkautta ja piikkilankaa 20 vuotta",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-07-27",
+      "artist": "Egotrippi",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-09-07",
+      "artist": "YUP",
+      "sub": "Instrumental",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-09-21",
+      "artist": "Ida Paul & Kalle Lindroth",
+      "sub": "Kahdestaan, vielä kerran -jäähyväiskiertue",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-10-05",
+      "artist": "Arttu Wiskari",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-10-11",
+      "artist": "Arppa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-10-18",
+      "artist": "Black Devils feat. Ile Kallio & Janne Louhivuori",
+      "sub": "Hurriganes Show",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-10-19",
+      "artist": "Antti Autio",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-10-25",
+      "artist": "Bloodred Hourglass, Balance Breach",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-10-26",
+      "artist": "Pekka Laine & Enchanted, Tinyhawk & Bizzarro",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-02",
+      "artist": "Ilta",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-07",
+      "artist": "Ismo Alanko",
+      "sub": "Yksin",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-08",
+      "artist": "Asa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-09",
+      "artist": "Kotiteollisuus",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-15",
+      "artist": "Mokoma",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-16",
+      "artist": "Lost Society, St. Aurora",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-22",
+      "artist": "BESS",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-23",
+      "artist": "Pariisin Kevät",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-29",
+      "artist": "Sara Siipola",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-11-30",
+      "artist": "Tuure Kilpeläinen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-12-05",
+      "artist": "Jannika B",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-12-07",
+      "artist": "Aston Kalmari",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-12-07",
+      "artist": "Hevisaurus",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-12-13",
+      "artist": "Turmion Kätilöt",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-12-14",
+      "artist": "Litku Klemetti",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2024-12-31",
+      "artist": "Eini",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-02-08",
+      "artist": "Maija Vilkkumaa",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-02-13",
+      "artist": "Marko Hietala",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-02-21",
+      "artist": "Mirella",
+      "sub": "kaksi keikkaa: ikärajaton ja K-18",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-02-28",
+      "artist": "Von Hertzen Brothers",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-07",
+      "artist": "ABREU",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-14",
+      "artist": "Happoradio",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-15",
+      "artist": "SANNI",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-21",
+      "artist": "Juha Tapio",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-27",
+      "artist": "Sami Hedberg",
+      "sub": "20v. -juhlakiertue",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-28",
+      "artist": "Stam1na",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-03-29",
+      "artist": "Dingo",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-04-11",
+      "artist": "Olaf Goes Psycho vol. 2",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-04-18",
+      "artist": "Mariska",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-04-19",
+      "artist": "Nelli Matula",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-05-16",
+      "artist": "Sointi Jazz Orchestra",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-05-24",
+      "artist": "Miljoonasade",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-05-30",
+      "artist": "Steve 'n' Seagulls",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-06-06",
+      "artist": "House of Olafin Kesähässäkkä",
+      "sub": "perjantai",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-06-07",
+      "artist": "House of Olafin Kesähässäkkä",
+      "sub": "lauantai",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-06-28",
+      "artist": "Turmion Kätilöt",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-07-11",
+      "artist": "Finntroll",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-07-18",
+      "artist": "Antti Autio",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-07-24",
+      "artist": "Battle Beast",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-08-15",
+      "artist": "Stratovarius",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-09-06",
+      "artist": "Huora + Aino & Hajonneet",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-09-27",
+      "artist": "Marko Hietala feat. Jonna Geagea + Leverage",
+      "sub": "Nylon Beat, Warmen, COB",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-01",
+      "artist": "Erja Lyytinen, Airi's",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-03",
+      "artist": "Ensiferum, Assemble The Chariots",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-04",
+      "artist": "Petri Nygård",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-10",
+      "artist": "Costee",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-17",
+      "artist": "Kotiteollisuus",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-18",
+      "artist": "emma & matilda",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-24",
+      "artist": "Tuure Kilpeläinen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-25",
+      "artist": "Pelle Miljoona",
+      "sub": "Pelle Miljoona 70",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-10-31",
+      "artist": "Black Devils feat. Ile Kallio & Janne Louhivuori",
+      "sub": "Hurriganes Show",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-11-01",
+      "artist": "Korpiklaani",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-11-14",
+      "artist": "Jaakko Kulta",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-11-15",
+      "artist": "Timo Rautiainen & Trio Niskalaukaus",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-11-21",
+      "artist": "Popeda",
+      "sub": "House of Olafin pikkujoulut",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-11-22",
+      "artist": "Kaseva",
+      "sub": "Kun Maailma Elää",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-11-29",
+      "artist": "BESS",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-12-05",
+      "artist": "Jukka Poika",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-12-12",
+      "artist": "Benjamin",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-12-13",
+      "artist": "Mouhous",
+      "sub": "10 v. juhlakiertue",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2025-12-31",
+      "artist": "Eini",
+      "sub": "Uudenvuoden bileet",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-02-07",
+      "artist": "Sonata Arctica, Royal Sorrow",
+      "sub": "30th Anniversary Tour",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-02-13",
+      "artist": "Vesta",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-02-14",
+      "artist": "Swallow The Sun + Besra",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-02-28",
+      "artist": "Scandinavian Music Group",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-07",
+      "artist": "The 69 Eyes",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-13",
+      "artist": "Olavi Uusivirta",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-14",
+      "artist": "Bloodred Hourglass",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-20",
+      "artist": "Warmen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-21",
+      "artist": "Anssi Kela",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-27",
+      "artist": "Pete Parkkonen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-03-28",
+      "artist": "...And Oceans + Aihos",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-04-05",
+      "artist": "Turmion Kätilöt",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-04-10",
+      "artist": "Ismo Alanko",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-04-11",
+      "artist": "Josen Pimeä Puoli",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-04-17",
+      "artist": "Olaf Goes Psycho vol. III",
+      "sub": "17.–18.4.",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-04-25",
+      "artist": "Stam1na",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-04-30",
+      "artist": "Robin Packalen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-05-08",
+      "artist": "Noora Louhimo",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-05-13",
+      "artist": "Steve 'n' Seagulls",
+      "sub": "The Dark Side Of The Moo Tour",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-05-15",
+      "artist": "Tarot",
+      "sub": "40th Anniversary Tour",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-05-16",
+      "artist": "Dingo",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-06-12",
+      "artist": "Egotrippi",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-02",
+      "artist": "Antti Autio",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-03",
+      "artist": "Vesterinen Yhtyeineen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-04",
+      "artist": "Suurlähettiläät",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-09",
+      "artist": "Samuli Putro",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-24",
+      "artist": "Leavings-orkesteri solistinaan Timo Rautiainen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-25",
+      "artist": "XL5",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-07-29",
+      "artist": "Cledos + Isaac Sene",
+      "sub": "Pyhän Olafin päivä",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-08-08",
+      "artist": "J. Karjalainen",
+      "sub": "",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-08-15",
+      "artist": "Asa, Inariveljet, Trees, Oopperajuhlat",
+      "sub": "Saimaa Folk",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-08-29",
+      "artist": "Lähiöbotox",
+      "sub": "Live at Olavinlinna -jatkoklubi",
+      "source": "tiketti-raportti"
+    },
+    {
+      "date": "2026-09-12",
+      "artist": "WÖYH!",
+      "sub": "WOOPPERA II",
+      "source": "tiketti-raportti"
+    },
     {
       "date": "2026-10-09",
       "artist": "helmi marleena",
