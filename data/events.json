@@ -1,43 +1,6 @@
 {
-  "updated": "2026-12-12 17:10",
+  "updated": "2026-12-13 00:49",
   "events": [
-    {
-      "id": "120778",
-      "source": "tiketti",
-      "date": "2026-12-12",
-      "name": "Julma Henri - P O L A R I S LIVE 2026",
-      "artist": "Julma Henri & Steen1",
-      "subtitle": "POLARIS LIVE 2026",
-      "price": "alk. 24,50 €",
-      "doors": "21:00",
-      "age": "K-18",
-      "status": "available",
-      "on_sale_since": "2026-09-07",
-      "genres": [
-        "Hiphop/Rap"
-      ],
-      "url": "https://www.tiketti.fi/julma-henri-house-of-olaf-savonlinna-lippuja/120778",
-      "image": "https://www.tiketti.fi/kuvat/EV120778_7_768x470_julma_henritiketti.jpg",
-      "venue": "House of Olaf",
-      "food": false,
-      "door_price": "27,50 €",
-      "showtime": "22:00",
-      "description_long": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen Suomeen ja siitä tähän päivään. Teoksessa henkilökohtainen muisti limittyy sukupolvikokemukseen. Keskiössä ovat mieheksi kasvaminen, omaan historiaan astuminen ja aiemmin tiedostamattoman liittäminen osaksi omaa tarinaa. Vuonna 2007 Al Qaida Finland -albumilla laajempaan tietoisuuteen noussut Julma Henri on rakentanut yli kaksikymmentä vuotta omaa, valtavirrasta riippumatonta maailmaansa suomalaisen underground rapin ytimessä. POLARIS LIVE tuo yli kaksikymmentävuotisen uran yhteen uuden albumin maailman kanssa.",
-      "description": "Julma Henrin vuosi huipentuu koko Suomen läpi kiertävään POLARIS LIVE 2026 -kiertueeseen. Kiertueella mukana ovat Steen1 ja VITUN ISO ROTSI. Tämän jälkeen Julma Henri vetäytyy keikkalavoilta määrittelemättömäksi ajaksi. Keväällä julkaistu POLARIS on aikamatka pohjoiseen, nousukaudesta laman jälkeiseen…",
-      "slug_pysyva": "julma-henri-2026-12-12",
-      "set_min": 120,
-      "acts": [
-        [
-          "Steen1",
-          "22:00"
-        ],
-        [
-          "Julma Henri",
-          "23:00"
-        ]
-      ],
-      "slug": "julma-henri-2026-12-12"
-    },
     {
       "id": "123355",
       "source": "tiketti",

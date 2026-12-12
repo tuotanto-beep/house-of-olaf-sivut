@@ -517,6 +517,11 @@ def main() -> int:
         nav += '<li><a href="#pikkujoulut">Pikkujoulut</a></li>'
     if 1115 <= today_md <= 1224:
         nav += '<li><a href="#lahja">Lahjakortit</a></li>'
+        # lahjakorttiosio näkyy jo HTML:ssä (hakukoneet ja hidas JS); sivun JS piilottaa sen kauden päätyttyä
+        page = page.replace('id="lahja" aria-label="Lahjakortti" hidden>', 'id="lahja" aria-label="Lahjakortti">')
+    if 1212 <= today_md <= 1224:  # joulukampanja: lahjakortti myös sivun otsikkoon
+        page = page.replace("<title>House of Olaf – Keikat Savonlinnan veturitalleilla</title>",
+                            "<title>Lahjakortti keikoille jouluksi | House of Olaf – Keikat Savonlinnassa</title>")
     page = page.replace("<!--__NAV_SEASON__-->", nav)
     (ROOT / "build").mkdir(exist_ok=True)
     (ROOT / "build" / "index.html").write_text(page, "utf-8")

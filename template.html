@@ -305,8 +305,31 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .gc-top span{font:800 .78rem/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:#ffd38a}
 .gc-name{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.02}
 .gc-foot{font-size:.78rem;color:#cdbca9;letter-spacing:.08em}
+.hero[hidden]{display:none}
+.gift.xmas.take{padding-top:clamp(108px,14vw,150px)}
+.gift.xmas.take .wrap{align-items:start}
+.gift.xmas.take .site-h1{color:#ffd2a8;text-shadow:none}
+.xmas-tonight{grid-column:1/-1;display:flex;align-items:center;gap:.6em;background:rgba(13,11,10,.55);border:1px solid rgba(255,220,190,.3);border-radius:12px;padding:.7rem 1rem;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;margin-bottom:-1rem}
+.xmas-tonight[hidden]{display:none}
+.xmas-tonight b{color:#ffd38a}
+.gift.xmas p.xmas-sub{font-size:1.12rem;color:#fff;margin:1rem 0 1.4rem}
+.gift.xmas p.xmas-pay{font-size:.82rem;color:#ffd2a8;margin:.7rem 0 0}
+.gift.xmas .xmas-facts{margin:1.2rem 0 0}
+.xmas-more{margin-top:.9rem;background:transparent;border:1px solid rgba(255,220,190,.5);color:#fff;font:800 .9rem/1 var(--body);border-radius:999px;padding:.8em 1.4em;min-height:44px;cursor:pointer}
+.xmas-more:hover{background:rgba(13,11,10,.4)}
+.xmas-more[hidden],.xmas-olav[hidden]{display:none}
+.gift-gig.more{display:none}#gift-ideas.all .gift-gig.more{display:flex}
+.xmas-olav{margin-top:2rem}
+.gift.xmas p.xmas-olav-note{font-size:.85rem;margin:-.4rem 0 .9rem;color:#ffd2a8}
+#gift-olav-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.olav-gift{display:flex;align-items:center;gap:.8rem;background:rgba(13,11,10,.45);border:1px solid rgba(255,220,190,.25);border-radius:12px;padding:.55rem .8rem .55rem .55rem;text-decoration:none}
+.olav-gift img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
+.olav-gift div{flex:1;min-width:0}
+.olav-gift span{display:block;font-weight:800;line-height:1.2}
+.olav-gift small{display:block;font-size:.8rem;color:#ffd2a8}
+.olav-gift em{margin-left:auto;font-style:normal;font-weight:800;font-size:.82rem;color:#ffd38a;white-space:nowrap}
 .xmas-gigs{grid-column:1/-1}
-.xmas-gigs h3{font:800 .8rem/1 var(--body);letter-spacing:.2em;color:#ffd38a;margin-bottom:.9rem}
+.xmas-gigs h3{font:800 .8rem/1.4 var(--body);letter-spacing:.2em;color:#ffd38a;margin-bottom:.9rem}
 #gift-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:1rem}
 .gift-gig{display:flex;flex-direction:column;background:rgba(13,11,10,.45);border:1px solid rgba(255,220,190,.25);border-radius:14px;overflow:hidden;text-decoration:none;transition:transform .25s,background .25s}
 .gift-gig:hover{transform:translateY(-3px);background:rgba(13,11,10,.65)}
@@ -510,29 +533,34 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
   </div>
 </section>
 
-<section class="gift xmas" id="lahja" hidden>
+<section class="gift xmas" id="lahja" aria-label="Lahjakortti" hidden>
   <div class="wrap">
+    <a class="xmas-tonight" id="xmas-tonight" href="#keikat" hidden></a>
     <div class="xmas-main">
       <p class="xmas-count" id="xmas-count"></p>
-      <h2>Anna lahjaksi keikkailta</h2>
-      <ul class="xmas-facts">
-        <li><b>Sähköpostiin PDF:nä</b> – sopii myös viime hetken lahjaksi</li>
-        <li><b>Voimassa 12 kuukautta</b>, voi käyttää myös osissa</li>
-        <li><b>Kaikkiin House of Olafin keikkoihin</b>, joita Tiketti myy</li>
-      </ul>
+      <h2 id="xmas-h">Anna lahjaksi keikkailta</h2>
+      <p class="xmas-sub">Lahjakortti käy kaikkiin House of Olafin keikkoihin, joita Tiketti myy – saaja valitsee itse keikan.</p>
       <div class="gift-cta">
-        <a class="btn btn-primary xmas-buy" data-place="gift" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&utm_medium=referral&utm_campaign=lahjakortti" target="_blank" rel="noopener">Osta lahjakortti
+        <a class="btn btn-primary xmas-buy" data-place="gift" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&amp;utm_medium=referral&amp;utm_campaign=lahjakortti-hero" target="_blank" rel="noopener"><span id="xmas-buy-t">Osta lahjakortti</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="xmas-alt" href="#lahjakeikat">tai valitse keikka lahjaksi ↓</a>
       </div>
-      <p class="gift-note">Lahjakortin voi tilata myös postitse lahjakuoressa tai noutaa R-kioskilta.</p>
+      <p class="xmas-pay">Ostat Tiketistä · maksu verkkopankilla, kortilla tai MobilePaylla</p>
+      <ul class="xmas-facts">
+        <li><b>Sähköpostiin PDF:nä</b> – ehtii vielä jouluaattona</li>
+        <li><b>Voimassa 12 kuukautta</b>, voi käyttää myös osissa</li>
+        <li class="xmas-post"><b>Myös postitse lahjakuoressa</b> tai noudettuna R-kioskilta</li>
+      </ul>
     </div>
-    <a class="giftcard" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&utm_medium=referral&utm_campaign=lahjakortti" target="_blank" rel="noopener" aria-label="Osta House of Olafin lahjakortti Tiketistä">
+    <a class="giftcard" href="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205?utm_source=houseofolaf&amp;utm_medium=referral&amp;utm_campaign=lahjakortti-kuva" target="_blank" rel="noopener" aria-label="Osta House of Olafin lahjakortti Tiketistä">
       <span class="gc-top"><img src="https://images.squarespace-cdn.com/content/v1/61dd6f715e2a5c5db0a3b169/b2a0dbce-c937-461b-8488-a9dde7f5d073/HofO_rough.png?format=300w" alt="" width="300" height="300"><span>Lahjakortti</span></span>
       <span class="gc-name">Keikkailta<br>House of Olafissa</span>
       <span class="gc-foot">Asemantie 19 · Savonlinna</span>
     </a>
-    <div class="xmas-gigs" id="lahjakeikat"><h3>Tai lippu lahjaksi</h3><div id="gift-ideas"></div></div>
+    <div class="xmas-gigs" id="lahjakeikat"><h3>Tai lippu tiettyyn keikkaan</h3><div id="gift-ideas"></div>
+      <button type="button" class="xmas-more" id="gift-more" hidden></button>
+      <div class="xmas-olav" id="gift-olav" hidden><h3>Kesälahjaksi: Live at Olavinlinna</h3><p class="xmas-olav-note">Liput Lippu.fi:stä – House of Olafin lahjakortti ei käy Olavinlinnan konsertteihin.</p><div id="gift-olav-list"></div></div>
+    </div>
   </div>
 </section>
 
@@ -772,6 +800,12 @@ const canBuy=e=>e.sale_open!==false;
 const pageOf=e=>e.slug?"/keikat/"+e.slug+"/":tix(e.url,"nimi");
 /* saman kalenteriviikon toinen keikka ("Myös tällä viikolla") */
 const pari=next&&club.find(e=>e!==next&&e.status!=="soldout"&&canBuy(e)&&e.date!==next.date&&weekStart(pd(e.date)).getTime()===weekStart(pd(next.date)).getTime()&&doorsAt(e)>new Date());
+/* joulukampanja: lahjakortti nousee etusivun kärkeen 12.12. – 25.12. klo 00.01.
+   Poikkeus: keikkapäivänä ennen ovia keikka pysyy kärjessä (lahjakortti heti sen alla). */
+const XY=now.getFullYear(),XMAS={from:new Date(XY,11,12),last:new Date(XY,11,21),eve:new Date(XY,11,24),to:new Date(XY,11,25,0,1)};
+const gigToday=club.find(e=>e.date===todayStr&&endAt(e)>now);
+const xmasTake=now>=XMAS.from&&now<XMAS.to&&!(gigToday&&gigToday.status!=="soldout"&&canBuy(gigToday)&&now<doorsAt(gigToday));
+const GIFT_URL="https://www.tiketti.fi/house-of-olaf-lahjakortti-tuotteet/83205";
 
 /* hero */
 const mini=(e,place)=>{const x=pd(e.date),st=STATUS[e.status];return `
@@ -833,7 +867,8 @@ function renderHero(){
   /* loppuunmyyty tänä iltana -> näytetään rehellisesti, etusivu esittelee seuraavan */
   const so=club.find(e=>e.date===todayStr&&e.status==="soldout"&&endAt(e)>n), sot=document.getElementById("sold-tonight");
   if(so&&so!==next){sot.hidden=false;sot.innerHTML=`<i class="pulse"></i>Tänä iltana ${esc(so.artist)} – loppuunmyyty`;}else sot.hidden=true;
-  /* alapalkki */
+  /* alapalkki (joulukampanjan aikana alapalkki myy lahjakorttia) */
+  if(xmasTake)return;
   const lab=document.getElementById("mbar-label");
   const labTxt={day:`Ennakko ${hms(d-n)}`,soon:`Ennakko ${hms(d-n)}`,doors:`Ovet auki · SHOWTIME ${mmss(startOf(next)-n)} päästä`,live:"Keikka käynnissä"}[ph]
     ||((daysTo(next)===1?"Huomenna · ":"Seuraava · ")+fmt(next.date));
@@ -851,7 +886,7 @@ if(next&&next.date===todayStr)setInterval(renderHero,1000);
 /* auki jätetty välilehti: ladataan sivu uudelleen seuraavalla rajalla (keskiyö, ovet, keikan loppu),
    jolloin listat, kortit ja burger-tarjous vastaavat aina oikeaa hetkeä */
 const boundary=(()=>{const n=Date.now(),mid=new Date(pd(todayStr).getTime()+864e5).getTime();
-  const ts=[mid];club.filter(e=>e.date===todayStr).forEach(e=>{ts.push(doorsAt(e).getTime(),endAt(e).getTime())});
+  const ts=[mid,XMAS.from.getTime(),XMAS.to.getTime()];club.filter(e=>e.date===todayStr).forEach(e=>{ts.push(doorsAt(e).getTime(),endAt(e).getTime())});
   return Math.min(...ts.filter(t=>t>n));})();
 if(isFinite(boundary)){setTimeout(()=>location.reload(),boundary-Date.now()+1500);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()>boundary)location.reload()});}
@@ -859,19 +894,50 @@ const upcoming=events.filter(e=>nextOk(next)(e)&&e!==pari&&doorsAt(e)>new Date()
 document.getElementById("hero-list").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-list")).join("");
 document.getElementById("hero-mini").innerHTML=upcoming.slice(0,3).map(e=>mini(e,"hero-mini")).join("");
 
-/* joululahjat ja pikkujoulut (marras–joulukuu) */
-const m=now.getMonth(), xmas=(m===10&&now.getDate()>=15)||(m===11&&now.getDate()<=24);
+/* joululahjat: lahjakorttiosio 15.11. – 25.12. klo 00.01, kärjessä 12.12. alkaen (xmasTake) */
+const xmas=(now.getMonth()===10&&now.getDate()>=15)||(now.getMonth()===11&&now<XMAS.to);
+const g=document.getElementById("lahja");g.hidden=!xmas;
 if(xmas){
-  const g=document.getElementById("lahja");g.hidden=false;
-  /* lahjaideat: kaikki joulun jälkeiset keikat (myös Olavinlinna) aikajärjestyksessä */
-  const ideas=events.filter(e=>e.date>`${now.getFullYear()}-12-24`&&e.status!=="soldout"&&canBuy(e));
-  document.getElementById("gift-ideas").innerHTML=ideas.map(e=>`<a class="gift-gig" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"gift-idea"))}" target="_blank" rel="noopener">${e.image?`<img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy">`:""}<span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.venue==="Olavinlinna"?" · Olavinlinna":""}${e.price?" · "+esc(e.price):""}</small><em>Osta lahjaksi →</em></a>`).join("");
-  if(!ideas.length)document.getElementById("lahjakeikat").remove();
-  /* jouluun jäljellä (rehellinen laskuri päivinä) */
-  const dx=Math.round((new Date(now.getFullYear(),11,24)-pd(todayStr))/864e5);
-  document.getElementById("xmas-count").textContent=dx>1?`Jouluaattoon ${dx} päivää`:dx===1?"Huomenna on jouluaatto":"Jouluaatto – lahjakortti sähköpostiin vielä tänään";
+  const eve=now>=XMAS.eve, late=now>=XMAS.last;
+  /* lahjaideat: joulun jälkeiset klubikeikat, kärjessä joulun vetonaulat, loput "Näytä kaikki" -napin takana */
+  const PICKS=["Miljoonasade","Kake Randelin","Mikko Kuustonen","Turmion Kätilöt","Stig","OLGA"];
+  const rank=e=>{const i=PICKS.findIndex(p=>e.artist.toLowerCase().startsWith(p.toLowerCase()));return i<0?99:i};
+  const ideas=club.filter(e=>e.date>`${XY}-12-24`&&e.status!=="soldout"&&canBuy(e));
+  const top=[...ideas.filter(e=>rank(e)<99).sort((a,b)=>rank(a)-rank(b)),...ideas.filter(e=>rank(e)===99)].slice(0,6);
+  const list=[...top,...ideas.filter(e=>!top.includes(e))];
+  const card=(e,i)=>`<a class="gift-gig${i>=6?" more":""}" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"lahjakeikka"))}" target="_blank" rel="noopener">${e.image?`<img src="${esc(e.image)}" alt="${esc(e.artist)}" loading="lazy">`:""}<span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small><em>Osta lahjaksi →</em></a>`;
+  const gi=document.getElementById("gift-ideas");gi.innerHTML=list.map(card).join("");
+  const more=document.getElementById("gift-more");
+  if(list.length>6){more.hidden=false;more.textContent=`Näytä kaikki ${list.length} keikkaa`;
+    more.onclick=()=>{gi.classList.add("all");more.remove()};}
+  /* Olavinlinna: liput Lippu.fi:stä, lahjakortti ei käy */
+  const og=olav.filter(e=>e.status!=="soldout"&&canBuy(e)&&e.url);
+  if(og.length){const ob=document.getElementById("gift-olav");ob.hidden=false;
+    ob.querySelector("h3").textContent+=" "+og[0].date.slice(0,4);
+    document.getElementById("gift-olav-list").innerHTML=og.map(e=>`<a class="olav-gift" data-keikka="${esc(e.artist)}" href="${esc(tix(e.url,"lahjakeikka-olavinlinna"))}" target="_blank" rel="noopener">${e.image?`<img src="${esc(e.image)}" alt="" loading="lazy">`:""}<div><span>${esc(e.artist)}</span><small>${fmt(e.date)}${e.price?" · "+esc(e.price):""}</small></div><em>Liput →</em></a>`).join("");}
+  if(!list.length&&!og.length)document.getElementById("lahjakeikat").remove();
+  else if(!list.length){gi.remove();document.querySelector("#lahjakeikat > h3").remove();}
+  /* jouluun jäljellä (rehellinen laskuri päivinä) ja viime hetken viestit */
+  const dx=Math.round((XMAS.eve-pd(todayStr))/864e5);
+  document.getElementById("xmas-count").textContent=dx>1?`Jouluaattoon ${dx} päivää`:dx===1?"Huomenna on jouluaatto":"Tänään on jouluaatto";
+  if(late)document.getElementById("xmas-h").textContent=eve?"Lahja vielä tänään":"Lahja, joka ehtii vielä";
+  if(eve){document.getElementById("xmas-buy-t").textContent="Osta lahjakortti sähköpostiin";document.querySelector(".xmas-post").remove();}
   document.querySelectorAll(".xmas-off").forEach(el=>el.remove());
   const nav=document.querySelector(".nav ul");if(!nav.querySelector('a[href="#lahja"]'))nav.insertAdjacentHTML("afterbegin",'<li><a href="#lahja">Lahjakortit</a></li>');
+  if(xmasTake){
+    /* lahjakortti etusivun kärkeen: osio heron paikalle, H1 mukana */
+    const main=document.querySelector("main"),hero=document.querySelector(".hero");
+    main.insertBefore(g,main.firstChild);hero.hidden=true;g.classList.add("take");
+    g.querySelector(".xmas-main").prepend(document.querySelector(".site-h1"));
+    const nb=document.querySelector(".nav-r .btn-primary");nb.textContent="Lahjakortti";nb.href=tix(GIFT_URL,"lahjakortti-nav");nb.target="_blank";nb.rel="noopener";
+    document.getElementById("mbar-label").textContent=eve?"Joululahja · ehtii vielä tänään":"Joululahja · ehtii vielä aattona";
+    document.getElementById("mbar-name").textContent="Lahjakortti keikkoihin";
+    const mb=document.getElementById("mbar-buy");mb.textContent="Osta lahjakortti";mb.href=tix(GIFT_URL,"lahjakortti-mbar");mb.target="_blank";mb.rel="noopener";
+    /* keikkailta: ohut rivi tämän illan keikasta ovien auettua */
+    const tn=document.getElementById("xmas-tonight"),ph=gigToday&&phaseOf(gigToday,now);
+    if(ph==="doors"||ph==="live"){tn.hidden=false;tn.href=pageOf(gigToday);
+      tn.innerHTML=`<i class="pulse"></i>Tänä iltana <b>${esc(gigToday.artist)}</b>`+(gigToday.status==="soldout"?" – loppuunmyyty":` · ovet auki · liput ovelta${gigToday.door_price?" "+esc(gigToday.door_price):""}, jos lippuja on jäljellä`);}
+  }
 }
 /* Pikkujoulut: nosto 20.8.–7.12. (sen jälkeen ei ehditä myymään), kausi 1.11.–15.12. (muuta tarvittaessa PJ-arvoja) */
 const PJ={promoFrom:820,promoTo:1207,seasonFrom:1101,seasonTo:1215};
@@ -956,7 +1022,7 @@ addEventListener("scroll",()=>{hdr.classList.toggle("scrolled",scrollY>40)},{pas
 /* alapalkki näkyviin, kun etusivun ostonappi on vieritetty pois näkyvistä */
 const heroBuy=document.getElementById("hero-buy");
 const mbIo=new IntersectionObserver(es=>{const off=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;mbar.classList.toggle("show",off);hdr.classList.toggle("has-mbar",off)});
-mbIo.observe(heroBuy);
+mbIo.observe(xmasTake?document.querySelector(".xmas-buy"):heroBuy);
 let io=null;
 function observe(){io=io||new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}}),{threshold:.12});
   document.querySelectorAll(".reveal:not(.in)").forEach(el=>io.observe(el))}
