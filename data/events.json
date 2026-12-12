@@ -1,32 +1,6 @@
 {
-  "updated": "2026-12-11 20:24",
+  "updated": "2026-12-12 07:42",
   "events": [
-    {
-      "id": "118360",
-      "source": "tiketti",
-      "date": "2026-12-11",
-      "name": "VIIVI - Herkkisten liiga",
-      "artist": "VIIVI",
-      "subtitle": "Herkkisten liiga",
-      "price": "alk. 32,50 €",
-      "doors": "20:00",
-      "age": "K-18",
-      "status": "available",
-      "on_sale_since": "2026-05-21",
-      "genres": [
-        "Pop"
-      ],
-      "url": "https://www.tiketti.fi/viivi-house-of-olaf-savonlinna-lippuja/118360",
-      "image": "https://www.tiketti.fi/kuvat/EV118360_7_768x470_.jpg",
-      "venue": "House of Olaf",
-      "food": true,
-      "door_price": "35 €",
-      "showtime": "21:00",
-      "description_long": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös UMK:ssa ihastuttanut VIIVI on raivannut tiensä suomalaisen pop-kentän kärkeen ja vakiinnuttanut paikkansa siellä. VIIVIn musiikin ytimessä on väkevä ja erottuva laulutulkinta, vahvan tarttumapinnan omaavat tekstit ja mahtipontiset kertosäkeet. Triplaplatinaa striimanneet hitit USA ja Lääke ovat tehneet VIIVIstä koko kansan tunteman artistin.",
-      "description": "Viime vuonna Vain elämää -ohjelmassa hurmannut VIIVI lähtee tulevana syksynä kattavalle Herkkisten Liiga -nimeä kantavalle klubikiertueelle ympäri Suomen. Keväällä 2026 lähes kauttaaltaan ennakkoon loppuunmyydyn konserttisalikiertueensa päättänyt artisti kiertää yli 15 paikkakuntaa syksyn aikana. Vuonna 2025 myös…",
-      "set_min": 75,
-      "slug": "viivi-2026-12-11"
-    },
     {
       "id": "120778",
       "source": "tiketti",
@@ -77,8 +51,8 @@
       "food": false,
       "door_price": "28 €",
       "showtime": "21:00",
-      "description_long": "BRYMIR SAAPUU SAVONLINNAN HOUSE OF OLAFIIN KEVÄÄLLÄ 2027Melodisen death metalin nopeimpiin, kauneimpiin ja raskaimpiin yhtyeisiin kuuluva Brymir suuntaa kattavalle Euroopan kiertueelle keväällä 2027, unohtamatta kuitenkaan kotimaisia fanejaan. Suomessa yhtye tekee muutaman headline-vedon keväällä 2027. Kiertue pysähtyy Savonlinnan House of Olafissa 6. päivä helmikuuta 2027. Illan avaa äärimmäisen tiukka blackened death metal -yhtye Omnivortex. Liput keikalle ovat myynnissä nyt! Mahtipontisista melodioista, hengästyttävän nopeista temmoista ja sopivan typerästä hölmöilystä tunnettu Brymir on palannut ryminällä keikkalavoille. Yhtyeen viides albumi “What We Leave Behind” ilmestyi 2. päivä lokakuuta 2026, täyttäen kaikki odotukset ja enemmänkin. Hanki liput ja hyppää mukaan Fish Pittiin!",
-      "description": "BRYMIR SAAPUU SAVONLINNAN HOUSE OF OLAFIIN KEVÄÄLLÄ 2027Melodisen death metalin nopeimpiin, kauneimpiin ja raskaimpiin yhtyeisiin kuuluva Brymir suuntaa kattavalle Euroopan kiertueelle keväällä 2027, unohtamatta kuitenkaan kotimaisia fanejaan. Suomessa yhtye tekee muutaman headline-vedon keväällä 2027. Kiertue…",
+      "description_long": "Melodisen death metalin nopeimpiin, kauneimpiin ja raskaimpiin yhtyeisiin kuuluva Brymir suuntaa kattavalle Euroopan kiertueelle keväällä 2027, unohtamatta kuitenkaan kotimaisia fanejaan. Suomessa yhtye tekee muutaman headline-vedon keväällä 2027. Kiertue pysähtyy Savonlinnan House of Olafissa 6. päivä helmikuuta 2027. Illan avaa äärimmäisen tiukka blackened death metal -yhtye Omnivortex. Liput keikalle ovat myynnissä nyt! Mahtipontisista melodioista, hengästyttävän nopeista temmoista ja sopivan typerästä hölmöilystä tunnettu Brymir on palannut ryminällä keikkalavoille. Yhtyeen viides albumi “What We Leave Behind” ilmestyi 2. päivä lokakuuta 2026, täyttäen kaikki odotukset ja enemmänkin. Hanki liput ja hyppää mukaan Fish Pittiin!",
+      "description": "Melodisen death metalin nopeimpiin, kauneimpiin ja raskaimpiin yhtyeisiin kuuluva Brymir suuntaa kattavalle Euroopan kiertueelle keväällä 2027, unohtamatta kuitenkaan kotimaisia fanejaan. Suomessa yhtye tekee muutaman headline-vedon keväällä 2027. Kiertue pysähtyy Savonlinnan House of Olafissa 6. päivä helmikuuta…",
       "slug_pysyva": "brymir-omnivortex-2027-02-06",
       "slug": "brymir-omnivortex-2027-02-06"
     },
