@@ -91,6 +91,15 @@ header.scrolled .logo img{height:52px}
 .nav .btn{padding:.8em 1.3em;font-size:.82rem;min-height:44px}
 @media(max-width:900px){.nav ul{display:none}}
 .nav-r{display:flex;align-items:center;gap:.8rem}
+/* mobiilivalikko (hampurilainen) */
+.menu-btn{display:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:rgba(13,11,10,.45);color:var(--paper);align-items:center;justify-content:center;cursor:pointer;padding:0}
+.menu-btn svg{width:22px;height:22px}
+.menu-btn .x,.menu-btn[aria-expanded="true"] .bars{display:none}.menu-btn[aria-expanded="true"] .x{display:block}
+@media(max-width:900px){.menu-btn{display:inline-flex}
+  .nav ul.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:rgba(13,11,10,.97);backdrop-filter:blur(14px);padding:.3rem 1.25rem 1.2rem;border-bottom:1px solid var(--line);max-height:calc(100svh - 80px);overflow:auto}
+  .nav ul.open a{display:block;padding:.95rem 0;font-size:.95rem;letter-spacing:.1em;border-bottom:1px solid var(--line);opacity:1}
+  .nav ul.open li:last-child a{border-bottom:0}
+  header.top.menu-open{background:rgba(13,11,10,.97)}}
 @media(max-width:1240px){.nav ul{gap:1.1rem}.nav ul a{font-size:.74rem;letter-spacing:.07em}.nav .logo img{height:56px}}
 @media(max-width:1060px){.nav ul{gap:.8rem}.nav ul a{font-size:.68rem;letter-spacing:.04em}}
 .lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .7em;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:800;font-size:.78rem;letter-spacing:.12em;opacity:.85}
@@ -502,7 +511,7 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
 <header class="top" id="top">
   <div class="wrap nav">
     <a class="logo" href="#" aria-label="House of Olaf home"><img src="https://houseofolaf.com/img/85e6a3976c06.png" alt="House of Olaf"></a>
-    <ul>
+    <ul id="menu">
 <li><a href="#lahja">Gift cards</a></li>
       <li><a href="#keikat">Gigs</a></li>
       <li><a href="#olavinlinna">Olavinlinna</a></li>
@@ -512,7 +521,8 @@ footer{background:#080706;border-top:1px solid var(--line);padding:70px 0 120px}
       <li><a href="#yhteys">Contact</a></li>
     </ul>
     <div class="nav-r"><a class="lang" href="/" hreflang="fi" lang="fi" aria-label="Suomeksi">FI</a>
-    <a class="btn btn-primary" href="#keikat">Tickets</a></div>
+    <a class="btn btn-primary" href="#keikat">Tickets</a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </div>
 </header>
 
@@ -1046,6 +1056,11 @@ document.getElementById("olav-dates").innerHTML=olav.map(e=>{const time=e.showti
     </div></article>`}).join("")||'<p class="lead">The 2027 programme will be announced soon.</p>';
 
 /* misc */
+{const mb=document.querySelector(".menu-btn"),ul=document.getElementById("menu"),top=document.getElementById("top");
+ const set=o=>{ul.classList.toggle("open",o);top.classList.toggle("menu-open",o);mb.setAttribute("aria-expanded",o)};
+ mb.addEventListener("click",()=>set(!ul.classList.contains("open")));
+ ul.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});}
 document.getElementById("year").textContent=now.getFullYear();
 const hdr=document.getElementById("top"),mbar=document.getElementById("mbar");
 addEventListener("scroll",()=>{hdr.classList.toggle("scrolled",scrollY>40)},{passive:true});

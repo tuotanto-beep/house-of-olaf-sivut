@@ -110,6 +110,7 @@ PAIRS = [
     ('`<i class="pulse"></i>Tänä iltana <b>', '`<i class="pulse"></i>Tonight <b>'),
     ('" – loppuunmyyty":` · ovet auki · liput ovelta', '" – sold out":` · doors open · tickets at the door'),
     ("Osta lahjaksi →", "Buy as a gift →"),
+    ('aria-label="Valikko"', 'aria-label="Menu"'),
     ("Osta lahjakortti", "Buy a gift card"),
     # --- keikat ---
     ("<h2>Tulevat keikat</h2>", "<h2>Upcoming gigs</h2>"),
