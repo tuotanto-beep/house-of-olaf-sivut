@@ -14,9 +14,7 @@
 <meta property="og:url" content="https://houseofolaf.com/keikat/kake-randelin-2027-03-27/">
 <meta property="og:image" content="https://www.tiketti.fi/kuvat/EV123310_7_768x470_5b225998407be727926296d6c5ccdadc4f7cd11379da3aca33ec9250cc372f7a_768x470.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/static/fonts/anton-latin-1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/fonts/fonts.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicEvent", "name": "Kake Randelin – House of Olaf, Savonlinna", "startDate": "2027-03-27T20:00:00+02:00", "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "location": {"@type": "Place", "name": "House of Olaf", "address": {"@type": "PostalAddress", "addressLocality": "Savonlinna", "addressCountry": "FI", "streetAddress": "Asemantie 19", "postalCode": "57100"}}, "performer": {"@type": "PerformingGroup", "name": "Kake Randelin"}, "organizer": {"@type": "Organization", "name": "House of Olaf", "url": "https://houseofolaf.com/"}, "url": "https://houseofolaf.com/keikat/kake-randelin-2027-03-27/", "image": ["https://www.tiketti.fi/kuvat/EV123310_7_768x470_5b225998407be727926296d6c5ccdadc4f7cd11379da3aca33ec9250cc372f7a_768x470.jpg"], "description": "Kirje kotiin, Avaa hakas, Nasta pimu, Tarja, Jannu huoleton, Pakko painaa pitkää päivää… Kake Randelin on koko kansan iskelmätähti, jonka hitit osaa ulkoa jo neljäs sukupolvi. Mäntyharjun oma poika on keikkaillut yli 40 vuotta ja on yhä yhtä pop kuin 80-luvulla.", "doorTime": "2027-03-27T20:00:00+02:00", "offers": {"@type": "Offer", "url": "https://www.tiketti.fi/kake-randelin-house-of-olaf-savonlinna-lippuja/123310", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "price": "32.50", "validFrom": "2026-12-11"}}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="beac1810-c4a1-45d8-910b-34c407eac9c3"></script>
 <script>
@@ -165,6 +163,7 @@ const ev=document.getElementById("ev"),D=ev.dataset,live=document.getElementById
   pulse=live.querySelector(".pulse"),mlab=document.getElementById("mlab"),saving=document.getElementById("saving");
 const at=t=>{const [y,m,d]=D.date.split("-").map(Number),x=new Date(y,m-1,d);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
 const tt=t=>(t||"").replace(":",".");
+const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+"h ":"")+(h||m?m+"min ":"")+s+"sek"};
 const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
@@ -179,10 +178,10 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
     if(D.sold){txt="Loppuunmyyty";hide(saving);show_(dl);dl.className="saving big";dl.textContent="Keikka on loppuunmyyty – ovelta ei myydä lippuja";
       if(n>=doors){hide($("cta"));show_($("nextgig"));if(mbar)mbar.style.display="none";}}
     else if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);show_(saving,dl);
-      dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+(D.price?" · ennakkoon "+D.price:"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
+      dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+esc(D.doorPrice)+(D.price?" · ennakkoon "+esc(D.price):"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
     else{txt=n<show?"Ovet ovat auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
       hide($("cta"),saving);show_(dl,$("nextgig"));if(mbar)mbar.style.display="none";
-      dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
+      dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+esc(D.doorPrice)+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
   }else if(D.sold){txt="Loppuunmyyty";hide(saving);}
   else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}
   else{const ws=x=>{const q=new Date(x);q.setDate(q.getDate()-((q.getDay()+6)%7));return q};

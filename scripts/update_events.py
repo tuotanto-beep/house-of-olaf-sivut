@@ -20,6 +20,7 @@ import html
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -29,6 +30,7 @@ import event_pages
 VENUE_ID = "2864"
 VENUE_URL = "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864"
 BASE = "https://www.tiketti.fi"
+TIKETTI_VENUE = "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864"
 SITE_URL = "https://houseofolaf.com/"
 TZ = ZoneInfo("Europe/Helsinki")
 ROOT = Path(__file__).resolve().parent.parent
@@ -250,6 +252,31 @@ def merge_olavinlinna(scraped: list, manual: list, previous: list) -> list:
     return list(by_date.values())
 
 
+# Tietoturva: vain tunnettujen palveluiden https-osoitteet kelpaavat lippu- ja kuvalinkeiksi
+# (estää esim. javascript:-linkit tai vieraat domainit, jos lähdesivu muuttuu tai murretaan).
+URL_HOSTS = ("tiketti.fi", "lippu.fi", "fullsteam.fi", "liveatolavinlinna.fi", "houseofolaf.com")
+IMG_HOSTS = ("tiketti.fi", "fullsteam.fi", "houseofolaf.com", "squarespace-cdn.com", "lippu.fi")
+
+
+def ok_url(u: str, hosts: tuple) -> bool:
+    try:
+        p = urllib.parse.urlparse(u or "")
+    except ValueError:
+        return False
+    h = (p.hostname or "").lower()
+    return p.scheme == "https" and any(h == d or h.endswith("." + d) for d in hosts)
+
+
+def sanitize_links(events: list) -> None:
+    for e in events:
+        if not ok_url(e.get("url", ""), URL_HOSTS):
+            print("Hylätty lippulinkki:", e.get("artist"), repr(e.get("url", ""))[:120])
+            e["url"] = LAO_DEFAULT_TICKETS if e.get("series") == "Live at Olavinlinna" else TIKETTI_VENUE
+        if e.get("image") and not ok_url(e["image"], IMG_HOSTS):
+            print("Hylätty kuva:", e.get("artist"), repr(e["image"])[:120])
+            e["image"] = ""
+
+
 def iso_start(e: dict) -> str:
     t = e.get("showtime") or e.get("doors")
     d = dt.date.fromisoformat(e["date"])
@@ -417,6 +444,15 @@ def apply_overrides(events: list) -> None:
 
 def main() -> int:
     events = fetch_tiketti()
+    # Tiketti vastasi, mutta lista on tyhjä -> todennäköisesti häiriö: ei tyhjennetä sivua keikoista
+    try:
+        old = json.loads((ROOT / "data" / "events.json").read_text("utf-8")).get("events", [])
+    except (OSError, ValueError):
+        old = []
+    today0 = dt.datetime.now(TZ).date().isoformat()
+    if not events and sum(1 for e in old if e.get("source") == "tiketti" and e.get("date", "") > today0) >= 3:
+        print("Tiketti palautti tyhjän keikkalistan – ei päivitetä (edelliset tiedot pysyvät).")
+        return 1
     # käsin lisätyt klubikeikat (data/club_manual.json), kunnes Tiketti julkaisee saman päivän keikan
     cm_path = ROOT / "data" / "club_manual.json"
     for m in (json.loads(cm_path.read_text("utf-8")) if cm_path.exists() else []):
@@ -461,6 +497,7 @@ def main() -> int:
         print(f"Keikkahistoriaan lisätty {added} keikkaa")
     apply_overrides(events)
     apply_artist_images(events)
+    sanitize_links(events)
     # Tiketti merkitsee keikan "loppuunmyydyksi", kun verkkomyynti päättyy ovien auetessa.
     # Keikkapäivänä ovien jälkeen pidetään siksi edellinen tila (ovelta myydään, jos lippuja on jäljellä).
     prev_status = {str(p.get("id")): p.get("status") for p in previous}
@@ -499,7 +536,7 @@ def main() -> int:
         json.dumps(payload, ensure_ascii=False, indent=2), "utf-8")
 
     def safe(obj):
-        return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+        return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")  # ei </script>- eikä <!---katkaisua
 
     analytics = analytics_snippet() + "\n" + pixel_snippet()
     lean = {"updated": stamp, "events": [{k: v for k, v in e.items() if k != "description_long"} for e in events]}

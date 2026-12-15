@@ -145,6 +145,7 @@ const ev=document.getElementById("ev"),D=ev.dataset,live=document.getElementById
   pulse=live.querySelector(".pulse"),mlab=document.getElementById("mlab"),saving=document.getElementById("saving");
 const at=t=>{const [y,m,d]=D.date.split("-").map(Number),x=new Date(y,m-1,d);const p=(t||"20:00").split(":");x.setHours(+p[0],+p[1]||0);return x};
 const tt=t=>(t||"").replace(":",".");
+const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+"h ":"")+(h||m?m+"min ":"")+s+"sek"};
 const rel=m=>m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
@@ -159,10 +160,10 @@ function state(){const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),
     if(D.sold){txt="Loppuunmyyty";hide(saving);show_(dl);dl.className="saving big";dl.textContent="Keikka on loppuunmyyty – ovelta ei myydä lippuja";
       if(n>=doors){hide($("cta"));show_($("nextgig"));if(mbar)mbar.style.display="none";}}
     else if(n<doors){txt="Aikaa ostaa ennakkolippu: "+hms(doors-n);show_(saving,dl);
-      dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+D.doorPrice+(D.price?" · ennakkoon "+D.price:"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
+      dl.innerHTML=(D.doorPrice?"<b style='color:var(--paper)'>Ovelta "+esc(D.doorPrice)+(D.price?" · ennakkoon "+esc(D.price):"")+"</b><br>":"")+"Ennakkomyynti päättyy, kun ovet aukeavat"+(D.doors?" klo "+tt(D.doors):"")+".";}
     else{txt=n<show?"Ovet ovat auki · SHOWTIME "+mmss(show-n)+" päästä":"Keikka käynnissä";
       hide($("cta"),saving);show_(dl,$("nextgig"));if(mbar)mbar.style.display="none";
-      dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+(D.doorPrice||"")+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
+      dl.className="saving big";dl.innerHTML="Liput ovelta <b>"+esc(D.doorPrice)+"</b><br><small style='font-family:var(--body);text-transform:none;font-size:.9rem'>jos lippuja on jäljellä · ennakkomyynti päättyi ovien auetessa</small>";}
   }else if(D.sold){txt="Loppuunmyyty";hide(saving);}
   else if(days===1){txt="Huomenna";const fl=document.querySelector("#food a");if(fl)fl.textContent="Burger-ateria 19,90 € – ennakkomyynti päättyy tänään klo 24";}
   else{const ws=x=>{const q=new Date(x);q.setDate(q.getDate()-((q.getDay()+6)%7));return q};
@@ -244,7 +245,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     buy_attr = ' aria-disabled="true"' if sold else ""
     food = (f'<a href="{a(tix(FOOD_URL, "keikkasivu-ruoka"))}" target="_blank" rel="noopener" data-keikka="{kk}">'
             f'Varaa burger-ateria 19,90 € ennakkoon</a>') if e.get("food") else ""
-    ld = json.dumps(json_ld_one, ensure_ascii=False).replace("</", "<\\/")
+    ld = json.dumps(json_ld_one, ensure_ascii=False).replace("<", "\\u003c")
     sub = f'<p class="sub">{a(e["subtitle"])}</p>' if e.get("subtitle") else ""
     status = f'<span class="status{" soldout" if sold else ""}">{a(st)}</span>' if st else ""
     if venue == "Olavinlinna":
@@ -272,9 +273,7 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{a(img)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/static/fonts/anton-latin-1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/fonts/fonts.css">
 <script type="application/ld+json">{ld}</script>
 {analytics}
 <style>{CSS}</style>

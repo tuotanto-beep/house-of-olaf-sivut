@@ -40,9 +40,7 @@ document.addEventListener("click",function(ev){var a=ev.target.closest("a[href]"
 #hoo-cb button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,236,225,.35);background:transparent;color:inherit;font:700 14px Archivo,system-ui,sans-serif;cursor:pointer}
 #hoo-cb button.y{background:#e8873a;border-color:#e8873a;color:#0d0b0a}</style>
 <link rel="preload" as="image" fetchpriority="high" href="https://houseofolaf.com/img/61bb4f57dccc.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&display=optional" rel="stylesheet">
+<link rel="preload" href="/static/fonts/anton-latin-1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/fonts/fonts.css">
 <style>
 :root{
   --ink:#0d0b0a; --ink-2:#17130f; --ink-3:#221b15;
@@ -871,7 +869,7 @@ function renderHero(){
   th.hidden=!next.image;if(next.image&&th.getAttribute("src")!==next.image){th.src=next.image;th.alt=next.artist;}
   const relTxt=daysTo(next)===1?"huomenna":daysTo(next)>1?`${daysTo(next)} päivän päästä`:"";
   document.getElementById("hero-meta").innerHTML=
-    (isToday?(ph!=="live"?`<span><b>${sched(next)}</b></span>`:""):`<span><b>${fmt(next.date)}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+
+    (isToday?(ph!=="live"?`<span><b>${esc(sched(next))}</b></span>`:""):`<span><b>${fmt(next.date)}</b>${relTxt?` <span class="rel">· ${relTxt}</span>`:""}</span>`)+
     (st?`<span style="color:var(--warn)">${st[1]}</span>`:"");
   const t=document.getElementById("tonight");t.hidden=false;
   const d=doorsAt(next),mins=Math.max(1,Math.round((d-n)/6e4));

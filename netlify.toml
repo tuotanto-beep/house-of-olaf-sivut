@@ -12,3 +12,17 @@
   for = "/img/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Tietoturvaotsakkeet kaikille sivuille (tietoturvatarkastus 14.12.2026).
+# CSP sallii vain sivulla oikeasti käytetyt ulkoiset lähteet: Umami-analytiikka,
+# Meta-pikseli (vain suostumuksella) sekä Tiketin/Lippu.fi:n ja Fullsteamin kuvat.
+# Jos sivulle lisätään uusi ulkoinen skripti tai upotus, lisää sen osoite tähän.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is https://connect.facebook.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://houseofolaf.com https://www.tiketti.fi https://tiketti.fi https://fullsteam.fi https://www.fullsteam.fi https://images.squarespace-cdn.com https://www.facebook.com; connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev https://www.facebook.com https://connect.facebook.net; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"

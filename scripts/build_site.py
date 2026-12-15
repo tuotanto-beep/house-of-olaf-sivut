@@ -156,8 +156,7 @@ def history_page(head_extra: str) -> str:
 <title>Keikkahistoria – House of Olaf, Savonlinna</title>
 <meta name="description" content="House of Olafissa Savonlinnan veturitalleilla esiintyneet artistit vuosittain.">
 <link rel="canonical" href="{SITE_URL}keikkahistoria/">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/static/fonts/anton-latin-1Ptgg87LROyAm3Kz-C8.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/fonts/fonts.css">
 {head_extra}
 <style>
 :root{{--ink:#0d0b0a;--paper:#f4ece1;--muted:#b5a898;--line:rgba(244,236,225,.14);--copper:#e8873a;--copper-hi:#ffb066}}
