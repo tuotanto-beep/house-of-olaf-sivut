@@ -457,6 +457,9 @@ def main() -> int:
     cm_path = ROOT / "data" / "club_manual.json"
     for m in (json.loads(cm_path.read_text("utf-8")) if cm_path.exists() else []):
         m = {k: v for k, v in m.items() if not k.startswith("_")}
+        # ajastettu julkaisu: keikka tulee sivuille vasta "publish_from"-hetkellä (Suomen aikaa, "YYYY-MM-DD HH:MM")
+        if m.pop("publish_from", "") > dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M"):
+            continue
         twin = [e for e in events if e["date"] == m["date"] and e.get("venue", "House of Olaf") == "House of Olaf"]
         if twin:
             twin[0].setdefault("slug_pysyva", event_pages.slugify(m))  # sama keikkasivun osoite säilyy
