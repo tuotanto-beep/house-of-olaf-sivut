@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **15.12.2026**: Ei korjattavaa. Ei uusia muutoksia sivuun tai keikkoihin; etusivu ja Turmion Kätilöiden keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **14.12.2026**: Ei korjattavaa. Ainoa muutos oli mobiilin hampurilaisvalikko (aria-tekstit Valikko/Menu kunnossa). Etusivu ja Miljoonasateen keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet (Pages pois käytöstä). houseofolaf.com vastaa 200.
 - **13.12.2026**: Ei korjattavaa. Tarkistettu joulukampanja (lahjakortti etusivun kärjessä, Olavinlinnan lahjarivi), uusi Keikkahistoria-sivu (207 keikkaa: nimet, välilyönnit, merkistö) ja Julma Henrin esiintyjäkohtainen aikataulu. Viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. Pages-julkaisu on poistettu käytöstä käsin 12.12. (ei ajoja klo 11.24 jälkeen). houseofolaf.com vastaa 200 (Netlify).
 - **12.12.2026**: Tiketin tekstin alusta poistettu isoilla kirjaimilla kirjoitettu, kiinni ensimmäiseen lauseeseen liimautunut mainosotsikko (Brymir: "…KEVÄÄLLÄ 2027Melodisen"; sääntö skriptiin). Uudet tekstit tarkistettu: Kake Randelin 27.3.2027, Jumppatytöt 28.8.2027, Tehosekoittimen esittely, Julma Henrin aikataulu. Viikonpäivät oikein. Actions: keikkahaut onnistuneet. Pages-julkaisu kaatui 11.12. viidesti samaan virheeseen, oikoluvun julkaisu onnistui. houseofolaf.com vastaa 200.
