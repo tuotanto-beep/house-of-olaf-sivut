@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 12:00",
+  "updated": "2026-12-16 14:38",
   "events": [
     {
       "id": "123355",
@@ -233,30 +233,29 @@
       "slug": "huora-lahiobotox-2027-04-02"
     },
     {
-      "id": "manual-2027-04-09",
-      "source": "manual",
+      "id": "123586",
+      "source": "tiketti",
       "date": "2027-04-09",
+      "name": "Crownshift",
       "artist": "Crownshift",
       "subtitle": "The Shadows We Buried Finland Tour 2027",
-      "price": "27,50 €",
-      "door_price": "32,50 €",
+      "price": "alk. 27,50 €",
       "doors": "20:00",
-      "showtime": "21:00",
-      "age": "",
+      "age": "K-18",
       "status": "available",
-      "food": false,
-      "on_sale_since": "2026-12-16",
+      "on_sale_since": "0000-00-00",
       "genres": [
-        "Metal"
+        "Metal/Heavy"
       ],
-      "venue": "House of Olaf",
-      "url": "https://www.tiketti.fi/house-of-olaf-savonlinna-paikka/2864",
+      "url": "https://www.tiketti.fi/crownshift-house-of-olaf-savonlinna-lippuja/123586",
       "image": "https://houseofolaf.com/static/keikat/crownshift-2027-04-09.jpg",
-      "notice": "Liput myynnissä pian!",
-      "notice_en": "Tickets on sale soon!",
-      "description": "Suomalaisen metallin kokeneet tekijät yhdistävät melodisen ja modernin teknisen metallin omaksi tunnistettavaksi soundikseen. Yhtyeen odotettu kakkosalbumi ”The Shadows We Buried” julkaistaan Nuclear Blastin kautta 29.1.2027. Albumi soi livenä täydellä voimalla keväällä 2027.",
+      "venue": "House of Olaf",
+      "food": false,
+      "door_price": "32,50 €",
+      "showtime": "21:00",
       "description_long": "Suomalaisen metallin kokeneet tekijät yhdistävät melodisen ja modernin teknisen metallin omaksi tunnistettavaksi soundikseen. Yhtyeen odotettu kakkosalbumi ”The Shadows We Buried” julkaistaan Nuclear Blastin kautta 29.1.2027. Albumi soi livenä täydellä voimalla keväällä 2027.\n\nCrownshift on nelihenkinen yhtye, jonka jäsenillä on vuosien kokemus kotimaisen metallin eturivistä, muun muassa Northerista, Children of Bodomista, Finntrollista ja Wintersunista. Bändin soundi rakentuu tarttuvien melodioiden ja tinkimättömän live-soiton varaan. Tekninen tarkkuus on kasvanut yhtyeen omaksi allekirjoitukseksi, joka erottuu selvästi muusta kotimaisesta kentästä.",
-      "sale_open": false,
+      "description": "Suomalaisen metallin kokeneet tekijät yhdistävät melodisen ja modernin teknisen metallin omaksi tunnistettavaksi soundikseen. Yhtyeen odotettu kakkosalbumi ”The Shadows We Buried” julkaistaan Nuclear Blastin kautta 29.1.2027. Albumi soi livenä täydellä voimalla keväällä 2027.",
+      "slug_pysyva": "crownshift-2027-04-09",
       "slug": "crownshift-2027-04-09"
     },
     {
