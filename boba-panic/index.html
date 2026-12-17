@@ -56,21 +56,101 @@
   // `limit`, so an endless run always gets harder.
   //
   // Target: a new player survives 30-60 s on the first try, an experienced
-  // one 2-3 minutes. These values were tuned with a simulated player (see
-  // CLAUDE.md): medians about 55 s and 150 s. Real play-testing comes next.
+  // one 2-3 minutes. These values were tuned with simulated players (see
+  // CLAUDE.md): medians about 57 s and 150 s. Real play-testing comes next.
   // =====================================================================
   const DIFFICULTY = {
     // Customer walking speed, in view units per second (a counter is 282 long).
-    customerSpeed: { start: 24, end: 80, seconds: 100, curve: 0.8, after: 0.3, limit: 160 },
+    customerSpeed: { start: 34, end: 44, seconds: 180, curve: 0.6, after: 0.25, limit: 120 },
     // Seconds between new customers.
-    spawnInterval: { start: 2.2, end: 0.65, seconds: 100, curve: 0.6, after: -0.004, limit: 0.25 },
-    // Cup sliding speed, in view units per second.
-    cupSpeed: { start: 320, end: 420, seconds: 150, curve: 1, after: 0, limit: 420 },
+    spawnInterval: { start: 1.3, end: 1.05, seconds: 180, curve: 0.6, after: -0.004, limit: 0.4 },
+    // Full cup sliding speed, in view units per second.
+    cupSpeed: { start: 300, end: 380, seconds: 150, curve: 1, after: 0, limit: 380 },
+    // Empty cups sliding back to the barista, in view units per second.
+    emptyCupSpeed: { start: 120, end: 150, seconds: 180, curve: 1, after: 0.2, limit: 220 },
+    emptyTeeter: 0.5,           // seconds an uncaught empty cup teeters on the edge before it falls
+    // Seconds a served customer drinks before the empty cup comes back.
+    drinkTime: { start: 1.4, end: 0.9, seconds: 180, curve: 1, after: 0, limit: 0.9 },
     firstSpawn: 0.8,            // seconds before the first customer
+
+    // Serving.
+    fillTime: 0.4,              // seconds of holding to fill a cup
+    wasteFrom: 0.25,            // let go before this share of the fill and it was only a tap: no cup wasted
+    walkBase: 0.08,             // seconds for the barista to change counter ...
+    walkPerCounter: 0.12,       // ... plus this for every counter passed
+    pushBack: 110,              // how far a served customer slides back toward the door
+    pushTime: 0.45,             // seconds that slide takes
+    doorBonus: 3,               // points (times the multiplier) for pushing a customer out
+
+    // Lives.
+    lives: 3,                   // lives at the start
+    maxLives: 5,                // the combo meter and golden customers never give more
+    lifeLostPause: 1.6,         // seconds of breather after losing a life (the clock stops)
+
+    // Toppings: keep holding after the cup is full to add layers, in this
+    // order: pearls, jelly, cream. Each layer served adds toppingMult to the
+    // combo multiplier, until the next miss.
+    toppingTime: 0.3,           // extra seconds of holding per layer
+    toppingMult: 0.5,
+    maxMult: 8,                 // the multiplier never goes higher
+    // Some customers ask for a topping in a speech bubble.
+    wantChance: 0.3,            // chance for each new customer
+    wantFrom: 8,                // seconds of play before anyone asks
+    wantPoints: 2,              // points times this when the cup's top layer is the one asked for
+    // Perfect pour: let go within this many seconds of the cup filling up
+    // (or of a topping layer finishing).
+    perfectWindow: 0.1,
+    perfectPoints: 1,           // extra points when a perfect cup is caught
+
+    // Combo meter: a full meter gives a life (up to maxLives), or points at maxLives.
+    // Any mistake (a lost life, a wasted cup) empties it.
+    meterSize: 40,
+    meterServe: 1,              // every serve
+    meterPerfect: 1,            // extra for a perfect pour
+    meterLayer: 0.5,            // extra for each topping layer
+    meterFullPoints: 10,
+
+    // Golden customers: rare, glowing, faster. Serving one gives a life or a power-up.
+    goldenChance: 0.05,         // chance for each new customer
+    goldenFrom: 20,             // seconds of play before the first can appear
+    goldenSpeed: 1.6,           // times the normal walking speed
+    goldenLifeChance: 0.4,      // chance of a life rather than a power-up (when below maxLives)
+
+    // Power-ups: kept in slots at the bottom, tapped to use.
+    powerSlots: 3,
+    powerWeights: { freeze: 1, fast: 1, double: 1 },   // relative chances
+    freezeTime: 3,              // seconds customers stand still (and nobody new comes in)
+    fastTime: 5,                // seconds cups fill instantly
+    doubleTime: 6,              // seconds every cup is sent twice
+    doubleDelay: 0.14,          // seconds between the two cups
+
+    // Pickups slide down a counter toward the barista. Catch one by standing
+    // at that counter's end when it arrives; a missed one falls off, no penalty.
+    pickupSpeed: 1.3,           // times the customer walking speed
+    pickupFrom: 30,             // seconds of play before the first
+    pickupEvery: 1,             // seconds between spawn rolls (at most one pickup on screen)
+    pickupChance: { start: 0.04, end: 0.12 },   // chance per roll, rising with the difficulty level
+    pickupWeights: { helper: 1, cat: 1, musician: 1, star: 1, magnet: 1, umbrella: 1, mystery: 1 },
+    helperTime: 8,              // a helper barista serves and catches empties on its counter
+    helperRate: 0.7,            // seconds between the helper's cups
+    catTime: 10,                // a cat catches every empty cup on its counter
+    musicianTime: 8,            // customers on the musician's counter walk slower
+    musicianSlow: 0.5,          // times their walking speed
+    starTime: 6,                // every pour counts as perfect
+    magnetTime: 6,              // coins and empty cups from any counter come to the barista
+    magnetPull: 1.6,            // times their sliding speed while pulled
+    mysterySpeedUp: 0.15,       // chance a mystery box is a speed-up instead of a pickup
+    speedUpTime: 4,             // seconds the speed-up lasts
+    speedUpMult: 1.5,           // times the customer walking speed
+
+    // Coins: tips left by customers pushed out of the door, sliding back like pickups.
+    coinChance: 0.5,
+    coinSpeed: 120,             // view units per second
+    coinPoints: 5,
 
     counterOrder: [1, 2, 3, 0], // the order counters open in (0 = top)
     startCounters: 2,           // counters open at the start
-    openAtScore: [10, 40],      // score that opens the 3rd and the 4th counter
+    openAtScore: [6, 25],       // score that opens the 3rd and the 4th counter
 
     impatientAt: 0.4,           // customers turn impatient in the last 40% of the counter
     worriedAt: 0.3,             // mascot mood by difficulty level (0 = start, 1 = end of
@@ -95,13 +175,22 @@
   const CUSTOMER_W = 40;     // width used for catching; heads are drawn a bit wider
   const CUP_W = 20;
   const MASCOT_X = 33;       // centre of the mascot's feet
+  const DOOR_X = COUNTER_END - CUSTOMER_W / 2;   // a customer pushed past this leaves
+  const LEAVE_SPEED = 150;   // customers leaving through the door
+  const FILL_X = BAR_X + 14; // where the cup being filled stands
 
   // Combo: every COMBO_STEP serves in a row raise the score multiplier by one.
   const COMBO_STEP = 5;
-  const MAX_MULT = 8;
+  const TOPPINGS = ['pearls', 'jelly', 'cream'];   // layers, in the order they go on
+  const POWERS = ['freeze', 'fast', 'double'];
+  const PICKUPS = ['helper', 'cat', 'musician', 'star', 'magnet', 'umbrella', 'mystery'];
+  // Timed effects of pickups (the umbrella waits for a fail instead).
+  const EFFECTS = ['helper', 'cat', 'musician', 'star', 'magnet', 'speedup'];
+  const TRAY_H = 54;         // bottom bar: combo meter and power-up slots
+  const SLOT = { w: 44, h: 40, gap: 6 };
 
   // Game feel.
-  const SERVED_TIME = 0.45;   // squash-and-stretch bounce, then shrink away
+  const SERVED_TIME = 0.45;   // squash-and-stretch bounce of a served customer
   const POPUP_TIME = 0.7;     // floating "+N" text
   const SLOWMO_SCALE = 0.2;   // time scale right after a fail
   const SLOWMO_HOLD = 0.35;   // real seconds held at SLOWMO_SCALE
@@ -122,7 +211,7 @@
   const BASS_HZ = 130.81;                      // C3
   // Two bars of eighth notes; numbers are semitones above BASS_HZ.
   const BASS_LINE = [0, null, null, 0, 7, null, 4, null, 0, null, null, 0, 5, null, 7, null];
-  const MUTE_BUTTON = { x: 228, y: 9, w: 48, h: 38 };
+  const MUTE_BUTTON = { x: 306, y: 9, w: 44, h: 38 };
 
   const BEST_KEY = 'boba-panic.best';
   const MUTED_KEY = 'boba-panic.muted';
@@ -392,13 +481,15 @@
 
   // A cup sliding down a counter. 32 x 42, anchored at the bottom centre.
   const CUP = { w: 32, h: 42, ax: 16, ay: 39 };
-  function cupSvg(tea) {
+  function cupSvg(tea, empty) {
     const cx = 16;
+    const pearls = empty ? [[-3, 34], [3, 33.5]] : [[-4, 33], [1, 35], [5, 32], [-1, 30]];
     return el('rect', Object.assign({ x: cx + 1, y: 2, width: 5, height: 16, rx: 2, fill: P.cream, transform: 'rotate(12 ' + (cx + 3.5) + ' 18)' }, stroke(2.4))) +
       el('path', Object.assign({ d: 'M' + (cx - 10) + ' 17 A10 9 0 0 1 ' + (cx + 10) + ' 17 Z', fill: P.cream }, stroke(2.6))) +
       line('M' + (cx - 6) + ' 14 Q' + (cx - 4) + ' 11 ' + (cx - 1) + ' 10', 1.8, '#fff') +
-      el('path', Object.assign({ d: 'M' + (cx - 10.5) + ' 19 L' + (cx + 10.5) + ' 19 L' + (cx + 8) + ' 36 Q' + cx + ' 39.5 ' + (cx - 8) + ' 36 Z', fill: P[tea] }, stroke(SW))) +
-      [[-4, 33], [1, 35], [5, 32], [-1, 30]].map(([x, y]) => el('circle', { cx: cx + x, cy: y, r: 1.9, fill: INK })).join('') +
+      el('path', Object.assign({ d: 'M' + (cx - 10.5) + ' 19 L' + (cx + 10.5) + ' 19 L' + (cx + 8) + ' 36 Q' + cx + ' 39.5 ' + (cx - 8) + ' 36 Z', fill: empty ? '#fff' : P[tea] }, stroke(SW))) +
+      (empty ? line('M' + (cx - 6) + ' 23 L' + (cx - 5) + ' 31', 1.8, C.track) : '') +
+      pearls.map(([x, y]) => el('circle', { cx: cx + x, cy: y, r: 1.9, fill: INK })).join('') +
       el('rect', Object.assign({ x: cx - 11.5, y: 15.5, width: 23, height: 5, rx: 2.5, fill: tea === 'berry' ? P.cream : P.berry }, stroke(2.4)));
   }
 
@@ -413,6 +504,93 @@
   // A sweat drop. 14 x 18, anchored at its centre.
   const DROP = { w: 14, h: 18, ax: 7, ay: 10 };
   const dropSvg = () => el('path', Object.assign({ d: 'M7 2.5 Q12 9.5 11.2 12 A4.6 4.6 0 1 1 2.8 12 Q2 9.5 7 2.5 Z', fill: MASCOT_EXTRA.sweat }, stroke(2.2)));
+
+  // Topping layers, drawn over a cup in the cup's own box.
+  const toppingSvg = {
+    pearls: () => [[-6, 27], [-1.5, 25.5], [3.5, 27.5], [7, 24.5], [-4, 23], [1.5, 22.5]]
+      .map(([x, y]) => el('circle', { cx: 16 + x, cy: y, r: 2.1, fill: INK })).join(''),
+    jelly: () => [[-7, 20.5, P.matcha], [-1.5, 22, P.berry], [4, 20.5, P.taro]]
+      .map(([x, y, c]) => el('rect', Object.assign({ x: 16 + x, y, width: 4.6, height: 4.6, rx: 1, fill: c }, stroke(1.4)))).join(''),
+    cream: () => el('path', Object.assign({ d: 'M5.5 16 Q3 11.5 7.5 10 Q8 5.5 13 6.5 Q16 2.5 19.5 6 Q24.5 5 24.5 10 Q29 11.5 26.5 16 Z', fill: '#fff' }, stroke(2.4))) +
+      line('M10 12 Q13 9.5 16 11', 1.6, C.track) + el('circle', Object.assign({ cx: 16, cy: 3.6, r: 2.6, fill: P.berry }, stroke(1.6))),
+  };
+
+  // A speech bubble asking for a topping. 34 x 32, anchored at the tail.
+  const BUBBLE = { w: 34, h: 32, ax: 7, ay: 30 };
+  function bubbleSvg(topping) {
+    const icon = {
+      pearls: [[11, 12], [17, 10.5], [23, 12], [14, 17], [20, 17]].map(([x, y]) => el('circle', { cx: x, cy: y, r: 2.6, fill: INK })).join(''),
+      jelly: [[9, 9, P.matcha], [18.5, 8, P.berry], [13.5, 15.5, P.taro]].map(([x, y, c]) => el('rect', Object.assign({ x, y, width: 7, height: 7, rx: 1.5, fill: c }, stroke(1.6)))).join(''),
+      cream: el('path', Object.assign({ d: 'M8 19 Q6 15 9.5 14 Q10 9.5 14.5 10.5 Q17 6.5 20.5 10 Q25 9.5 24.5 14 Q28 15 26 19 Z', fill: '#fff' }, stroke(1.8))) +
+        el('circle', Object.assign({ cx: 17, cy: 7, r: 2.4, fill: P.berry }, stroke(1.4))),
+    }[topping];
+    return el('path', Object.assign({ d: 'M8 24 Q2.5 24 2.5 18 L2.5 8 Q2.5 2.5 8 2.5 L26 2.5 Q31.5 2.5 31.5 8 L31.5 18 Q31.5 24 26 24 L15 24 L7 30 L9 24 Z', fill: '#fff' }, stroke(2.4))) + icon;
+  }
+
+  // Power-up icons. 36 x 36, anchored at the centre.
+  const ICON = { w: 36, h: 36, ax: 18, ay: 18 };
+  const POWER_COLOR = { freeze: MASCOT_EXTRA.sweat, fast: '#FFD34D', double: P.berry };
+  function powerSvg(power) {
+    const body = el('circle', Object.assign({ cx: 18, cy: 18, r: 15, fill: POWER_COLOR[power] }, stroke(2.6)));
+    if (power === 'freeze') {
+      return body + [0, 60, 120].map((a) => line('M18 8 L18 28 M14.5 10.5 L18 13 L21.5 10.5 M14.5 25.5 L18 23 L21.5 25.5', 2.2, '#fff')
+        .replace('<path', '<path transform="rotate(' + a + ' 18 18)"')).join('');
+    }
+    if (power === 'fast') {
+      return body + el('path', Object.assign({ d: 'M20 6.5 L11 20 L17.5 20 L15.5 29.5 L25 15.5 L18.5 15.5 Z', fill: '#fff' }, stroke(2)));
+    }
+    return body + el('rect', Object.assign({ x: 11.5, y: 7, width: 4.5, height: 20, rx: 2, fill: P.matcha, transform: 'rotate(-12 14 17)' }, stroke(1.8))) +
+      el('rect', Object.assign({ x: 20, y: 7, width: 4.5, height: 20, rx: 2, fill: MASCOT_EXTRA.straw, transform: 'rotate(12 22 17)' }, stroke(1.8)));
+  }
+
+  // Pickup icons, in the power-up icon box.
+  const PICKUP_COLOR = {
+    helper: P.matcha, cat: P.milk, musician: P.taro, star: '#FFD34D', magnet: P.berry,
+    umbrella: MASCOT_EXTRA.sweat, mystery: P.cream, speedup: '#FF7A59', coin: '#FFD34D',
+  };
+  function pickupSvg(kind) {
+    const disc = el('circle', Object.assign({ cx: 18, cy: 18, r: 15, fill: PICKUP_COLOR[kind] }, stroke(2.6)));
+    const glyph = {
+      // A tiny boba cup with a straw.
+      helper: el('path', Object.assign({ d: 'M11.5 15 L24.5 15 L22.5 27 Q18 29 13.5 27 Z', fill: P.cream }, stroke(2))) +
+        el('path', Object.assign({ d: 'M11 15 A7 5 0 0 1 25 15 Z', fill: MASCOT_EXTRA.lid }, stroke(2))) +
+        line('M19 10 L22 4', 2.4, INK) + [[15.5, 24], [19.5, 24.5]].map(([x, y]) => el('circle', { cx: x, cy: y, r: 1.4, fill: INK })).join(''),
+      // A cat face.
+      cat: el('path', Object.assign({ d: 'M9 14 L10.5 6.5 L15 11 Q18 10 21 11 L25.5 6.5 L27 14 Q28 25 18 26.5 Q8 25 9 14 Z', fill: '#fff' }, stroke(2))) +
+        el('circle', { cx: 14.5, cy: 17, r: 1.7, fill: INK }) + el('circle', { cx: 21.5, cy: 17, r: 1.7, fill: INK }) +
+        line('M16.5 21 Q18 22.5 19.5 21', 1.6, INK),
+      // A music note.
+      musician: el('ellipse', Object.assign({ cx: 13.5, cy: 24, rx: 4, ry: 3.2, fill: '#fff' }, stroke(2))) +
+        el('ellipse', Object.assign({ cx: 23, cy: 21.5, rx: 4, ry: 3.2, fill: '#fff' }, stroke(2))) +
+        el('path', Object.assign({ d: 'M17 24 L17 9 L27 7 L27 21.5', fill: 'none' }, stroke(2.4))),
+      // A star.
+      star: el('path', Object.assign({ d: 'M18 6.5 L21 14 L29 14.5 L22.8 19.5 L25 27.5 L18 23 L11 27.5 L13.2 19.5 L7 14.5 L15 14 Z', fill: '#fff' }, stroke(2))),
+      // A horseshoe magnet.
+      magnet: el('path', Object.assign({ d: 'M10.5 9 L15.5 9 L15.5 18 Q15.5 21.5 18 21.5 Q20.5 21.5 20.5 18 L20.5 9 L25.5 9 L25.5 18 Q25.5 27 18 27 Q10.5 27 10.5 18 Z', fill: '#fff' }, stroke(2))) +
+        line('M10.5 13 L15.5 13 M20.5 13 L25.5 13', 2, INK),
+      // An umbrella.
+      umbrella: el('path', Object.assign({ d: 'M6.5 18 Q7.5 8 18 8 Q28.5 8 29.5 18 Q27 16 24 18 Q21 16 18 18 Q15 16 12 18 Q9 16 6.5 18 Z', fill: '#fff' }, stroke(2))) +
+        line('M18 18 L18 26 Q18 29 15 28', 2.2, INK),
+      // A box with a question mark.
+      mystery: el('rect', Object.assign({ x: 9.5, y: 9.5, width: 17, height: 17, rx: 3, fill: P.taro }, stroke(2))) +
+        line('M15 15 Q15 12.5 18 12.5 Q21 12.5 21 15 Q21 17 18 18 L18 19.5', 2.2, '#fff') + el('circle', { cx: 18, cy: 23, r: 1.4, fill: '#fff' }),
+      // Two chevrons pointing at the barista.
+      speedup: line('M17 10 L10 18 L17 26 M26 10 L19 18 L26 26', 3, '#fff'),
+      // A coin with a shine.
+      coin: el('circle', { cx: 18, cy: 18, r: 9.5, fill: 'none', stroke: '#E0A800', 'stroke-width': 2 }) + line('M15 13 L15 23', 2.4, '#fff'),
+    }[kind];
+    return disc + glyph;
+  }
+
+  // The glow behind a golden customer. 90 x 90, anchored at the centre.
+  const GLOW = { w: 90, h: 90, ax: 45, ay: 45 };
+  const glowSvg = () => '<defs><radialGradient id="g"><stop offset="0.35" stop-color="#FFE27A" stop-opacity="0.95"/>' +
+    '<stop offset="1" stop-color="#FFD34D" stop-opacity="0"/></radialGradient></defs>' +
+    el('circle', { cx: 45, cy: 45, r: 45, fill: 'url(#g)' });
+
+  // Ice over a frozen customer, in the head's box.
+  const iceSvg = () => el('rect', { x: 4, y: 18, width: 60, height: 54, rx: 14, fill: '#CFEFFF', opacity: 0.5, stroke: MASCOT_EXTRA.sweat, 'stroke-width': 2.4 }) +
+    line('M14 28 L22 24 M15 36 L19 34', 2, '#fff');
 
   // ---------------------------------------------------------------------
   // Sprite cache: SVG -> image -> canvas raster at the current pixel scale.
@@ -476,6 +654,15 @@
     sprites.define('cup-' + tea, CUP, cupSvg(tea), P[tea]);
     sprites.define('puddle-' + tea, PUDDLE, puddleSvg(tea), P[tea]);
   }
+  sprites.define('cup-empty', CUP, cupSvg('milk', true), '#fff');
+  for (const t of TOPPINGS) {
+    sprites.define('top-' + t, CUP, toppingSvg[t](), t === 'cream' ? '#fff' : INK);
+    sprites.define('want-' + t, BUBBLE, bubbleSvg(t), '#fff');
+  }
+  for (const pw of POWERS) sprites.define('pw-' + pw, ICON, powerSvg(pw), POWER_COLOR[pw]);
+  sprites.define('glow', GLOW, glowSvg(), '#FFE27A');
+  for (const k of Object.keys(PICKUP_COLOR)) sprites.define('pk-' + k, ICON, pickupSvg(k), PICKUP_COLOR[k]);
+  sprites.define('ice', HEAD, iceSvg(), '#CFEFFF');
   sprites.define('drop', DROP, dropSvg(), MASCOT_EXTRA.sweat);
   sprites.define('mascot-puddle', MASCOT_PUDDLE, mascotPuddleSvg(), P.milk);
 
@@ -508,7 +695,7 @@
     canvas.height = Math.round(cssH * dpr);
     pxScale = canvas.width / VIEW_W;
     playTop = HUD_H + PLAY_PAD;
-    laneH = (viewH - playTop - PLAY_PAD) / LANES;
+    laneH = (viewH - playTop - PLAY_PAD - TRAY_H) / LANES;
     mascotScale = Math.round(Math.min(1, laneH / 140) * MASCOT_ART * 100) / 100;
     sprites.clear();
     warmSprites();
@@ -670,6 +857,45 @@
       } catch (e) { /* stay silent */ }
     }
 
+    // An empty cup caught by the barista.
+    function clink() {
+      if (!ready()) return;
+      try {
+        const t = ctx.currentTime;
+        blip(sfxBus, 'sine', t, 2093, 2093, 0.004, 0.18, 0.09);
+        blip(sfxBus, 'sine', t + 0.04, 2637, 2637, 0.004, 0.12, 0.12);
+      } catch (e) { /* stay silent */ }
+    }
+
+    // A topping layer lands: a small tick, higher for each layer.
+    function layer(n) {
+      if (!ready()) return;
+      try {
+        const hz = 880 * Math.pow(2, (4 * n) / 12);
+        blip(sfxBus, 'triangle', ctx.currentTime, hz * 0.8, hz, 0.02, 0.16, 0.07);
+      } catch (e) { /* stay silent */ }
+    }
+
+    // Perfect pour: a quick bright arpeggio.
+    function sparkle() {
+      if (!ready()) return;
+      try {
+        const t = ctx.currentTime;
+        [1046.5, 1318.5, 1568, 2093].forEach((hz, i) => blip(sfxBus, 'sine', t + i * 0.035, hz, hz, 0.004, 0.16, 0.16));
+      } catch (e) { /* stay silent */ }
+    }
+
+    // A life or a power-up gained, or a power-up used: a rising two-note chime.
+    function chime(up) {
+      if (!ready()) return;
+      try {
+        const t = ctx.currentTime;
+        const [a, b] = up ? [784, 1175] : [1175, 1568];
+        blip(sfxBus, 'triangle', t, a, a, 0.006, 0.28, 0.14);
+        blip(sfxBus, 'triangle', t + 0.09, b, b, 0.006, 0.28, 0.22);
+      } catch (e) { /* stay silent */ }
+    }
+
     function playStep(i, t) {
       const s = i % 8;
       if (s === 0 || s === 4) blip(beatBus, 'sine', t, 220, 55, 0.11, 0.8, 0.2);              // kick
@@ -735,7 +961,7 @@
     return {
       available: !!AudioCtx,
       isMuted: () => muted,
-      unlock, plop, splat, startBeat, stopBeat, tick, toggleMute,
+      unlock, plop, splat, clink, layer, sparkle, chime, startBeat, stopBeat, tick, toggleMute,
     };
   })();
 
@@ -743,15 +969,38 @@
   // Game state
   // ---------------------------------------------------------------------
   let state = 'title';   // 'title' | 'playing' | 'over'
-  let customers = [];    // { id, lane, x, animal, served, fade }  x = left edge
-  let cups = [];         // { lane, x, t }                         x = left edge
+  // Customers walk toward the barista ('walk'), slide back after catching a
+  // cup ('pushed'), stop to drink ('drink'), or leave through the door ('leave').
+  // A customer may want a topping (index into TOPPINGS) and may be golden.
+  let customers = [];    // { id, lane, x, animal, mode, t, want, golden, pushFrom, pushTo, pushT, drinkT }  x = left edge
+  // Full cups slide toward the customers; empty cups slide back to the barista.
+  // Bonus cups (double straw, helper) cost nothing when nobody catches them.
+  let cups = [];         // { id, lane, x, full, t, layers, perfect, bonus, teeter }  x = left edge
+  // Pickups and coins sliding toward the barista.
+  let items = [];        // { id, lane, x, kind, t }  x = centre; kind is a pickup, or 'coin'
+  // Timed pickup effects: seconds left, their full length, and the counter they work on.
+  const effects = {};
+  for (const k of EFFECTS) effects[k] = { t: 0, total: 1, lane: 0 };
+  let umbrella = false;  // blocks the next lost life
+  let umbrellaPop = 0;
+  let pickupTimer = 0;
+  let forceGolden = false;   // debug keys
+  let debugPower = 0;
+  let debugPickup = 0;
+  let helperTimer = 0;
   let particles = [];    // { x, y, vx, vy, g, life, max, size, color, drop }
-  let popups = [];       // { x, y, text, t, size }
+  let popups = [];       // { x, y, text, t, size, color }
   let score = 0;
   let combo = 0;         // serves in a row
+  let comboBonus = 0;    // multiplier earned with toppings since the last miss
+  let meter = 0;         // combo meter, 0..DIFFICULTY.meterSize
+  let lives = DIFFICULTY.lives;
+  let inventory = [];    // power-ups waiting in the slots
+  const powers = { freeze: 0, fast: 0, double: 0 };   // seconds left of each active power-up
+  const slotPop = new Array(DIFFICULTY.powerSlots).fill(0);
   let best = loadBest();
   let newBest = false;
-  let time = 0;          // seconds played this run
+  let time = 0;          // seconds of play this run; stops while a lost life is cleared
   let spawnTimer = 0;
   let nextId = 1;
   let openCount = DIFFICULTY.startCounters;
@@ -760,14 +1009,39 @@
   const closedShake = new Array(LANES).fill(0);
   let overT = 0;         // real seconds since game over
   let overReason = '';
-  let culprit = null;    // the customer that got through, or null for a lost cup
-  let spill = null;      // { x, y, tea, t } puddle left by the splashed cup
+  let culprit = null;    // the customer that got through, if that ended the run
+  let spill = null;      // { x, y, tea, t } puddle left by the last splash
+  let causeAt = null;    // { x, y } where the last life was lost, ringed on the game-over screen
+  let lastLoss = '';     // why the last life was lost
+  let wastedCount = 0;   // cups wasted this run
+  let oops = null;       // after losing a life (not the last): { t, cleared }
+  let failT = 9;         // real seconds since the last lost life, for the shake
   let scorePop = 0;      // 1 -> 0 pulses for the HUD
   let comboPop = 0;
   let multPop = 0;
+  let lifePop = 0;
+  let meterPop = 0;
+  let lifeGainT = 9;     // real seconds since a life was gained
   let clock = 0;         // real seconds since load, for idle animation
   const laneFlash = new Array(LANES).fill(0);
-  const mascot = { lane: DIFFICULTY.counterOrder[0], fromY: 0, hopT: 1, landT: 1, throwT: 1, dropT: 0 };
+
+  // The barista (the mascot) stands at the end of one counter at a time and
+  // can only fill and slide cups there.
+  const barista = {};
+  function resetBarista() {
+    const lane = DIFFICULTY.counterOrder[0];
+    Object.assign(barista, {
+      lane, pos: lane, from: lane,              // pos: where it is now, in counters (fractional while walking)
+      walking: false, walkT: 0, walkDur: 0,
+      held: false, heldLane: -1,                // a press being held, and on which counter
+      filling: false, fill: 0, fullT: 0,        // fill: 0..1
+      layers: 0, layerFill: 0,                  // toppings on the cup, and progress of the next one
+      stageT: 9,                                // seconds since the cup filled or the last layer landed
+      pending: [],                              // second cups of a double straw: { lane, t, layers }
+      throwT: 1, landT: 1, dropT: 0,
+    });
+  }
+  resetBarista();
 
   function loadBest() {
     try {
@@ -804,6 +1078,21 @@
     popups = [];
     score = 0;
     combo = 0;
+    comboBonus = 0;
+    meter = 0;
+    wastedCount = 0;
+    lives = DIFFICULTY.lives;
+    inventory = [];
+    for (const k of POWERS) powers[k] = 0;
+    items = [];
+    for (const k of EFFECTS) effects[k].t = 0;
+    umbrella = false;
+    umbrellaPop = 0;
+    pickupTimer = DIFFICULTY.pickupEvery;
+    helperTimer = 0;
+    slotPop.fill(0);
+    lifeGainT = 9;
+    meterPop = 0;
     newBest = false;
     time = 0;
     spawnTimer = DIFFICULTY.firstSpawn;
@@ -811,12 +1100,16 @@
     overReason = '';
     culprit = null;
     spill = null;
-    scorePop = comboPop = multPop = 0;
+    causeAt = null;
+    lastLoss = '';
+    oops = null;
+    failT = 9;
+    scorePop = comboPop = multPop = lifePop = 0;
     laneFlash.fill(0);
     closedShake.fill(0);
     openT.fill(9);
     setOpenCount(DIFFICULTY.startCounters);
-    Object.assign(mascot, { lane: DIFFICULTY.counterOrder[0], hopT: 1, landT: 1, throwT: 1 });
+    resetBarista();
     buzz(0);   // cut a fail vibration that is still running
     sound.startBeat();
   }
@@ -830,17 +1123,22 @@
   const customerSpeed = () => ramp(DIFFICULTY.customerSpeed, time);
   const spawnInterval = () => ramp(DIFFICULTY.spawnInterval, time);
   const cupSpeed = () => ramp(DIFFICULTY.cupSpeed, time);
+  const emptyCupSpeed = () => ramp(DIFFICULTY.emptyCupSpeed, time);
+  const drinkTime = () => ramp(DIFFICULTY.drinkTime, time);
   // 0 at the start, 1 once the customer speed has reached its end value.
   const level = () => {
     const r = DIFFICULTY.customerSpeed;
     return clamp01((customerSpeed() - r.start) / (r.end - r.start));
   };
-  const multiplier = () => Math.min(MAX_MULT, 1 + Math.floor(combo / COMBO_STEP));
+  const multiplier = () => Math.min(DIFFICULTY.maxMult, 1 + Math.floor(combo / COMBO_STEP) + comboBonus);
+  const fmtMult = (m) => (Number.isInteger(m) ? String(m) : m.toFixed(1));
   const nextOpenScore = () => (openCount < LANES ? DIFFICULTY.openAtScore[openCount - DIFFICULTY.startCounters] : null);
+  const walkDuration = (from, to) => DIFFICULTY.walkBase + DIFFICULTY.walkPerCounter * Math.abs(to - from);
 
   function mood() {
     if (state === 'over') return 'over';
     if (state !== 'playing') return 'calm';
+    if (oops && oops.t < 0.9) return 'panic';
     const l = level();
     if (l >= DIFFICULTY.panicAt) return 'panic';
     if (l >= DIFFICULTY.worriedAt) return 'worried';
@@ -848,38 +1146,157 @@
   }
 
   function spawnCustomer() {
-    // Only open counters, and never on top of someone still at the entrance.
+    // Only open counters, and never on top of someone still at the door.
     const free = [];
     for (let i = 0; i < LANES; i++) {
       if (!isOpen[i]) continue;
-      const blocked = customers.some((c) => c.lane === i && !c.served && c.x > VIEW_W - CUSTOMER_W - 12);
+      const blocked = customers.some((c) => c.lane === i && c.mode !== 'leave' && c.x > VIEW_W - CUSTOMER_W - 12);
       if (!blocked) free.push(i);
     }
     if (!free.length) return false;
     const lane = free[Math.floor(Math.random() * free.length)];
-    customers.push({ id: nextId++, lane, x: VIEW_W + 4, animal: Math.floor(Math.random() * ANIMAL_NAMES.length), served: false, fade: 0 });
+    const D = DIFFICULTY;
+    const golden = forceGolden || (time >= D.goldenFrom && Math.random() < D.goldenChance && !customers.some((c) => c.golden));
+    forceGolden = false;
+    const want = !golden && time >= D.wantFrom && Math.random() < D.wantChance ? Math.floor(Math.random() * TOPPINGS.length) : null;
+    customers.push({ id: nextId++, lane, x: VIEW_W + 4, animal: Math.floor(Math.random() * ANIMAL_NAMES.length), mode: 'walk', t: 0, want, golden });
     return true;
   }
 
-  function mascotFootY(lane) {
-    return counterY(lane) + COUNTER_H;
+  function mascotFootY(lanePos) {
+    return counterY(lanePos) + COUNTER_H;   // works between counters too: lanes are evenly spaced
   }
 
-  function throwCup(lane) {
+  const baristaAt = (lane) => !barista.walking && barista.lane === lane;
+
+  // ---------------------------------------------------------------------
+  // Barista actions
+  // ---------------------------------------------------------------------
+  // A press on a counter: walk there if the barista is elsewhere. Holding the
+  // press at the barista's counter fills a cup (see updateBarista).
+  function press(lane) {
+    barista.held = true;
+    barista.heldLane = lane;
     if (!isOpen[lane]) {
       closedShake[lane] = 1;
       return;
     }
-    cups.push({ lane, x: BAR_X, t: 0 });
-    laneFlash[lane] = 1;
-    if (lane !== mascot.lane) {
-      mascot.fromY = mascotDrawY();
-      mascot.lane = lane;
-      mascot.hopT = 0;
-    }
-    mascot.throwT = 0;
+    walkTo(lane);
   }
 
+  function walkTo(lane) {
+    if (barista.lane === lane) return;
+    if (barista.filling) wasteCup();   // the cup cannot come along
+    barista.from = barista.pos;
+    barista.lane = lane;
+    barista.walking = true;
+    barista.walkT = 0;
+    barista.walkDur = walkDuration(barista.pos, lane);
+  }
+
+  // Letting go slides a full cup (with any toppings); letting go too early
+  // wastes it. Letting go right as the cup fills (or a layer lands) is perfect.
+  function release() {
+    const b = barista;
+    b.held = false;
+    if (!b.filling) return;
+    if (b.fill < DIFFICULTY.wasteFrom) {
+      b.filling = false;   // just a tap
+      b.fill = 0;
+      return;
+    }
+    if (b.fill < 1) {
+      wasteCup();
+      return;
+    }
+    slideCup(b.layers, b.stageT <= DIFFICULTY.perfectWindow || effects.star.t > 0);
+  }
+
+  function slideCup(layers, perfect) {
+    const b = barista;
+    const lane = b.lane;
+    cups.push({ id: nextId++, lane, x: BAR_X, full: true, t: 0, layers, perfect });
+    if (powers.double > 0) b.pending.push({ lane, t: DIFFICULTY.doubleDelay, layers });
+    laneFlash[lane] = 1;
+    b.filling = false;
+    b.fill = 0;
+    b.layers = 0;
+    b.layerFill = 0;
+    b.throwT = 0;
+    if (perfect) {
+      sound.sparkle();
+      const y = counterY(lane) - 14;
+      popups.push({ x: BAR_X + 46, y: y - 22, text: 'PERFECT!', t: 0, size: 16, color: '#FFC21A' });
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const life = rand(0.3, 0.5);
+        particles.push({ x: FILL_X, y, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, g: 0, life, max: life, size: 3, color: i % 2 ? '#fff' : '#FFD34D' });
+      }
+    }
+  }
+
+  function wasteCup() {
+    const lane = barista.lane;
+    const y = counterY(lane) - 10;
+    barista.filling = false;
+    barista.fill = 0;
+    barista.layers = 0;
+    barista.layerFill = 0;
+    wastedCount++;
+    breakCombo();   // a wasted cup is a mistake
+    popups.push({ x: BAR_X + 34, y: y - 26, text: 'WASTED', t: 0, size: 15 });
+    for (let i = 0; i < 9; i++) {
+      const life = rand(0.3, 0.6);
+      particles.push({ x: BAR_X + 10, y, vx: rand(-60, 90), vy: -rand(40, 160), g: 600, life, max: life, size: rand(2, 4), color: P[TEAS[lane]] });
+    }
+  }
+
+  function updateBarista(dt) {
+    const b = barista;
+    if (b.walking) {
+      b.walkT = Math.min(1, b.walkT + dt / b.walkDur);
+      b.pos = b.from + (b.lane - b.from) * smooth(b.walkT);
+      if (b.walkT >= 1) {
+        b.walking = false;
+        b.pos = b.lane;
+        b.landT = 0;
+      }
+    }
+    // Holding at the counter the barista stands at starts a cup.
+    if (b.held && !b.filling && !b.walking && b.heldLane === b.lane && isOpen[b.lane] && !oops && state === 'playing') {
+      b.filling = true;
+      b.fill = 0;
+    }
+    if (b.filling) {
+      if (b.fill < 1) {
+        b.fill = powers.fast > 0 ? 1 : Math.min(1, b.fill + dt / DIFFICULTY.fillTime);
+        if (b.fill >= 1) {
+          b.fullT = 0;
+          b.stageT = 0;
+          buzz(8);
+        }
+      } else if (b.layers < TOPPINGS.length) {
+        // Still holding a full cup: toppings go on, one layer at a time.
+        b.layerFill += dt / DIFFICULTY.toppingTime;
+        if (b.layerFill >= 1) {
+          b.layers++;
+          b.layerFill = 0;
+          b.fullT = 0;
+          b.stageT = 0;
+          sound.layer(b.layers);
+          buzz(6);
+        }
+      }
+    }
+    b.stageT += dt;
+    b.fullT += dt;
+    b.throwT = Math.min(1, b.throwT + dt / 0.16);
+    b.landT = Math.min(1, b.landT + dt / 0.14);
+  }
+
+  // ---------------------------------------------------------------------
+  // Serving, the door, returning cups, lives
+  // ---------------------------------------------------------------------
   function openNextCounter() {
     const lane = DIFFICULTY.counterOrder[openCount];
     setOpenCount(openCount + 1);
@@ -896,20 +1313,39 @@
     }
   }
 
-  function serve(c) {
-    const mult = multiplier();
+  function openCounters() {
+    while (nextOpenScore() !== null && score >= nextOpenScore()) openNextCounter();
+  }
+
+  // A walking customer caught a full cup: points, then they slide back
+  // toward the door while they drink.
+  function serve(c, cup) {
+    const D = DIFFICULTY;
+    const before = multiplier();
     sound.plop(combo);   // pitch follows the combo, so a miss resets it too
-    score += mult;
+    comboBonus += cup.layers * D.toppingMult;   // toppings raise the multiplier from this serve on
+    const mult = multiplier();
+    const wished = c.want !== null && c.want !== undefined && cup.layers === c.want + 1;
+    let points = mult + (cup.perfect ? D.perfectPoints : 0);
+    if (wished) points *= D.wantPoints;
+    points = Math.round(points);
+    score += points;
     combo++;
     scorePop = comboPop = 1;
-    if (multiplier() > mult) multPop = 1;
+    if (multiplier() > before) multPop = 1;
+    if (wished) popups.push({ x: c.x + CUSTOMER_W / 2 + 26, y: counterY(c.lane) - 76, text: '\u00d7' + D.wantPoints + ' WISH!', t: 0, size: 14, color: P.taro });
+    c.want = null;
+    addMeter(D.meterServe + (cup.perfect ? D.meterPerfect : 0) + cup.layers * D.meterLayer);
 
-    c.served = true;
-    c.fade = SERVED_TIME;
+    c.mode = 'pushed';
+    c.t = 0;
+    c.pushFrom = c.x;
+    c.pushTo = c.x + DIFFICULTY.pushBack;
+    c.pushT = 0;
 
     const x = c.x + CUSTOMER_W / 2;
     const y = counterY(c.lane);
-    popups.push({ x, y: y - 62, text: '+' + mult, t: 0, size: 20 });
+    popups.push({ x, y: y - 62, text: '+' + points, t: 0, size: 20 });
     const tea = P[TEAS[c.lane]];
     for (let i = 0; i < 12; i++) {
       const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05);   // upward fan
@@ -922,8 +1358,238 @@
       });
     }
     buzz(SERVE_BUZZ);
+    if (c.golden) {
+      goldenReward(c);
+      c.mode = 'leave';   // golden customers leave right away, happy
+      c.t = 0;
+    }
+    openCounters();
+  }
 
-    while (nextOpenScore() !== null && score >= nextOpenScore()) openNextCounter();
+  // Any mistake: the combo, the topping bonus and the meter start over.
+  function breakCombo() {
+    combo = 0;
+    comboBonus = 0;
+    comboPop = 1;
+    if (meter > 0) meterPop = 1;
+    meter = 0;
+  }
+
+  function addMeter(n) {
+    const D = DIFFICULTY;
+    meter += n;
+    meterPop = 1;
+    if (meter < D.meterSize) return;
+    meter = 0;
+    if (!gainLife()) {
+      score += D.meterFullPoints;
+      scorePop = 1;
+      popups.push({ x: VIEW_W / 2, y: viewH - TRAY_H - 20, text: 'METER +' + D.meterFullPoints, t: 0, size: 18, color: P.matcha });
+    }
+  }
+
+  function gainLife() {
+    if (lives >= DIFFICULTY.maxLives) return false;
+    lives++;
+    lifeGainT = 0;
+    sound.chime(true);
+    buzz([20, 40, 20]);
+    popups.push({ x: 240, y: HUD_H + 26, text: '+1 LIFE', t: 0, size: 18, color: P.berry });
+    return true;
+  }
+
+  function pickPower() {
+    const w = DIFFICULTY.powerWeights;
+    let r = Math.random() * POWERS.reduce((sum, k) => sum + (w[k] || 0), 0);
+    for (const k of POWERS) {
+      r -= w[k] || 0;
+      if (r < 0) return k;
+    }
+    return POWERS[0];
+  }
+
+  function gainPower(power) {
+    if (inventory.length >= DIFFICULTY.powerSlots) return false;
+    inventory.push(power);
+    slotPop[inventory.length - 1] = 1;
+    sound.chime(true);
+    popups.push({ x: VIEW_W / 2, y: viewH - TRAY_H - 20, text: { freeze: 'FREEZE!', fast: 'FAST POUR!', double: 'DOUBLE STRAW!' }[power], t: 0, size: 18, color: '#FFC21A' });
+    return true;
+  }
+
+  // A golden customer gives a life or a random power-up (whichever fits).
+  function goldenReward(c) {
+    for (let i = 0; i < 14; i++) {
+      const life = rand(0.5, 0.9);
+      particles.push({ x: c.x + CUSTOMER_W / 2, y: counterY(c.lane) - 30, vx: rand(-150, 150), vy: -rand(80, 260), g: 380, life, max: life, size: rand(3, 5), color: i % 2 ? '#FFD34D' : '#fff' });
+    }
+    const wantLife = Math.random() < DIFFICULTY.goldenLifeChance;
+    if (wantLife && gainLife()) return;
+    if (gainPower(pickPower())) return;
+    gainLife();
+  }
+
+  // Tap a slot to use its power-up. Using one never moves the barista.
+  function usePower(slot) {
+    const power = inventory[slot];
+    if (!power || state !== 'playing') return;
+    inventory.splice(slot, 1);
+    slotPop.fill(0);
+    powers[power] = { freeze: DIFFICULTY.freezeTime, fast: DIFFICULTY.fastTime, double: DIFFICULTY.doubleTime }[power];
+    sound.chime(false);
+    buzz(12);
+    if (power === 'freeze') {
+      for (const c of customers) {
+        if (c.mode !== 'walk') continue;
+        for (let i = 0; i < 5; i++) {
+          const life = rand(0.4, 0.7);
+          particles.push({ x: c.x + CUSTOMER_W / 2, y: counterY(c.lane) - 30, vx: rand(-60, 60), vy: -rand(20, 90), g: 120, life, max: life, size: rand(2.5, 4), color: '#fff' });
+        }
+      }
+    }
+  }
+
+  // Pushed out of the door: they leave happy, and that is worth a bonus.
+  function leaveHappily(c) {
+    c.mode = 'leave';
+    c.t = 0;
+    const bonus = Math.round(DIFFICULTY.doorBonus * multiplier());
+    score += bonus;
+    scorePop = 1;
+    popups.push({ x: Math.min(c.x + CUSTOMER_W / 2, COUNTER_END - 40), y: counterY(c.lane) - 64, text: 'BYE! +' + bonus, t: 0, size: 18, color: P.matcha });
+    if (Math.random() < DIFFICULTY.coinChance) items.push({ id: nextId++, lane: c.lane, x: COUNTER_END - 12, kind: 'coin', t: 0 });
+    openCounters();
+  }
+
+  // ---------------------------------------------------------------------
+  // Pickups and coins
+  // ---------------------------------------------------------------------
+  function weighted(weights, keys) {
+    let r = Math.random() * keys.reduce((sum, k) => sum + (weights[k] || 0), 0);
+    for (const k of keys) {
+      r -= weights[k] || 0;
+      if (r < 0) return k;
+    }
+    return keys[0];
+  }
+
+  function spawnPickup() {
+    const open = [];
+    for (let i = 0; i < LANES; i++) if (isOpen[i]) open.push(i);
+    const lane = open[Math.floor(Math.random() * open.length)];
+    items.push({ id: nextId++, lane, x: VIEW_W + 10, kind: weighted(DIFFICULTY.pickupWeights, PICKUPS), t: 0 });
+  }
+
+  const PICKUP_NAME = {
+    helper: 'HELPER!', cat: 'CAT!', musician: 'MUSICIAN!', star: 'STAR STRAW!', magnet: 'MAGNET!',
+    umbrella: 'UMBRELLA!', speedup: 'SPEED UP!', coin: '',
+  };
+
+  function catchItem(it) {
+    const y = counterY(it.lane) - 14;
+    if (it.kind === 'coin') {
+      const pts = DIFFICULTY.coinPoints;
+      score += pts;
+      scorePop = 1;
+      sound.clink();
+      popups.push({ x: BAR_X + 30, y: y - 20, text: '+' + pts, t: 0, size: 15, color: '#E0A800' });
+      openCounters();
+      return;
+    }
+    let kind = it.kind;
+    if (kind === 'mystery') {
+      kind = Math.random() < DIFFICULTY.mysterySpeedUp ? 'speedup' : weighted(DIFFICULTY.pickupWeights, PICKUPS.filter((k) => k !== 'mystery'));
+    }
+    if (kind === 'umbrella') {
+      umbrella = true;
+      umbrellaPop = 1;
+    } else {
+      const total = DIFFICULTY[kind === 'speedup' ? 'speedUpTime' : kind + 'Time'];
+      effects[kind] = { t: total, total, lane: it.lane };
+      if (kind === 'helper') helperTimer = 0;
+    }
+    if (kind === 'speedup') {
+      buzz([30, 30, 30]);
+    } else {
+      sound.chime(true);
+      buzz(20);
+    }
+    popups.push({ x: VIEW_W / 2, y: counterY(it.lane) - 40, text: PICKUP_NAME[kind], t: 0, size: 18, color: kind === 'speedup' ? '#FF7A59' : PICKUP_COLOR[kind] === P.cream ? P.taro : PICKUP_COLOR[kind] });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const life = rand(0.3, 0.55);
+      particles.push({ x: BAR_X, y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, g: 0, life, max: life, size: 3, color: i % 2 ? '#fff' : PICKUP_COLOR[kind] });
+    }
+  }
+
+  // A missed pickup or coin just drops off the end of the counter.
+  function dropItem(it) {
+    const y = counterY(it.lane);
+    for (let i = 0; i < 6; i++) {
+      const life = rand(0.3, 0.5);
+      particles.push({ x: BAR_X - 6, y, vx: rand(-60, 20), vy: -rand(20, 90), g: 500, life, max: life, size: rand(2.5, 4), color: PICKUP_COLOR[it.kind] || '#FFD34D' });
+    }
+  }
+
+  // Who catches an empty cup or a coin at the end of a counter.
+  const catchesEmpty = (lane) => baristaAt(lane) || effects.magnet.t > 0 ||
+    (effects.helper.t > 0 && effects.helper.lane === lane) || (effects.cat.t > 0 && effects.cat.lane === lane);
+
+  function updateItems(dt) {
+    const D = DIFFICULTY;
+    if (time >= D.pickupFrom) {
+      pickupTimer -= dt;
+      if (pickupTimer <= 0) {
+        pickupTimer += D.pickupEvery;
+        const chance = D.pickupChance.start + (D.pickupChance.end - D.pickupChance.start) * level();
+        if (!items.some((it) => it.kind !== 'coin') && Math.random() < chance) spawnPickup();
+      }
+    }
+    const pickupV = customerSpeed() * D.pickupSpeed;
+    const coinV = D.coinSpeed * (effects.magnet.t > 0 ? D.magnetPull : 1);
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.t += dt;
+      it.x -= (it.kind === 'coin' ? coinV : pickupV) * dt;
+      if (it.x > BAR_X - 6) continue;
+      items.splice(i, 1);
+      const caught = it.kind === 'coin' ? baristaAt(it.lane) || effects.magnet.t > 0 : baristaAt(it.lane);
+      if (caught) catchItem(it);
+      else dropItem(it);
+    }
+
+    // The helper barista slides a cup whenever someone on its counter still needs one.
+    const h = effects.helper;
+    if (h.t > 0 && isOpen[h.lane]) {
+      helperTimer -= dt;
+      if (helperTimer <= 0) {
+        const coming = customers.filter((c) => c.lane === h.lane && c.mode === 'walk').length;
+        const flying = cups.filter((c) => c.full && c.lane === h.lane).length;
+        if (coming > flying) {
+          cups.push({ id: nextId++, lane: h.lane, x: BAR_X, full: true, t: 0, layers: 0, perfect: effects.star.t > 0, bonus: true });
+          laneFlash[h.lane] = 1;
+          helperTimer = D.helperRate;
+        }
+      }
+    }
+  }
+
+  function catchEmptyCup(cup) {
+    sound.clink();
+    for (let i = 0; i < 6; i++) {
+      const life = rand(0.25, 0.45);
+      particles.push({ x: BAR_X, y: counterY(cup.lane) - 14, vx: rand(-50, 50), vy: -rand(60, 140), g: 300, life, max: life, size: rand(2, 3.5), color: '#fff' });
+    }
+  }
+
+  function breakEmptyCup(cup) {
+    // The cup tips off the end of the counter and shatters on the floor.
+    const y = counterY(cup.lane) + COUNTER_H + 8;
+    for (let i = 0; i < 18; i++) {
+      const life = rand(0.45, 0.9);
+      particles.push({ x: BAR_X - 4, y, vx: rand(-120, 120), vy: -rand(80, 240), g: 800, life, max: life, size: rand(2.5, 5), color: i % 3 ? P.cream : INK });
+    }
+    return loseLife('An empty cup fell and broke!', null, { x: BAR_X - 4, y: y - 8 });
   }
 
   // The cup bursts into tea and pearls and leaves a puddle. dir: -1 sprays left, 1 right.
@@ -940,66 +1606,192 @@
     spill = { x, y: counterY(lane) + 2, tea, t: 0 };
   }
 
+  // Returns true when the umbrella took the hit instead.
+  function loseLife(reason, who, at) {
+    if (umbrella) {
+      umbrella = false;
+      umbrellaPop = 1;
+      breakCombo();   // still a mistake
+      buzz(40);
+      sound.chime(false);
+      popups.push({ x: at.x < VIEW_W / 2 ? at.x + 70 : at.x - 40, y: at.y - 30, text: 'BLOCKED!', t: 0, size: 18, color: MASCOT_EXTRA.sweat });
+      for (let i = 0; i < 10; i++) {
+        const life = rand(0.3, 0.6);
+        particles.push({ x: at.x, y: at.y, vx: rand(-120, 120), vy: -rand(40, 160), g: 300, life, max: life, size: rand(2.5, 4), color: MASCOT_EXTRA.sweat });
+      }
+      return true;
+    }
+    lives = Math.max(0, lives - 1);
+    causeAt = at;
+    lastLoss = reason;
+    barista.filling = false;   // a cup being filled is dropped
+    barista.fill = 0;
+    barista.layers = 0;
+    barista.layerFill = 0;
+    barista.pending = [];
+    for (const k of POWERS) powers[k] = 0;
+    for (const k of EFFECTS) effects[k].t = 0;
+    lifePop = 1;
+    breakCombo();
+    failT = 0;
+    buzz(FAIL_BUZZ);
+    sound.splat();
+    sound.stopBeat();
+    if (lives === 0) {
+      culprit = who;
+      endGame(reason);
+      return;
+    }
+    // A short breather: slow motion, then the counters are cleared.
+    oops = { t: 0, cleared: false };
+    popups.push({ x: VIEW_W / 2, y: HUD_H + (viewH - HUD_H) / 2, text: 'OOPS!', t: -0.05, size: 34, color: P.berry });
+  }
+
+  function clearCounters() {
+    for (const c of customers) {
+      for (let i = 0; i < 5; i++) {
+        const life = rand(0.3, 0.6);
+        particles.push({ x: c.x + CUSTOMER_W / 2, y: counterY(c.lane) - 20, vx: rand(-70, 70), vy: -rand(30, 120), g: 200, life, max: life, size: rand(3, 6), color: P.cream });
+      }
+    }
+    customers = [];
+    cups = [];
+    items = [];
+    spill = null;
+    oops.cleared = true;
+  }
+
   function endGame(reason) {
     state = 'over';
     overT = 0;
     overReason = reason;
-    combo = 0;   // a miss resets the combo
-    comboPop = 1;
+    oops = null;
     if (score > best) {
       best = score;
       newBest = true;
       saveBest();
     }
-    buzz(FAIL_BUZZ);
-    sound.stopBeat();
-    sound.splat();
+  }
+
+  // How fast a customer walks, relative to the current customer speed.
+  function walkFactor(c) {
+    const D = DIFFICULTY;
+    let f = c.golden ? D.goldenSpeed : 1;
+    if (effects.musician.t > 0 && effects.musician.lane === c.lane) f *= D.musicianSlow;
+    if (effects.speedup.t > 0) f *= D.speedUpMult;
+    return f;
   }
 
   function step(dt) {
     time += dt;
+    for (const k of POWERS) powers[k] = Math.max(0, powers[k] - dt);
+    for (const k of EFFECTS) effects[k].t = Math.max(0, effects[k].t - dt);
+    const frozen = powers.freeze > 0;
 
-    spawnTimer -= dt;
+    // The second cup of a double straw.
+    for (let i = barista.pending.length - 1; i >= 0; i--) {
+      const q = barista.pending[i];
+      q.t -= dt;
+      if (q.t <= 0) {
+        barista.pending.splice(i, 1);
+        cups.push({ id: nextId++, lane: q.lane, x: BAR_X, full: true, t: 0, layers: q.layers, perfect: false, bonus: true });
+        laneFlash[q.lane] = 1;
+      }
+    }
+
+    if (!frozen) spawnTimer -= dt;   // nobody new comes in while frozen
     if (spawnTimer <= 0) {
       spawnTimer = spawnCustomer() ? spawnTimer + spawnInterval() : 0.1;
     }
 
     const speed = customerSpeed();
     for (const c of customers) {
-      if (!c.served) c.x -= speed * dt;
+      c.t += dt;
+      if (c.mode === 'walk') {
+        if (!frozen) c.x -= speed * walkFactor(c) * dt;
+      } else if (c.mode === 'pushed') {
+        c.pushT = Math.min(1, c.pushT + dt / DIFFICULTY.pushTime);
+        c.x = c.pushFrom + (c.pushTo - c.pushFrom) * (1 - Math.pow(1 - c.pushT, 3));
+        if (c.x >= DOOR_X) {
+          leaveHappily(c);
+        } else if (c.pushT >= 1) {
+          c.mode = 'drink';
+          c.t = 0;
+          c.drinkT = drinkTime();
+        }
+      } else if (c.mode === 'drink') {
+        c.drinkT -= dt;
+        if (c.drinkT <= 0) {
+          // Done: the empty cup slides back to the barista, the customer walks on.
+          cups.push({ id: nextId++, lane: c.lane, x: c.x - CUP_W + 2, full: false, t: 0 });
+          c.mode = 'walk';
+          c.t = 0;
+        }
+      } else {
+        c.x += LEAVE_SPEED * dt;
+      }
     }
-    const cupV = cupSpeed();
-    for (const cup of cups) cup.x += cupV * dt;
+    customers = customers.filter((c) => !(c.mode === 'leave' && c.x > VIEW_W + 40));
 
-    // Cups: the nearest waiting customer on the counter catches the cup.
+    updateItems(dt);
+
+    const fullV = cupSpeed();
+    const emptyV = emptyCupSpeed() * (effects.magnet.t > 0 ? DIFFICULTY.magnetPull : 1);
+    for (const cup of cups) {
+      cup.t += dt;
+      cup.x += (cup.full ? fullV : -emptyV) * dt;
+    }
+
     for (let i = cups.length - 1; i >= 0; i--) {
       const cup = cups[i];
-      let catcher = null;
-      for (const c of customers) {
-        if (c.lane !== cup.lane || c.served) continue;
-        if (c.x <= cup.x + CUP_W && (!catcher || c.x < catcher.x)) catcher = c;
-      }
-      if (catcher) {
-        cups.splice(i, 1);
-        serve(catcher);
-      } else if (cup.x > COUNTER_END) {
-        // Nobody there: the cup flies off the far end and splashes.
-        cups.splice(i, 1);
-        culprit = null;
-        splashCup(COUNTER_END, counterY(cup.lane) - 12, -1, cup.lane);
-        endGame('A cup slid off the counter!');
-        return;
+      if (cup.full) {
+        // The nearest customer walking toward the barista catches it;
+        // customers who are sliding back or drinking let it pass.
+        let catcher = null;
+        for (const c of customers) {
+          if (c.lane !== cup.lane || c.mode !== 'walk') continue;
+          if (c.x <= cup.x + CUP_W && (!catcher || c.x < catcher.x)) catcher = c;
+        }
+        if (catcher) {
+          cups.splice(i, 1);
+          serve(catcher, cup);
+        } else if (cup.x > COUNTER_END && cup.bonus) {
+          // Extra cups (double straw, helper) that nobody needed just vanish.
+          cups.splice(i, 1);
+          for (let k = 0; k < 8; k++) {
+            const life = rand(0.3, 0.5);
+            particles.push({ x: COUNTER_END, y: counterY(cup.lane) - 14, vx: rand(-80, 40), vy: -rand(20, 90), g: 200, life, max: life, size: rand(3, 5), color: k % 2 ? P.cream : P[TEAS[cup.lane]] });
+          }
+        } else if (cup.x > COUNTER_END) {
+          cups.splice(i, 1);
+          splashCup(COUNTER_END, counterY(cup.lane) - 12, -1, cup.lane);
+          if (!loseLife('A cup slid off the counter!', null, { x: COUNTER_END, y: counterY(cup.lane) - 4 })) return;
+        }
+      } else if (cup.x <= BAR_X - 6) {
+        // At the end of the counter: caught, or it teeters on the edge for a
+        // moment before it falls.
+        cup.x = BAR_X - 6;
+        if (catchesEmpty(cup.lane)) {
+          cups.splice(i, 1);
+          catchEmptyCup(cup);
+        } else {
+          cup.teeter = (cup.teeter || 0) + dt;
+          if (cup.teeter >= DIFFICULTY.emptyTeeter) {
+            cups.splice(i, 1);
+            if (!breakEmptyCup(cup)) return;
+          }
+        }
       }
     }
 
     for (const c of customers) {
-      if (!c.served && c.x <= BAR_X) {
-        // The customer got through and knocks the next cup off the counter.
+      if (c.mode === 'walk' && c.x <= BAR_X) {
         c.x = BAR_X;
-        culprit = c;
         splashCup(BAR_X + 6, counterY(c.lane) - 12, 1, c.lane);
-        endGame('A customer got to the end!');
-        return;
+        if (!loseLife('A customer got to the end!', c, { x: BAR_X + CUSTOMER_W / 2, y: counterY(c.lane) - 22 })) return;
+        c.mode = 'leave';   // blocked by the umbrella: they storm off
+        c.angry = true;
+        c.t = 0;
       }
     }
   }
@@ -1010,25 +1802,25 @@
     if (dt <= 0) return;
     const speed = customerSpeed();
     for (const c of customers) {
-      if (!c.served) c.x = Math.max(BAR_X, c.x - speed * dt);
+      if (c.mode === 'walk') c.x = Math.max(BAR_X, c.x - speed * dt);
+      else if (c.mode === 'leave') c.x += LEAVE_SPEED * dt;
     }
-    const cupV = cupSpeed();
+    const fullV = cupSpeed();
+    const emptyV = emptyCupSpeed();
     for (const cup of cups) {
+      if (!cup.full) {
+        cup.x = Math.max(BAR_X - 6, cup.x - emptyV * dt);
+        continue;
+      }
       let limit = COUNTER_END;
       for (const c of customers) {
-        if (c.lane === cup.lane && !c.served && c.x + CUSTOMER_W > cup.x) limit = Math.min(limit, c.x - CUP_W);
+        if (c.lane === cup.lane && c.mode === 'walk' && c.x + CUSTOMER_W > cup.x) limit = Math.min(limit, c.x - CUP_W);
       }
-      cup.x = Math.max(cup.x, Math.min(cup.x + cupV * dt, limit));
+      cup.x = Math.max(cup.x, Math.min(cup.x + fullV * dt, limit));
     }
   }
 
   function updateEffects(dt, realDt) {
-    for (const c of customers) {
-      if (c.served) c.fade -= dt;
-    }
-    customers = customers.filter((c) => !c.served || c.fade > 0);
-    for (const cup of cups) cup.t += dt;
-
     for (const p of particles) {
       p.life -= dt;
       p.vy += p.g * dt;
@@ -1041,6 +1833,7 @@
     popups = popups.filter((p) => p.t < POPUP_TIME * (p.size > 20 ? 1.8 : 1));
 
     if (spill) spill.t += dt;
+    failT += realDt;
 
     for (let i = 0; i < LANES; i++) {
       openT[i] += realDt;
@@ -1050,20 +1843,28 @@
     scorePop = Math.max(0, scorePop - realDt * 6);
     comboPop = Math.max(0, comboPop - realDt * 6);
     multPop = Math.max(0, multPop - realDt * 3.5);
+    lifePop = Math.max(0, lifePop - realDt * 1.5);
+    meterPop = Math.max(0, meterPop - realDt * 4);
+    lifeGainT += realDt;
+    umbrellaPop = Math.max(0, umbrellaPop - realDt * 3);
+    // A puddle from a fail the umbrella blocked dries up.
+    if (spill && state === 'playing' && !oops && spill.t > 1.6) spill = null;
+    for (let i = 0; i < slotPop.length; i++) slotPop[i] = Math.max(0, slotPop[i] - realDt * 3);
 
-    // Mascot: hop between counters, land, lean into each throw.
-    if (mascot.hopT < 1) {
-      mascot.hopT = Math.min(1, mascot.hopT + realDt / 0.09);
-      if (mascot.hopT >= 1) mascot.landT = 0;
+    // Golden customers shed sparkles.
+    if (state === 'playing') {
+      for (const c of customers) {
+        if (!c.golden || c.mode === 'leave' || Math.random() > realDt * 12) continue;
+        const life = rand(0.4, 0.7);
+        particles.push({ x: c.x + CUSTOMER_W / 2 + rand(-24, 24), y: counterY(c.lane) - rand(10, 60), vx: rand(-10, 10), vy: -rand(20, 50), g: 0, life, max: life, size: rand(2, 3.5), color: Math.random() < 0.5 ? '#FFD34D' : '#fff' });
+      }
     }
-    mascot.landT = Math.min(1, mascot.landT + realDt / 0.14);
-    mascot.throwT = Math.min(1, mascot.throwT + realDt / 0.16);
 
     // Panic: sweat drops fly off the mascot.
     if (state === 'playing' && mood() === 'panic') {
-      mascot.dropT -= realDt;
-      if (mascot.dropT <= 0) {
-        mascot.dropT = 0.28;
+      barista.dropT -= realDt;
+      if (barista.dropT <= 0) {
+        barista.dropT = 0.28;
         const side = Math.random() < 0.5 ? -1 : 1;
         const life = 0.55;
         particles.push({
@@ -1075,29 +1876,70 @@
   }
 
   // ---------------------------------------------------------------------
-  // Input: one tap = one action. A tap restarts at any moment after a fail.
+  // Input. Press a counter to walk the barista there; hold at the barista's
+  // counter to fill a cup, let go to slide it. Sliding the finger to another
+  // counter walks there too. A tap restarts at any moment after game over.
   // ---------------------------------------------------------------------
-  function primaryAction(lane) {
-    if (state === 'playing') {
-      if (lane >= 0) throwCup(lane);
-    } else {
-      startGame();
-    }
+  let activePointer = null;
+
+  function pointerView(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (VIEW_W / rect.width),
+      y: (e.clientY - rect.top) * (viewH / rect.height),
+    };
   }
 
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const viewX = (e.clientX - rect.left) * (VIEW_W / rect.width);
-    const viewY = (e.clientY - rect.top) * (viewH / rect.height);
-    if (overMuteButton(viewX, viewY)) {
-      sound.toggleMute();   // never starts a game or throws a cup
+    const v = pointerView(e);
+    if (overMuteButton(v.x, v.y)) {
+      sound.toggleMute();   // never starts a game or moves the barista
       return;
     }
-    if (viewY < HUD_H && viewX < 120) secretTap();
-    primaryAction(laneAt(viewY));
+    if (v.y < HUD_H && v.x < 120) secretTap();
+    if (state !== 'playing') {
+      startGame();
+      return;
+    }
+    const slot = slotAt(v.x, v.y);
+    if (slot >= 0) {
+      usePower(slot);
+      return;
+    }
+    const lane = laneAt(v.y);
+    if (lane < 0) return;
+    activePointer = e.pointerId;
+    press(lane);
   }, { passive: false });
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== activePointer || state !== 'playing') return;
+    const lane = laneAt(pointerView(e).y);
+    if (lane >= 0 && lane !== barista.heldLane) press(lane);
+  });
+
+  function lift(e) {
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
+    if (state === 'playing') release();
+  }
+  window.addEventListener('pointerup', lift);
+  window.addEventListener('pointercancel', lift);
+
+  // Power-up slots sit at the right of the bottom tray, the last one at the edge.
+  function slotX(i) {
+    const n = DIFFICULTY.powerSlots;
+    return VIEW_W - 10 - (n - i) * SLOT.w - (n - 1 - i) * SLOT.gap;
+  }
+  function slotAt(x, y) {
+    if (y < viewH - TRAY_H) return -1;
+    for (let i = 0; i < DIFFICULTY.powerSlots; i++) {
+      if (x >= slotX(i) - SLOT.gap / 2 && x <= slotX(i) + SLOT.w + SLOT.gap / 2) return i;
+    }
+    return -1;
+  }
 
   // The mute button's touch target is larger than the box that is drawn.
   function overMuteButton(x, y) {
@@ -1110,8 +1952,9 @@
     window.addEventListener(type, () => sound.unlock());
   }
 
-  // Keyboard is only a desktop convenience: 1-4 serve a counter, Space/Enter
-  // start, M mutes, D toggles the debug overlay, ] skips ahead while it shows.
+  // Keyboard is only a desktop convenience: hold 1-4 to walk to a counter and
+  // fill, release to slide; Q/W/E use the power-up slots; Space/Enter start,
+  // M mutes, D toggles the debug overlay, ] skips ahead while it shows.
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.key === 'm' || e.key === 'M') {
@@ -1120,12 +1963,25 @@
       debug = !debug;
     } else if (e.key === ']' && debug && state === 'playing') {
       time += 15;   // debug only: skip ahead 15 s of difficulty
+    } else if ((e.key === 'g' || e.key === 'G') && debug && state === 'playing') {
+      forceGolden = true;   // debug only: the next customer is golden
+    } else if ((e.key === 'p' || e.key === 'P') && debug && state === 'playing') {
+      gainPower(POWERS[debugPower++ % POWERS.length]);   // debug only: a power-up
+    } else if ((e.key === 'k' || e.key === 'K') && debug && state === 'playing') {
+      // debug only: the next kind of pickup, already partway down the barista's counter
+      items = items.filter((it) => it.kind === 'coin');
+      items.push({ id: nextId++, lane: barista.lane, x: BAR_X + 120, kind: PICKUPS[debugPickup++ % PICKUPS.length], t: 0 });
     } else if (e.key >= '1' && e.key <= String(LANES)) {
-      if (state === 'playing') throwCup(Number(e.key) - 1);
+      if (state === 'playing') press(Number(e.key) - 1);
+    } else if ('qwe'.includes(e.key.toLowerCase()) && e.key.length === 1) {
+      usePower('qwe'.indexOf(e.key.toLowerCase()));
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      if (state !== 'playing') primaryAction(-1);
+      if (state !== 'playing') startGame();
     }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key >= '1' && e.key <= String(LANES) && state === 'playing' && barista.heldLane === Number(e.key) - 1) release();
   });
 
   for (const type of ['contextmenu', 'gesturestart', 'dblclick']) {
@@ -1222,13 +2078,16 @@
   }
 
   function mascotDrawY() {
-    const target = mascotFootY(mascot.lane);
-    if (mascot.hopT >= 1) return target;
-    const k = smooth(mascot.hopT);
-    return mascot.fromY + (target - mascot.fromY) * k - Math.sin(k * Math.PI) * 10;
+    const b = barista;
+    const y = mascotFootY(b.pos);
+    if (!b.walking) return y;
+    // Little steps: more of them for a longer walk.
+    const steps = Math.max(1, Math.round(Math.abs(b.lane - b.from) * 2));
+    return y - Math.abs(Math.sin(b.walkT * steps * Math.PI)) * 7;
   }
 
   function drawMascot() {
+    const b = barista;
     const m = mood();
     let y = mascotDrawY();
     let x = MASCOT_X;
@@ -1239,17 +2098,24 @@
     sy += 0.03 * breathe;
     sx -= 0.02 * breathe;
 
-    if (mascot.hopT < 1) {
-      const s = Math.sin(smooth(mascot.hopT) * Math.PI);
-      sy += 0.16 * s;
-      sx -= 0.1 * s;
+    if (b.walking) {
+      const steps = Math.max(1, Math.round(Math.abs(b.lane - b.from) * 2));
+      const s = Math.abs(Math.sin(b.walkT * steps * Math.PI));
+      sy += 0.1 * s - 0.06;
+      sx -= 0.07 * s - 0.05;
+      rot += 0.08 * Math.sin(b.walkT * steps * Math.PI * 2);
     }
-    if (mascot.landT < 1) {
-      const s = 1 - mascot.landT;
-      sy -= 0.16 * s;
-      sx += 0.12 * s;
+    if (b.landT < 1) {
+      const s = 1 - b.landT;
+      sy -= 0.14 * s;
+      sx += 0.1 * s;
     }
-    if (mascot.throwT < 1) rot += 0.2 * Math.sin(mascot.throwT * Math.PI);
+    if (b.filling) {
+      // Leans over the cup while pouring.
+      rot += 0.12 * smooth(b.fill / 0.3);
+      x += 2 * smooth(b.fill / 0.3);
+    }
+    if (b.throwT < 1) rot += 0.22 * Math.sin(b.throwT * Math.PI);
 
     if (m === 'worried') {
       x += Math.sin(clock * 37) * 0.6;
@@ -1258,8 +2124,8 @@
       y -= Math.abs(Math.sin(clock * 11)) * 3;
     } else if (m === 'over') {
       const k = smooth(overT / 0.25);
-      const g = Math.min(1, spill ? spill.t / 0.25 : 1);
-      drawSprite('mascot-puddle', MASCOT_X, mascotFootY(mascot.lane), 0.3 + 0.7 * smooth(g), 1, 0, mascotScale);
+      const g = Math.min(1, overT / 0.35);
+      drawSprite('mascot-puddle', MASCOT_X, mascotFootY(b.pos), 0.3 + 0.7 * smooth(g), 1, 0, mascotScale);
       rot = 0.28 * k;
       sx = 1;
       sy = 1;
@@ -1267,36 +2133,165 @@
     drawSprite('mascot-' + m, x, y, sx, sy, rot, mascotScale);
   }
 
+  // A full cup and its topping layers; `growing` (0..1) is the next layer going on.
+  function drawTeaCup(lane, x, y, sx, sy, rot, layers, growing) {
+    drawSprite('cup-' + TEAS[lane], x, y, sx, sy, rot);
+    for (let i = 0; i < layers; i++) drawSprite('top-' + TOPPINGS[i], x, y, sx, sy, rot);
+    if (growing > 0 && layers < TOPPINGS.length) {
+      ctx.globalAlpha = 0.35 + 0.5 * growing;
+      drawSprite('top-' + TOPPINGS[layers], x, y, sx * (0.5 + 0.5 * growing), sy * (0.5 + 0.5 * growing), rot);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // The cup being filled at the barista's counter: the tea rises inside an
+  // empty cup, then the full cup pops, then toppings go on while held.
+  function drawFillCup() {
+    const b = barista;
+    if (!b.filling) return;
+    const x = FILL_X;
+    const y = counterY(b.lane) + 3;
+    if (b.fill < 1) {
+      drawSprite('cup-empty', x, y, 1, 1, 0);
+      const top = y - 2 - 19 * b.fill;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - 20, top, 40, y + 6 - top);
+      ctx.clip();
+      drawSprite('cup-' + TEAS[b.lane], x, y, 1, 1, 0);
+      ctx.restore();
+      // The pour: a stream of tea from above.
+      ctx.fillStyle = P[TEAS[b.lane]];
+      ctx.fillRect(x - 1.5, y - 44, 3, top - (y - 44));
+    } else {
+      const pop = Math.max(0, 1 - b.fullT / 0.18);
+      const wiggle = Math.sin(clock * 18) * 0.04;
+      // The perfect moment: a bright ring right after the cup fills or a layer lands.
+      if (b.stageT <= DIFFICULTY.perfectWindow) {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FFD34D';
+        ctx.beginPath();
+        ctx.arc(x, y - 18, 22 + 10 * (b.stageT / DIFFICULTY.perfectWindow), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      drawTeaCup(b.lane, x, y, 1 + 0.3 * pop, 1 + 0.2 * pop, wiggle, b.layers, b.layerFill);
+    }
+  }
+
   function customerSprite(c, near) {
-    return ANIMAL_NAMES[c.animal] + '-' + (c.served ? 'happy' : near ? 'mad' : 'wait');
+    if (c.angry) return ANIMAL_NAMES[c.animal] + '-mad';
+    const happy = c.mode === 'pushed' || c.mode === 'leave' || c.mode === 'drink';
+    return ANIMAL_NAMES[c.animal] + '-' + (happy ? 'happy' : near ? 'mad' : 'wait');
   }
 
   function drawCustomer(c) {
     const baseY = counterY(c.lane) + 7;
     const x = c.x + CUSTOMER_W / 2;
-    if (!c.served) {
+    const tea = 'cup-' + TEAS[c.lane];
+    if (c.golden && c.mode !== 'leave') {
+      const g = 1 + 0.08 * Math.sin(clock * 8 + c.id);
+      drawSprite('glow', x, baseY - 34, g, g, 0);
+    } else if (c.golden) {
+      drawSprite('glow', x, baseY - 34, 0.8, 0.8, 0);
+    }
+    if (c.mode === 'walk') {
+      const frozen = powers.freeze > 0 && state === 'playing';
       const near = c.x < BAR_X + (COUNTER_END - BAR_X) * DIFFICULTY.impatientAt;
+      if (frozen) {
+        drawSprite(customerSprite(c, near), x, baseY, 1, 1, 0);
+        drawSprite('ice', x, baseY, 1, 1, 0);
+        drawWant(c, x, baseY);
+        return;
+      }
       // One hop per stretch of counter walked, squashed on landing.
       const s = Math.abs(Math.sin(c.x / 7 + c.id));
       const hop = s * (near ? 4 : 6);
       const jitter = near ? Math.sin(clock * 45 + c.id) * 0.9 : 0;
       drawSprite(customerSprite(c, near), x + jitter, baseY - hop,
         1 + 0.07 * (1 - s), 1 - 0.07 * (1 - s), near ? 0.05 * Math.sin(clock * 20 + c.id) : 0);
+      drawWant(c, x, baseY - hop);
       return;
     }
-    // Served: squash, stretch with a hop, settle, then shrink away happy.
-    const t = clamp01(1 - c.fade / SERVED_TIME);
-    const wave = Math.sin(t * Math.PI * 3) * (1 - t);
-    const leave = 1 - smooth((t - 0.65) / 0.35);
-    const hop = Math.max(0, -wave) * 16;
-    drawSprite(customerSprite(c, false), x, baseY - hop, (1 + wave * 0.25) * leave, (1 - wave * 0.3) * leave, 0);
-    drawSprite('cup-' + TEAS[c.lane], x - 16 * leave, baseY - 4 - hop, 0.8 * leave, 0.8 * leave, -0.25);
+    if (c.mode === 'pushed') {
+      // Caught it: squash and stretch, sliding back with the cup.
+      const t = clamp01(c.t / SERVED_TIME);
+      const wave = Math.sin(t * Math.PI * 3) * (1 - t);
+      const hop = Math.max(0, -wave) * 14;
+      drawSprite(customerSprite(c), x, baseY - hop, 1 + wave * 0.25, 1 - wave * 0.3, -0.08);
+      drawSprite(tea, x - 18, baseY - 4 - hop, 0.8, 0.8, -0.25);
+      return;
+    }
+    if (c.mode === 'drink') {
+      // Sipping: the cup tips up to the mouth and back.
+      const sip = 0.5 + 0.5 * Math.sin(c.t * 9 + c.id);
+      drawSprite(customerSprite(c), x, baseY - sip * 2, 1 + 0.03 * sip, 1 - 0.03 * sip, 0);
+      drawSprite(tea, x - 15, baseY - 8 - sip * 6, 0.8, 0.8, -0.5 - 0.5 * sip);
+      return;
+    }
+    // Leaving happily through the door, with a skip in each step.
+    const s = Math.abs(Math.sin(c.t * 14));
+    drawSprite(customerSprite(c), x, baseY - s * 8, 1, 1, 0.1 * Math.sin(c.t * 14));
+  }
+
+  // Pickups glow and spin; coins flip.
+  function drawItem(it) {
+    const y = counterY(it.lane) - 12;
+    if (it.kind === 'coin') {
+      drawSprite('pk-coin', it.x, y + 2, 0.55 * Math.max(0.15, Math.abs(Math.cos(it.t * 7))), 0.55, 0);
+      return;
+    }
+    const pulse = 1 + 0.12 * Math.sin(clock * 9);
+    drawSprite('glow', it.x, y, 0.62 * pulse, 0.62 * pulse, 0);
+    drawSprite('pk-' + it.kind, it.x, y + Math.sin(it.t * 10) * 2, 0.8, 0.8, it.t * 5);
+  }
+
+  // Effects that work on one counter show there: the helper and the cat sit
+  // at its end, the musician plays at the door.
+  function drawLaneEffects() {
+    const h = effects.helper;
+    if (h.t > 0) {
+      const b = Math.abs(Math.sin(clock * 7));
+      drawSprite('mascot-calm', MASCOT_X - 14, mascotFootY(h.lane) - b * 3, 1, 1, 0.1 * Math.sin(clock * 5), mascotScale * 0.7);
+    }
+    const c = effects.cat;
+    if (c.t > 0) {
+      drawSprite('cat-happy', BAR_X - 8, counterY(c.lane) + 4, 0.55, 0.55 + 0.02 * Math.sin(clock * 4), 0);
+    }
+    const m = effects.musician;
+    if (m.t > 0) {
+      const sway = Math.sin(clock * 6);
+      drawSprite('pk-musician', COUNTER_END - 16, laneTop(m.lane) + 18 + sway * 2, 0.75, 0.75, sway * 0.2);
+    }
+  }
+
+  // The topping a customer wants, in a speech bubble by their head.
+  function drawWant(c, x, y) {
+    if (c.want === null || c.want === undefined) return;
+    const pulse = 1 + 0.06 * Math.sin(clock * 6 + c.id);
+    drawSprite('want-' + TOPPINGS[c.want], x + 18, y - 40, pulse, pulse, 0);
   }
 
   function drawCup(cup) {
+    const y = counterY(cup.lane) + 3;
+    if (!cup.full) {
+      if (cup.teeter) {
+        // Teetering on the edge, worse and worse.
+        const k = cup.teeter / DIFFICULTY.emptyTeeter;
+        drawSprite('cup-empty', cup.x + CUP_W / 2 - 4 * k, y, 1, 1, -(0.25 + 0.35 * k) * (0.6 + 0.4 * Math.abs(Math.sin(clock * 30))));
+        return;
+      }
+      drawSprite('cup-empty', cup.x + CUP_W / 2, y, 1, 1, 0.1 * Math.sin(cup.t * 12));
+      return;
+    }
     const launch = clamp01(1 - cup.t / 0.12);
-    drawSprite('cup-' + TEAS[cup.lane], cup.x + CUP_W / 2, counterY(cup.lane) + 3,
-      1 + 0.3 * launch, 1 - 0.15 * launch, 0.07 * Math.sin(cup.t * 28));
+    const x = cup.x + CUP_W / 2;
+    if (cup.perfect && cup.t < 0.35) {
+      // A perfect cup flashes as it leaves.
+      ctx.globalAlpha = 1 - cup.t / 0.35;
+      drawSprite('glow', x, y - 18, 0.6, 0.6, 0);
+      ctx.globalAlpha = 1;
+    }
+    drawTeaCup(cup.lane, x, y, 1 + 0.3 * launch, 1 - 0.15 * launch, 0.07 * Math.sin(cup.t * 28), cup.layers, 0);
   }
 
   function drawCounter(i) {
@@ -1352,7 +2347,15 @@
       drawSprite('puddle-' + spill.tea, spill.x, spill.y, 0.3 + 0.7 * k, 1, 0, 0.8);
     }
     for (const cup of cups) drawCup(cup);
+    for (const it of items) drawItem(it);
+    drawLaneEffects();
+    drawFillCup();
     drawMascot();
+    if (umbrella) {
+      // The umbrella waits over the barista.
+      const pop = 1 + 0.4 * umbrellaPop;
+      drawSprite('pk-umbrella', MASCOT_X + 14, mascotDrawY() - 92 * mascotScale, 0.6 * pop, 0.6 * pop, 0.15 * Math.sin(clock * 3));
+    }
 
     for (const p of particles) {
       ctx.globalAlpha = clamp01(p.life / p.max * 1.6);
@@ -1375,7 +2378,7 @@
       const span = POPUP_TIME * (p.size > 20 ? 1.8 : 1);
       const t = p.t / span;
       ctx.globalAlpha = 1 - t * t * t;
-      const color = p.size > 20 ? P.matcha : P.berry;
+      const color = p.color || (p.size > 20 ? P.matcha : P.berry);
       outlinedLabel(p.text, p.x, p.y - 30 * (1 - (1 - t) * (1 - t)), p.size, color,
         backOut(p.t / 0.18) * (1 + 0.4 * clamp01(1 - p.t / 0.12)));
     }
@@ -1388,27 +2391,29 @@
     ctx.fillStyle = INK;
     ctx.fillRect(0, HUD_H - 3, VIEW_W, 3);
 
-    label('SCORE', 16, 20, 11, C.inkSoft, 'left');
+    label('SCORE \u00b7 BEST ' + best, 16, 20, 11, C.inkSoft, 'left');
     label(String(score), 16, 45, 26, INK, 'left', 900, 1 + 0.18 * scorePop);
-    label('BEST', VIEW_W - 16, 20, 11, C.inkSoft, 'right');
-    label(String(best), VIEW_W - 16, 45, 26, INK, 'right', 900);
 
-    // Combo: serves in a row, the multiplier they earn, progress to the next one.
-    const cx = 150;
+    // Combo: serves in a row and the multiplier they (and toppings) earn.
+    const cx = 160;
     const mult = multiplier();
     label('COMBO ' + combo, cx, 20, 11, C.inkSoft, 'center', 800, 1 + 0.15 * comboPop);
-    label('\u00d7' + mult, cx, 42, 22, combo > 0 ? C.blush : C.inkSoft, 'center', 900,
+    label('\u00d7' + fmtMult(mult), cx, 44, 22, mult > 1 ? C.blush : C.inkSoft, 'center', 900,
       1 + 0.2 * comboPop + 0.7 * multPop);
-    const barW = 50;
-    const fill = mult >= MAX_MULT ? 1 : (combo % COMBO_STEP) / COMBO_STEP;
-    roundRect(cx - barW / 2, 46, barW, 5, 2.5);
-    ctx.fillStyle = C.track;
-    ctx.fill();
-    if (fill > 0) {
-      roundRect(cx - barW / 2, 46, Math.max(5, barW * fill), 5, 2.5);
-      ctx.fillStyle = P.berry;
-      ctx.fill();
+
+    // Lives as cup icons: lost ones fade, a new one pops in.
+    const shown = Math.max(DIFFICULTY.lives, lives);
+    const gap = shown > 4 ? 19 : 23;
+    const lx = 244 - (shown - 1) * gap / 2;
+    label('LIVES', 244, 20, 11, C.inkSoft, 'center', 800);
+    for (let i = 0; i < shown; i++) {
+      const alive = i < lives;
+      const fresh = alive && i === lives - 1 && lifeGainT < 0.4 ? backOut(lifeGainT / 0.4) : 1;
+      const lost = !alive && i === lives && lifePop > 0 ? 1 + 0.5 * lifePop : 1;
+      ctx.globalAlpha = alive ? 1 : 0.25;
+      drawSprite(alive ? 'cup-' + TEAS[i % 4] : 'cup-empty', lx + i * gap, 50, 0.5 * fresh * lost, 0.5 * fresh * lost, 0);
     }
+    ctx.globalAlpha = 1;
 
     if (sound.available) {
       const b = MUTE_BUTTON;
@@ -1424,21 +2429,89 @@
     }
   }
 
+  function activeEffects() {
+    const list = [];
+    const D = DIFFICULTY;
+    const totals = { freeze: D.freezeTime, fast: D.fastTime, double: D.doubleTime };
+    for (const k of POWERS) if (powers[k] > 0) list.push({ sprite: 'pw-' + k, left: powers[k], total: totals[k] });
+    for (const k of EFFECTS) if (effects[k].t > 0) list.push({ sprite: 'pk-' + k, left: effects[k].t, total: effects[k].total });
+    if (umbrella) list.push({ sprite: 'pk-umbrella', left: 1, total: 1 });
+    return list.slice(0, 6);
+  }
+
+  // Bottom tray: the combo meter on the left, power-up slots on the right,
+  // within reach of the thumb.
+  function drawTray() {
+    const top = viewH - TRAY_H;
+    ctx.fillStyle = P.cream;
+    ctx.fillRect(0, top, VIEW_W, TRAY_H);
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, top, VIEW_W, 3);
+
+    // Active power-ups and pickups: an icon with a ring that shrinks as its
+    // time runs out (the umbrella stays until it blocks a fail).
+    const active = activeEffects();
+    if (active.length) {
+      active.forEach((e, i) => {
+        const px = 28 + i * 30;
+        const py = top + 16;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = C.track;
+        ctx.beginPath();
+        ctx.arc(px, py, 11.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = e.left < 1.2 && Math.sin(clock * 20) > 0 ? C.blush : INK;
+        ctx.beginPath();
+        ctx.arc(px, py, 11.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(e.left / e.total));
+        ctx.stroke();
+        drawSprite(e.sprite, px, py, 0.5, 0.5, 0);
+      });
+    } else {
+      label('METER \u2192 +1 LIFE', 16, top + 22, 11, C.inkSoft, 'left', 800);
+    }
+    const barX = 16;
+    const barW = slotX(0) - 30;
+    const fill = clamp01(meter / DIFFICULTY.meterSize);
+    roundRect(barX, top + 30, barW, 12, 6);
+    ctx.fillStyle = C.track;
+    ctx.fill();
+    if (fill > 0) {
+      roundRect(barX, top + 30, Math.max(12, barW * fill), 12, 6);
+      ctx.fillStyle = P.berry;
+      ctx.fill();
+    }
+    roundRect(barX, top + 30, barW, 12, 6);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = meterPop > 0 ? C.blush : INK;
+    ctx.stroke();
+
+    for (let i = 0; i < DIFFICULTY.powerSlots; i++) {
+      const x = slotX(i);
+      const y = top + 8;
+      roundRect(x, y, SLOT.w, SLOT.h, 10);
+      ctx.fillStyle = inventory[i] ? '#fff' : C.closed;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = inventory[i] ? INK : C.inkSoft;
+      if (!inventory[i]) ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (inventory[i]) {
+        const pop = 1 + 0.4 * slotPop[i] + 0.04 * Math.sin(clock * 5 + i);
+        drawSprite('pw-' + inventory[i], x + SLOT.w / 2, y + SLOT.h / 2, pop, pop, 0);
+      }
+    }
+  }
+
   // Redrawn above the game-over dimming so the cause stays readable.
   function drawCause() {
-    let x;
-    let y;
+    if (!causeAt) return;
     if (culprit) {
-      x = culprit.x + CUSTOMER_W / 2;
-      y = counterY(culprit.lane) - 22;
-      drawSprite(customerSprite(culprit, true), x, counterY(culprit.lane) + 7, 1, 1, 0);
+      drawSprite(customerSprite(culprit, true), culprit.x + CUSTOMER_W / 2, counterY(culprit.lane) + 7, 1, 1, 0);
     } else if (spill) {
-      x = spill.x;
-      y = spill.y;
       drawSprite('puddle-' + spill.tea, spill.x, spill.y, 1, 1, 0, 0.8);
-    } else {
-      return;
     }
+    const { x, y } = causeAt;
     ctx.lineWidth = 3;
     ctx.strokeStyle = C.blush;
     ctx.setLineDash([7, 5]);
@@ -1470,15 +2543,19 @@
       ctx.rotate(-0.04);
       outlinedLabel('BOBA PANIC', 0, 0, 42, P.berry);
       ctx.restore();
-      label('Tap a counter to slide a boba cup', cx, cy - 12, 15, INK, 'center', 600);
-      label('to the customers hopping up to it.', cx, cy + 8, 15, INK, 'center', 600);
-      label('Serve in a row to build a combo.', cx, cy + 36, 15, INK, 'center', 600);
-      label('Don\u2019t let anyone reach the end,', cx, cy + 64, 15, INK, 'center', 600);
-      label('and don\u2019t send a cup to no one!', cx, cy + 84, 15, INK, 'center', 600);
-      outlinedLabel('TAP TO START', cx, cy + 136, 22, P.matcha, 1 + 0.04 * Math.sin(clock * 5));
+      const lines = [
+        'Tap a counter to walk there.',
+        'Hold to pour, let go to slide the cup.',
+        'Keep holding for toppings: more combo!',
+        'Let go right as it fills: PERFECT!',
+        'Catch the empty cups coming back.',
+        'Golden customers bring power-ups.',
+      ];
+      lines.forEach((t, i) => label(t, cx, cy - 14 + i * 22, 14.5, INK, 'center', 600));
+      outlinedLabel('TAP TO START', cx, cy + 140, 22, P.matcha, 1 + 0.04 * Math.sin(clock * 5));
     } else {
       // Put the card in the half of the screen away from what went wrong.
-      const causeY = culprit ? counterY(culprit.lane) : spill ? spill.y : cy;
+      const causeY = causeAt ? causeAt.y : cy;
       const top = HUD_H + 8;
       const bottom = viewH - 8;
       const cardH = 252;
@@ -1512,15 +2589,27 @@
       'time    ' + time.toFixed(1) + ' s   level ' + Math.round(level() * 100) + '%',
       'speed   ' + speed.toFixed(1) + ' u/s  (walk ' + ((COUNTER_END - BAR_X) / speed).toFixed(1) + ' s)',
       'spawn   every ' + spawn.toFixed(2) + ' s  (' + Math.round(60 / spawn) + '/min)',
-      'cup     ' + Math.round(cupSpeed()) + ' u/s',
+      'cup     ' + Math.round(cupSpeed()) + ' u/s  empty ' + Math.round(emptyCupSpeed()) + ' u/s',
+      'drink   ' + drinkTime().toFixed(2) + ' s  push ' + DIFFICULTY.pushBack + ' in ' + DIFFICULTY.pushTime + ' s',
+      'serve   fill ' + DIFFICULTY.fillTime + '  layer ' + DIFFICULTY.toppingTime + '  perfect ' + DIFFICULTY.perfectWindow + ' s',
+      'walk    ' + DIFFICULTY.walkBase + ' + ' + DIFFICULTY.walkPerCounter + ' s/counter',
+      'barista ' + (barista.walking ? 'walking to ' + (barista.lane + 1) : 'at ' + (barista.lane + 1)) +
+        (barista.filling ? '  fill ' + Math.round(barista.fill * 100) + '% +' + barista.layers : ''),
       'open    ' + openCount + '/' + LANES + (next !== null ? '  next at ' + next : ''),
-      'screen  ' + customers.filter((c) => !c.served).length + ' waiting, ' + cups.length + ' cups',
-      'mood    ' + mood() + '   fps ' + Math.round(fps),
-      'keys    D hide   ] skip 15 s',
+      'screen  ' + customers.filter((c) => c.mode === 'walk').length + ' coming, ' +
+        cups.filter((c) => c.full).length + ' full, ' + cups.filter((c) => !c.full).length + ' empty',
+      'lives   ' + lives + '  meter ' + meter.toFixed(1) + '/' + DIFFICULTY.meterSize + '  \u00d7' + fmtMult(multiplier()),
+      'pickups ' + (EFFECTS.filter((k) => effects[k].t > 0).map((k) => k + ' ' + effects[k].t.toFixed(1)).join(' ') || '-') +
+        (umbrella ? '  umbrella' : '') + '  next roll ' + (time < DIFFICULTY.pickupFrom ? 'at ' + DIFFICULTY.pickupFrom + ' s' :
+        Math.round(100 * (DIFFICULTY.pickupChance.start + (DIFFICULTY.pickupChance.end - DIFFICULTY.pickupChance.start) * level())) + '%'),
+      'powers  ' + (POWERS.filter((k) => powers[k] > 0).map((k) => k + ' ' + powers[k].toFixed(1)).join(' ') || '-') +
+        '  slots ' + (inventory.join(',') || '-'),
+      'mood    ' + mood() + (oops ? '  (oops)' : '') + '   fps ' + Math.round(fps),
+      'keys    D hide  ] skip 15 s  G golden  P power  K pickup',
     ];
     const h = rows.length * 14 + 10;
     ctx.globalAlpha = 0.85;
-    roundRect(6, HUD_H + 4, 240, h, 8);
+    roundRect(6, HUD_H + 4, 300, h, 8);
     ctx.fillStyle = INK;
     ctx.fill();
     ctx.globalAlpha = 1;
@@ -1537,14 +2626,15 @@
 
     let shakeX = 0;
     let shakeY = 0;
-    if (state === 'over' && overT < SHAKE_TIME && !REDUCED_MOTION) {
-      const amp = SHAKE_AMP * Math.pow(1 - overT / SHAKE_TIME, 2);
+    if (state !== 'title' && failT < SHAKE_TIME && !REDUCED_MOTION) {
+      const amp = SHAKE_AMP * Math.pow(1 - failT / SHAKE_TIME, 2);
       shakeX = rand(-amp, amp);
       shakeY = rand(-amp, amp);
     }
     ctx.setTransform(pxScale, 0, 0, pxScale, shakeX * pxScale, shakeY * pxScale);
     drawWorld();
     drawHud();
+    drawTray();
     drawPopups();
 
     ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
@@ -1555,13 +2645,25 @@
   // Read-only state for automated play-testing (see CLAUDE.md).
   window.__bobaPanic = {
     snapshot: () => ({
-      state, time, score, combo, openCount, reason: overReason,
+      state, time, score, combo, openCount, reason: overReason, lastLoss, wasted: wastedCount, lives, paused: !!oops,
+      mult: multiplier(), meter, inventory: inventory.slice(), powers: Object.assign({}, powers),
       open: isOpen.slice(),
-      customers: customers.filter((c) => !c.served).map((c) => ({ id: c.id, lane: c.lane, x: c.x })),
-      cups: cups.map((c) => ({ lane: c.lane, x: c.x })),
+      barista: {
+        lane: barista.lane, pos: barista.pos, walking: barista.walking, held: barista.held,
+        filling: barista.filling, fill: barista.fill, layers: barista.layers, stageT: barista.stageT,
+      },
+      customers: customers.map((c) => ({ id: c.id, lane: c.lane, x: c.x, mode: c.mode, want: c.want, golden: c.golden })),
+      cups: cups.map((c) => ({ id: c.id, lane: c.lane, x: c.x, full: c.full, teeter: c.teeter || 0, layers: c.layers || 0, perfect: !!c.perfect })),
       speed: customerSpeed(), spawn: spawnInterval(), cupSpeed: cupSpeed(),
+      emptyCupSpeed: emptyCupSpeed(), drinkTime: drinkTime(),
+      items: items.map((it) => ({ id: it.id, lane: it.lane, x: it.x, kind: it.kind })),
+      effects: JSON.parse(JSON.stringify(effects)), umbrella,
     }),
-    view: () => ({ width: VIEW_W, height: viewH, playTop, laneH, hud: HUD_H }),
+    config: () => JSON.parse(JSON.stringify(DIFFICULTY)),   // a copy: changing it changes nothing
+    view: () => ({
+      width: VIEW_W, height: viewH, playTop, laneH, hud: HUD_H, tray: TRAY_H,
+      slots: Array.from({ length: DIFFICULTY.powerSlots }, (_, i) => slotX(i) + SLOT.w / 2),
+    }),
   };
 
   // ---------------------------------------------------------------------
@@ -1584,10 +2686,27 @@
     }
 
     let effectsDt = dt;
-    if (state === 'playing' && dt > 0) {
+    if (state === 'playing' && dt > 0 && oops) {
+      // A life was lost: a moment of slow motion, then the counters are
+      // cleared and play resumes. The barista can already move.
+      oops.t += dt;
+      updateBarista(dt);
+      if (!oops.cleared) {
+        effectsDt = dt * 0.4;
+        drift(dt * SLOWMO_SCALE);
+        if (oops.t >= SLOWMO_HOLD + SLOWMO_EASE) clearCounters();
+      }
+      if (oops.t >= DIFFICULTY.lifeLostPause) {
+        oops = null;
+        sound.startBeat();
+      }
+    } else if (state === 'playing' && dt > 0) {
       const steps = Math.ceil(dt / SUB_STEP);
-      for (let i = 0; i < steps && state === 'playing'; i++) step(dt / steps);
-      if (state === 'playing') {
+      for (let i = 0; i < steps && state === 'playing' && !oops; i++) {
+        updateBarista(dt / steps);
+        step(dt / steps);
+      }
+      if (state === 'playing' && !oops) {
         sound.tick(BEAT_BPM_MIN + (BEAT_BPM_MAX - BEAT_BPM_MIN) * level());
       }
     } else if (state === 'over') {

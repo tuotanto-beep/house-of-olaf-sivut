@@ -1,6 +1,7 @@
 // Headless Boba Panic: runs the real game script from ../index.html with
 // stubbed browser APIs and a simulated player, and prints one JSON result
-// per run: how long it lasted, the score, counters open and what ended it.
+// per run: how long it lasted, the score, counters open, what cost the lives,
+// and how often it poured perfect, topped, wasted and used power-ups.
 //
 // usage: node sim.js <new|pro> <runs> [difficultyOverrideJSON] [profileOverrideJSON]
 // Most of the time you want tune.js, which runs both profiles in parallel.
@@ -16,12 +17,16 @@ const end = src.indexOf('\n  };\n', at) + 5;
 src = src.slice(0, end) + '\n  (function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) merge(a[k], b[k]); else a[k] = b[k]; } })(DIFFICULTY, window.__override || {});\n' + src.slice(end);
 const script = new vm.Script(src);
 
+// The simulated players are assumptions, not measurements.
 const PROFILES = {
-  // A first-time player: slow to notice, serves in the order noticed,
-  // mis-taps now and then, more under pressure.
-  new: { react: 0.65, reactSd: 0.2, gap: 0.42, switch: 0.15, err: 0.02, stress: 0.35, lanes: 0.25, urgent: false },
-  // Someone who has played a lot: quick, serves the most urgent first, rare slips.
-  pro: { react: 0.35, reactSd: 0.08, gap: 0.2, switch: 0.06, err: 0.004, stress: 0.25, lanes: 0.15, urgent: true },
+  // emptyMiss: chance an empty cup coming back is only noticed late.
+  // collect: chance the player goes for a pickup or coin when there is time.
+  // A first-time player: slow to notice, serves in the order noticed, holds
+  // a bit long, rarely tries toppings, slips now and then (more under pressure).
+  new: { collect: 0.4, emptyMiss: 0.3, react: 0.7, reactSd: 0.2, gap: 0.3, aim: 0.15, holdSd: 0.09, err: 0.05, stress: 0.3, lanes: 0.25, toppings: 0.15, margin: 0.35, urgent: false },
+  // Someone who has played a lot: quick, most urgent first, times the
+  // release well, adds toppings when there is time, rare slips.
+  pro: { collect: 0.9, emptyMiss: 0.02, react: 0.3, reactSd: 0.08, gap: 0.12, aim: 0.04, holdSd: 0.03, err: 0.004, stress: 0.25, lanes: 0.15, toppings: 0.8, margin: 0.2, urgent: true },
 };
 
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -56,52 +61,170 @@ function run(profile, override, cap) {
   script.runInContext(sandbox);
   const game = sandbox.__bobaPanic;
   const view = game.view();
-  const tap = (lane) => {
-    const ev = { pointerType: 'touch', button: 0, clientX: 216, clientY: view.playTop + (lane + 0.5) * view.laneH, preventDefault: noop };
-    for (const fn of listeners.pointerdown) fn(ev);
+  const fire = (type, x, y) => {
+    const ev = { pointerType: 'touch', pointerId: 1, button: 0, clientX: x, clientY: y, preventDefault: noop };
+    for (const fn of listeners[type] || []) fn(ev);
   };
+  const laneY = (lane) => view.playTop + (lane + 0.5) * view.laneH;
+  const down = (lane) => fire('pointerdown', 216, laneY(lane));
+  const up = () => fire('pointerup', 216, 0);
+  const useSlot = (i) => { fire('pointerdown', view.slots[i], view.height - view.tray / 2); fire('pointerup', view.slots[i], 0); };
 
   let now = 0;
-  const frame = () => { now += 1000 / 60; const cb = rafCb; rafCb = null; cb(now); };
+  let rt = 0;   // real seconds
+  const frame = () => { now += 1000 / 60; rt += 1 / 60; const cb = rafCb; rafCb = null; cb(now); };
   frame();
-  tap(1);   // start
-  const known = new Map();
-  let nextReady = 0;
-  let lastLane = -1;
+  down(1); up();   // start
+
+  const cfg = game.config();
+  const BAR_X = 66;
+  const noticed = new Map();   // id -> real time it is noticed
+  const stats = { serves: 0, perfect: 0, layers: 0, wasted: 0, powers: 0, pickups: 0, lossAt: [], lost: { walk: 0, cup: 0, empty: 0 } };
+  const wants = new Map();   // item id -> whether the player goes for it
+  let seenItems = new Set();
+  let busyUntil = 0;
+  let releaseAt = -1;
+  let lives = cfg.lives;
+
+  const noticedAt = (key, late) => {
+    if (!noticed.has(key)) noticed.set(key, rt + Math.max(0.1, profile.react + gauss() * profile.reactSd) * (late && Math.random() < profile.emptyMiss ? 4 : 1));
+    return noticed.get(key);
+  };
+
   while (true) {
     frame();
     const s = game.snapshot();
-    if (s.state !== 'playing') return { t: s.time, score: s.score, open: s.openCount, why: s.reason.startsWith('A cup') ? 'cup' : 'walk' };
-    if (s.time > cap) return { t: cap, score: s.score, open: s.openCount, cap: true };
-    const t = s.time;
-    const present = new Set();
-    for (const c of s.customers) {
-      present.add(c.id);
-      if (c.x > 352) continue;   // not on screen yet
-      let k = known.get(c.id);
-      if (!k) { k = { noticeAt: t + Math.max(0.12, profile.react + gauss() * profile.reactSd), doneAt: -1 }; known.set(c.id, k); }
-      // A customer the player thought was served is still walking: notice again.
-      if (k.doneAt >= 0 && t > k.doneAt + (c.x - 66) / s.cupSpeed + profile.react) k.doneAt = -1;
+    if (s.lives < lives) {
+      const r = s.lastLoss;
+      stats.lost[r.includes('empty') ? 'empty' : r.includes('slid') ? 'cup' : 'walk']++;
+      stats.lossAt.push(Math.round(s.time));
     }
-    for (const id of known.keys()) if (!present.has(id)) known.delete(id);
-    if (t < nextReady) continue;
-    const pending = s.customers.filter((c) => { const k = known.get(c.id); return k && k.doneAt < 0 && t >= k.noticeAt; });
-    if (!pending.length) continue;
-    const target = profile.urgent
-      ? pending.reduce((a, b) => (b.x < a.x ? b : a))
-      : pending.reduce((a, b) => (known.get(b.id).noticeAt < known.get(a.id).noticeAt ? b : a));
+    lives = s.lives;
+    if (s.state !== 'playing') {
+      return Object.assign({ t: s.time, score: s.score, open: s.openCount }, stats);
+    }
+    if (s.time > cap) return Object.assign({ t: cap, score: s.score, open: s.openCount, cap: true }, stats);
+
+    // Holding a cup: let go when planned.
+    if (releaseAt >= 0) {
+      if (rt >= releaseAt) {
+        const b = s.barista;
+        if (b.filling && b.fill < 1 && b.fill >= cfg.wasteFrom) stats.wasted++;
+        if (b.filling && b.fill >= 1) {
+          stats.serves++;
+          stats.layers += b.layers;
+          if (b.stageT <= cfg.perfectWindow) stats.perfect++;
+        }
+        up();
+        releaseAt = -1;
+        busyUntil = rt + profile.gap * (0.8 + Math.random() * 0.4);
+      }
+      continue;
+    }
+    // Count caught pickups (an item that vanished at the barista's end while the barista stood there).
+    const ids = new Set(s.items.map((it) => it.id));
+    for (const id of seenItems) if (!ids.has(id) && wants.get(id) === 'caught?') stats.pickups++;
+    seenItems = ids;
+    for (const it of s.items) if (it.kind !== 'coin' && it.x < BAR_X + 4 && s.barista.lane === it.lane && !s.barista.walking) wants.set(it.id, 'caught?');
+
+    if (rt < busyUntil || s.paused) continue;
+    if (s.barista.walking) continue;
+
+    const speed = s.speed;
+    const walkers = s.customers.filter((c) => c.mode === 'walk' && c.x < 352 && rt >= noticedAt('c' + c.id));
+    const walkTime = (lane) => cfg.walkBase + cfg.walkPerCounter * Math.abs(lane - s.barista.pos);
+
+    // Power-ups: use one when it gets busy.
+    if (s.inventory.length && walkers.length >= (profile.urgent ? 3 : 2)) {
+      useSlot(0);
+      stats.powers++;
+      busyUntil = rt + profile.gap;
+      continue;
+    }
+
+    // Which counters still need a cup: walking customers not already covered by a cup in flight.
+    const need = [];
+    for (let lane = 0; lane < 4; lane++) {
+      if (!s.open[lane]) continue;
+      const w = walkers.filter((c) => c.lane === lane).sort((a, b) => a.x - b.x);
+      const flying = s.cups.filter((c) => c.full && c.lane === lane).length;
+      if (w.length > flying) need.push(w[flying]);
+    }
+
+    // The empty cup that comes back first (once noticed).
+    let empty = null;
+    for (const e of s.cups) {
+      if (e.full || rt < noticedAt('e' + e.id, true)) continue;
+      // The last moment to be there: arrival, plus the teeter on the edge.
+      const tArrive = (e.x - (BAR_X - 6)) / s.emptyCupSpeed + cfg.emptyTeeter - e.teeter;
+      if (!empty || tArrive < empty.tArrive) empty = { lane: e.lane, tArrive };
+    }
+
+    const fill = cfg.fillTime;
+    let target = null;
+    if (need.length) {
+      target = profile.urgent
+        ? need.reduce((a, b) => ((b.x - BAR_X) / (b.golden ? speed * cfg.goldenSpeed : speed) < (a.x - BAR_X) / (a.golden ? speed * cfg.goldenSpeed : speed) ? b : a))
+        : need.reduce((a, b) => (noticedAt('c' + b.id) < noticedAt('c' + a.id) ? b : a));
+    }
+
+    // Go and wait for an empty cup when it would arrive before a serve elsewhere is done.
+    if (empty && (!target || target.lane !== empty.lane)) {
+      const serveCost = target ? walkTime(target.lane) + fill + profile.aim + cfg.walkBase + cfg.walkPerCounter * Math.abs(target.lane - empty.lane) : 0;
+      if (!target || empty.tArrive < serveCost + profile.margin + profile.gap) {
+        if (s.barista.lane !== empty.lane) {
+          down(empty.lane);
+          up();
+        }
+        busyUntil = rt + Math.min(empty.tArrive + 0.05, 0.25);
+        // Serve this counter meanwhile, if someone is coming on it.
+        const here = need.find((c) => c.lane === empty.lane);
+        if (!here || s.barista.lane !== empty.lane) continue;
+        target = here;
+      }
+    }
+    // A pickup or coin on its way: go and catch it when nothing is more urgent.
+    let item = null;
+    for (const it of s.items) {
+      if (rt < noticedAt('i' + it.id)) continue;
+      if (!wants.has(it.id)) wants.set(it.id, Math.random() < profile.collect);
+      if (!wants.get(it.id)) continue;
+      const v = it.kind === 'coin' ? cfg.coinSpeed : speed * cfg.pickupSpeed;
+      const tArrive = (it.x - (BAR_X - 6)) / v;
+      if (!item || tArrive < item.tArrive) item = { lane: it.lane, tArrive };
+    }
+    if (item && item.tArrive < 1.2 && s.barista.lane !== item.lane) {
+      const slack = target ? (target.x - BAR_X) / speed : 9;
+      const emptySoon = empty && empty.lane !== item.lane && empty.tArrive < item.tArrive + 1;
+      if (slack > item.tArrive + 1.5 && !emptySoon) {
+        down(item.lane);
+        up();
+        busyUntil = rt + Math.min(item.tArrive + 0.05, 0.4);
+        continue;
+      }
+    }
+    if (!target) continue;
+
+    // Toppings: when there is slack, and always the one asked for.
+    const slack = (target.x - BAR_X) / speed;
+    let layers = 0;
+    if (Math.random() < profile.toppings) {
+      if (target.want !== null && target.want !== undefined) layers = target.want + 1;
+      else if (slack > 3) layers = 1;
+      if (slack < walkTime(target.lane) + fill + layers * cfg.toppingTime + 1) layers = 0;
+      if (empty && empty.tArrive < fill + layers * cfg.toppingTime + 0.6) layers = 0;
+    }
+
     let lane = target.lane;
-    const pErr = profile.err * (1 + profile.stress * (pending.length - 1)) * (1 + profile.lanes * (s.openCount - 2));
+    const pErr = profile.err * (1 + profile.stress * (need.length - 1)) * (1 + profile.lanes * (s.openCount - 2));
     if (Math.random() < pErr) {
       const others = [];
       s.open.forEach((o, i) => { if (o && i !== lane) others.push(i); });
       lane = others[Math.floor(Math.random() * others.length)];
-    } else {
-      known.get(target.id).doneAt = t;
     }
-    tap(lane);
-    nextReady = t + profile.gap * (0.8 + Math.random() * 0.45) + (lane !== lastLane ? profile.switch : 0);
-    lastLane = lane;
+    down(lane);
+    const hold = fill + layers * cfg.toppingTime + profile.aim + gauss() * profile.holdSd;
+    releaseAt = rt + walkTime(lane) + Math.max(0.03, hold) + 1 / 60;
   }
 }
 
@@ -109,5 +232,5 @@ const [profileName, runsArg, overrideArg] = process.argv.slice(2);
 const profile = Object.assign({}, PROFILES[profileName], JSON.parse(process.argv[5] || '{}'));
 const override = overrideArg ? JSON.parse(overrideArg) : {};
 const out = [];
-for (let i = 0; i < +runsArg; i++) out.push(run(profile, override, 600));
+for (let i = 0; i < +runsArg; i++) out.push(run(profile, override, 900));
 console.log(JSON.stringify(out));

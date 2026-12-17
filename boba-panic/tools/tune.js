@@ -16,10 +16,17 @@ function batch(profile, n) {
     const parts = await Promise.all([0, 1, 2, 3].map(() => batch(profile, Math.ceil(runs / 4))));
     const all = parts.flat();
     const t = all.map((r) => r.t).sort((a, b) => a - b);
-    const cup = all.filter((r) => r.why === 'cup').length;
-    const four = all.filter((r) => r.open === 4).length;
+    const sum = (f) => all.reduce((a, r) => a + f(r), 0);
+    const lost = sum((r) => r.lost.walk + r.lost.cup + r.lost.empty) || 1;
+    const serves = sum((r) => r.serves) || 1;
+    const pct = (n, d) => Math.round(100 * n / d) + '%';
     console.log(profile.padEnd(4), 'median', q(t, 0.5).toFixed(0) + 's', ' p25', q(t, 0.25).toFixed(0), ' p75', q(t, 0.75).toFixed(0),
-      ' | died by cup', Math.round(100 * cup / all.length) + '%', ' reached 4 counters', Math.round(100 * four / all.length) + '%',
-      ' median score', q(all.map((r) => r.score).sort((a, b) => a - b), 0.5));
+      ' | median score', q(all.map((r) => r.score).sort((a, b) => a - b), 0.5),
+      ' 4 counters', pct(all.filter((r) => r.open === 4).length, all.length));
+    console.log('     lives lost per run', (lost / all.length).toFixed(1), ' by walk', pct(sum((r) => r.lost.walk), lost),
+      ' cup', pct(sum((r) => r.lost.cup), lost), ' empty', pct(sum((r) => r.lost.empty), lost),
+      ' | perfect', pct(sum((r) => r.perfect), serves), ' layers/serve', (sum((r) => r.layers) / serves).toFixed(2),
+      ' wasted/run', (sum((r) => r.wasted) / all.length).toFixed(1), ' power-ups/run', (sum((r) => r.powers) / all.length).toFixed(1),
+      ' pickups/run', (sum((r) => r.pickups) / all.length).toFixed(1));
   }
 })();
