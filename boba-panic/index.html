@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Boba Panic</title>
-<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap one of four counters to slide a boba cup to the customers walking up to it; serves in a row build a combo multiplier, and the run ends if a customer reaches the end or a cup slides off uncaught. It is an endless bar-serving game drawn with plain grey boxes on a dark background, with a score, a combo counter and a best score. Sound is synthesized in the browser and can be muted.">
+<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap a counter to slide a bubble tea cup to the cute animal customers hopping toward a chubby boba cup mascot; serves in a row build a combo multiplier, more counters open as the score grows, and the run ends if a customer reaches the end or a cup slides off uncaught. Flat pastel cartoon art drawn in code, synthesized sound that can be muted, score and best score.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#1c1c1c">
+<meta name="theme-color" content="#FFF8EC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
   html, body {
     margin: 0;
     height: 100%;
-    background: #1c1c1c;
+    background: #FFF8EC;
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -47,9 +47,39 @@
 (() => {
   'use strict';
 
+  // =====================================================================
+  // DIFFICULTY: every value that makes the game harder lives here.
+  //
+  // A ramp goes from `start` to `end` over `seconds` of play. `curve` shapes
+  // it: 1 is linear, below 1 moves fast early, above 1 moves slowly early.
+  // After `seconds` it keeps moving by `after` per second, never past
+  // `limit`, so an endless run always gets harder.
+  //
+  // Target: a new player survives 30-60 s on the first try, an experienced
+  // one 2-3 minutes. These values were tuned with a simulated player (see
+  // CLAUDE.md): medians about 55 s and 150 s. Real play-testing comes next.
+  // =====================================================================
+  const DIFFICULTY = {
+    // Customer walking speed, in view units per second (a counter is 282 long).
+    customerSpeed: { start: 24, end: 80, seconds: 100, curve: 0.8, after: 0.3, limit: 160 },
+    // Seconds between new customers.
+    spawnInterval: { start: 2.2, end: 0.65, seconds: 100, curve: 0.6, after: -0.004, limit: 0.25 },
+    // Cup sliding speed, in view units per second.
+    cupSpeed: { start: 320, end: 420, seconds: 150, curve: 1, after: 0, limit: 420 },
+    firstSpawn: 0.8,            // seconds before the first customer
+
+    counterOrder: [1, 2, 3, 0], // the order counters open in (0 = top)
+    startCounters: 2,           // counters open at the start
+    openAtScore: [10, 40],      // score that opens the 3rd and the 4th counter
+
+    impatientAt: 0.4,           // customers turn impatient in the last 40% of the counter
+    worriedAt: 0.3,             // mascot mood by difficulty level (0 = start, 1 = end of
+    panicAt: 0.7,               // the customer speed ramp)
+  };
+
   // ---------------------------------------------------------------------
-  // Tuning. All distances are in virtual units: the view is always
-  // VIEW_W wide and its height follows the screen's aspect ratio.
+  // Layout. All distances are in virtual units: the view is always VIEW_W
+  // wide and its height follows the screen's aspect ratio.
   // ---------------------------------------------------------------------
   const VIEW_W = 360;
   const MIN_VIEW_H = 560;
@@ -59,21 +89,12 @@
   const HUD_H = 56;
   const PLAY_PAD = 8;
 
-  const BAR_X = 56;        // player end of every counter
-  const DOOR_X = 344;      // far end of every counter (customers enter here)
-  const CUSTOMER_W = 32;
-  const CUP_W = 16;
-
-  const CUP_SPEED = 380;   // units per second
-
-  // Endless difficulty ramp, driven by seconds played.
-  const START_SPEED = 28;  // customer walking speed at the start
-  const SPEED_GAIN = 0.4;  // added per second played
-  const MAX_SPEED = 80;
-  const START_SPAWN = 1.8; // seconds between customers at the start
-  const SPAWN_DECAY = 0.992; // interval multiplier per second played
-  const MIN_SPAWN = 0.6;
-  const FIRST_SPAWN = 0.6;
+  const BAR_X = 66;          // serving end of every counter
+  const COUNTER_END = 348;   // far end: a cup that passes it falls off
+  const COUNTER_H = 18;
+  const CUSTOMER_W = 40;     // width used for catching; heads are drawn a bit wider
+  const CUP_W = 20;
+  const MASCOT_X = 33;       // centre of the mascot's feet
 
   // Combo: every COMBO_STEP serves in a row raise the score multiplier by one.
   const COMBO_STEP = 5;
@@ -101,43 +122,369 @@
   const BASS_HZ = 130.81;                      // C3
   // Two bars of eighth notes; numbers are semitones above BASS_HZ.
   const BASS_LINE = [0, null, null, 0, 7, null, 4, null, 0, null, null, 0, 5, null, 7, null];
-  const MUTE_BUTTON = { x: 232, y: 9, w: 44, h: 38 };
+  const MUTE_BUTTON = { x: 228, y: 9, w: 48, h: 38 };
 
   const BEST_KEY = 'boba-panic.best';
   const MUTED_KEY = 'boba-panic.muted';
 
-  const C = {
-    page: '#1c1c1c',
-    hud: '#202020',
-    laneA: '#2c2c2c',
-    laneB: '#313131',
-    door: '#1f1f1f',
-    counter: '#565656',
-    counterTop: '#6a6a6a',
-    customer: '#9c9c9c',
-    customerServed: '#c6c6c6',
-    cup: '#e4e4e4',
-    droplet: '#b4b4b4',
-    barista: '#787878',
-    text: '#ececec',
-    textDim: '#9a9a9a',
-    bar: '#3c3c3c',
+  // ---------------------------------------------------------------------
+  // Palette
+  // ---------------------------------------------------------------------
+  const INK = '#4A2C1A';   // outlines and text
+  const P = {
+    milk: '#E8B98A',
+    taro: '#B79AE0',
+    matcha: '#8FD18A',
+    berry: '#F58FB0',
+    cream: '#FFF3DC',
+    bg: '#FFF8EC',
   };
-  const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  const TEAS = ['milk', 'taro', 'matcha', 'berry'];   // cup colour of each counter
+  const C = {
+    laneTint: '#FFF4E4',
+    inkSoft: '#8C6B55',
+    counterTop: '#F6D8B6',
+    closed: '#EFE5D8',
+    track: '#EAD9C4',
+    blush: '#E0577F',
+  };
+  const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
   const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---------------------------------------------------------------------
+  // Characters, drawn as SVG in code. Each pose is its own small SVG that is
+  // rasterized once per screen size; all motion (squash-and-stretch, bounce,
+  // wobble, tilt) is done with canvas transforms, so frames stay cheap.
+  // ---------------------------------------------------------------------
+  const SW = 3;   // outline width, in view units (about 3 CSS px on a phone)
+
+  const attrs = (a) => Object.keys(a).map((k) => k + '="' + a[k] + '"').join(' ');
+  const el = (tag, a) => '<' + tag + ' ' + attrs(a) + '/>';
+  const stroke = (w) => ({ stroke: INK, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  const line = (d, w, color) => el('path', { d, fill: 'none', stroke: color || INK, 'stroke-width': w || 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+
+  // Shapes that share one outline: a wide ink stroke under all of them, then
+  // the fills on top, so only the outer edge of the silhouette is outlined.
+  function silhouette(shapes) {
+    let under = '';
+    let over = '';
+    for (const [tag, a, fill] of shapes) {
+      under += el(tag, Object.assign({}, a, { fill: INK }, stroke(SW * 2)));
+      over += el(tag, Object.assign({}, a, { fill }));
+    }
+    return under + over;
+  }
+
+  function eye(x, y, s) {
+    s = s || 1;
+    return el('ellipse', { cx: x, cy: y, rx: 4.3 * s, ry: 5.3 * s, fill: INK }) +
+      el('circle', { cx: x - 1.4 * s, cy: y - 2 * s, r: 1.8 * s, fill: '#fff' }) +
+      el('circle', { cx: x + 1.5 * s, cy: y + 1.8 * s, r: 0.8 * s, fill: '#fff' });
+  }
+  const happyEye = (x, y, color) => line('M' + (x - 4.5) + ' ' + (y + 1.5) + ' Q' + x + ' ' + (y - 5) + ' ' + (x + 4.5) + ' ' + (y + 1.5), 2.8, color);
+  const cheek = (x, y, color) => el('ellipse', { cx: x, cy: y, rx: 4.4, ry: 2.7, fill: color || P.berry, opacity: 0.8 });
+
+  // The popping-vein mark of an impatient customer.
+  function angerMark(x, y) {
+    const r = 3.4;
+    let d = '';
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      d += 'M' + (x + sx * r) + ' ' + (y + sy) + ' Q' + (x + sx) + ' ' + (y + sy) + ' ' + (x + sx) + ' ' + (y + sy * r) + ' ';
+    }
+    return line(d, 2.2, C.blush);
+  }
+
+  // A face in one of three expressions: 'wait', 'mad' (impatient) or 'happy'.
+  function face(expr, f) {
+    const { cx, ey, dx } = f;
+    let s = '';
+    if (expr === 'happy') {
+      s += happyEye(cx - dx, ey, f.happyEyeColor) + happyEye(cx + dx, ey, f.happyEyeColor);
+    } else {
+      const drawEye = f.eye || ((x, y, e) => eye(x, y, e === 'mad' ? 0.86 : 1));
+      s += drawEye(cx - dx, ey, expr) + drawEye(cx + dx, ey, expr);
+    }
+    s += cheek(cx - f.cheekDx, f.cheekY, f.cheekColor) + cheek(cx + f.cheekDx, f.cheekY, f.cheekColor);
+    const my = f.mouthY;
+    if (expr === 'mad') {
+      const by = ey - 9 + (f.browLift || 0);
+      s += line('M' + (cx - dx - 5) + ' ' + by + ' L' + (cx - dx + 4) + ' ' + (by + 2.8), 2.6);
+      s += line('M' + (cx + dx + 5) + ' ' + by + ' L' + (cx + dx - 4) + ' ' + (by + 2.8), 2.6);
+      s += angerMark(f.mark[0], f.mark[1]);
+    }
+    const custom = f.mouth && f.mouth(expr);
+    if (custom) {
+      s += custom;
+    } else if (expr === 'wait') {
+      s += line('M' + (cx - 4) + ' ' + my + ' Q' + cx + ' ' + (my + 4) + ' ' + (cx + 4) + ' ' + my);
+    } else if (expr === 'mad') {
+      s += line('M' + (cx - 4) + ' ' + (my + 3) + ' Q' + cx + ' ' + (my - 1.5) + ' ' + (cx + 4) + ' ' + (my + 3));
+    } else {
+      s += el('path', Object.assign({ d: 'M' + (cx - 5.5) + ' ' + (my - 1) + ' Q' + cx + ' ' + (my + 9) + ' ' + (cx + 5.5) + ' ' + (my - 1) + ' Z', fill: INK }, stroke(1.5)));
+      s += el('ellipse', { cx, cy: my + 2.6, rx: 2.4, ry: 1.3, fill: P.berry });
+    }
+    return s;
+  }
+  const wMouth = (cx, y) => line('M' + (cx - 3.5) + ' ' + y + ' q1.75 2.4 3.5 0 q1.75 2.4 3.5 0', 2.4);
+
+  // Customer heads: 68 x 74, head centred at (34, 50), anchored at the chin.
+  const HEAD = { w: 68, h: 74, cx: 34, cy: 50, ax: 34, ay: 70 };
+  const ANIMALS = {
+    frog(expr) {
+      const { cx, cy } = HEAD;
+      return silhouette([
+        ['circle', { cx: cx - 11, cy: cy - 15, r: 9 }, P.matcha],
+        ['circle', { cx: cx + 11, cy: cy - 15, r: 9 }, P.matcha],
+        ['ellipse', { cx, cy, rx: 23, ry: 18 }, P.matcha],
+      ]) + face(expr, {
+        cx, ey: cy - 15, dx: 11, cheekDx: 15, cheekY: cy + 3, mouthY: cy + 5, mark: [cx + 22, cy - 25], browLift: -1,
+        mouth: (e) => (e === 'wait' ? line('M' + (cx - 8) + ' ' + (cy + 3) + ' Q' + cx + ' ' + (cy + 10) + ' ' + (cx + 8) + ' ' + (cy + 3)) : null),
+      });
+    },
+    bunny(expr) {
+      const { cx, cy } = HEAD;
+      const ear = (s) => ({ cx: cx + s * 9, cy: cy - 27, rx: 6.5, ry: 15, transform: 'rotate(' + s * 10 + ' ' + (cx + s * 9) + ' ' + (cy - 27) + ')' });
+      const inner = (s) => Object.assign(ear(s), { rx: 2.8, ry: 10, fill: P.berry });
+      return silhouette([
+        ['ellipse', ear(-1), P.cream],
+        ['ellipse', ear(1), P.cream],
+        ['circle', { cx, cy, r: 20 }, P.cream],
+      ]) + el('ellipse', inner(-1)) + el('ellipse', inner(1)) +
+        el('ellipse', Object.assign({ cx, cy: cy + 4, rx: 2.6, ry: 1.9, fill: P.berry }, stroke(1.4))) +
+        face(expr, {
+          cx, ey: cy - 2, dx: 8, cheekDx: 13, cheekY: cy + 6, mouthY: cy + 8, mark: [cx + 17, cy - 13],
+          mouth: (e) => (e === 'wait' ? wMouth(cx, cy + 7) : null),
+        });
+    },
+    panda(expr) {
+      const { cx, cy } = HEAD;
+      const patch = (s) => el('ellipse', { cx: cx + s * 8.5, cy: cy - 1, rx: 5.8, ry: 7.4, fill: INK, transform: 'rotate(' + (-s * 30) + ' ' + (cx + s * 8.5) + ' ' + (cy - 1) + ')' });
+      return silhouette([
+        ['circle', { cx: cx - 15, cy: cy - 15, r: 7.5 }, INK],
+        ['circle', { cx: cx + 15, cy: cy - 15, r: 7.5 }, INK],
+        ['circle', { cx, cy, r: 20 }, P.cream],
+      ]) + patch(-1) + patch(1) +
+        el('ellipse', { cx, cy: cy + 5.5, rx: 2.8, ry: 2, fill: INK }) +
+        face(expr, {
+          cx, ey: cy - 2, dx: 8.5, cheekDx: 14, cheekY: cy + 7, mouthY: cy + 9, mark: [cx + 18, cy - 12], browLift: -2.5,
+          happyEyeColor: '#fff',
+          eye: (x, y, e) => el('circle', { cx: x, cy: y, r: e === 'mad' ? 2.9 : 3.5, fill: '#fff' }) +
+            el('circle', { cx: x + 0.4, cy: y + 0.4, r: 2.1, fill: INK }) +
+            el('circle', { cx: x - 0.3, cy: y - 0.8, r: 0.8, fill: '#fff' }),
+        });
+    },
+    cat(expr) {
+      const { cx, cy } = HEAD;
+      const ear = (s) => 'M' + (cx + s * 19) + ' ' + (cy - 7) + ' L' + (cx + s * 15) + ' ' + (cy - 29) + ' L' + (cx + s * 3) + ' ' + (cy - 18) + ' Z';
+      const inner = (s) => 'M' + (cx + s * 15.5) + ' ' + (cy - 12) + ' L' + (cx + s * 14) + ' ' + (cy - 23.5) + ' L' + (cx + s * 7.5) + ' ' + (cy - 17) + ' Z';
+      const whiskers = (s) => line('M' + (cx + s * 13) + ' ' + (cy + 5) + ' L' + (cx + s * 25) + ' ' + (cy + 3) + ' M' + (cx + s * 13) + ' ' + (cy + 8) + ' L' + (cx + s * 24) + ' ' + (cy + 10), 1.8);
+      return silhouette([
+        ['path', { d: ear(-1) }, P.milk],
+        ['path', { d: ear(1) }, P.milk],
+        ['circle', { cx, cy, r: 20 }, P.milk],
+      ]) + el('path', { d: inner(-1), fill: P.berry }) + el('path', { d: inner(1), fill: P.berry }) +
+        whiskers(-1) + whiskers(1) +
+        el('path', Object.assign({ d: 'M' + (cx - 2.3) + ' ' + (cy + 3.4) + ' L' + (cx + 2.3) + ' ' + (cy + 3.4) + ' L' + cx + ' ' + (cy + 5.8) + ' Z', fill: P.berry }, stroke(1.4))) +
+        face(expr, {
+          cx, ey: cy - 3, dx: 8.5, cheekDx: 13, cheekY: cy + 6, mouthY: cy + 8, mark: [cx + 18, cy - 14],
+          mouth: (e) => (e === 'wait' ? wMouth(cx, cy + 6.5) : null),
+        });
+    },
+    pig(expr) {
+      const { cx, cy } = HEAD;
+      const ear = (s) => 'M' + (cx + s * 6) + ' ' + (cy - 18) + ' Q' + (cx + s * 16) + ' ' + (cy - 31) + ' ' + (cx + s * 27) + ' ' + (cy - 21) +
+        ' Q' + (cx + s * 25) + ' ' + (cy - 12) + ' ' + (cx + s * 17) + ' ' + (cy - 9) + ' Z';
+      const fold = (s) => line('M' + (cx + s * 13) + ' ' + (cy - 21) + ' Q' + (cx + s * 19) + ' ' + (cy - 22) + ' ' + (cx + s * 23) + ' ' + (cy - 18), 2.2);
+      return silhouette([
+        ['path', { d: ear(-1) }, P.berry],
+        ['path', { d: ear(1) }, P.berry],
+        ['circle', { cx, cy, r: 20 }, P.berry],
+      ]) + fold(-1) + fold(1) + el('ellipse', Object.assign({ cx, cy: cy + 5, rx: 7.5, ry: 5.5, fill: '#FBC4D6' }, stroke(2.4))) +
+        el('ellipse', { cx: cx - 2.8, cy: cy + 5, rx: 1.3, ry: 2.1, fill: INK }) +
+        el('ellipse', { cx: cx + 2.8, cy: cy + 5, rx: 1.3, ry: 2.1, fill: INK }) +
+        face(expr, { cx, ey: cy - 6, dx: 9.5, cheekDx: 15, cheekY: cy + 3, cheekColor: C.blush, mouthY: cy + 13.5, mark: [cx + 17, cy - 15] });
+    },
+    koala(expr) {
+      const { cx, cy } = HEAD;
+      return silhouette([
+        ['circle', { cx: cx - 19, cy: cy - 13, r: 11 }, P.taro],
+        ['circle', { cx: cx + 19, cy: cy - 13, r: 11 }, P.taro],
+        ['circle', { cx, cy, r: 20 }, P.taro],
+      ]) + el('circle', { cx: cx - 20, cy: cy - 12, r: 6, fill: P.cream }) +
+        el('circle', { cx: cx + 20, cy: cy - 12, r: 6, fill: P.cream }) +
+        el('ellipse', { cx, cy: cy + 4, rx: 5, ry: 6.3, fill: INK }) +
+        el('circle', { cx: cx - 1.6, cy: cy + 1.6, r: 1.3, fill: '#fff' }) +
+        face(expr, { cx, ey: cy - 5, dx: 10.5, cheekDx: 14.5, cheekY: cy + 7, mouthY: cy + 13, mark: [cx + 15, cy - 19] });
+    },
+  };
+  const ANIMAL_NAMES = Object.keys(ANIMALS);
+  const EXPRESSIONS = ['wait', 'mad', 'happy'];
+
+  // The mascot: a chubby boba cup. 84 x 98, anchored between its feet.
+  const MASCOT = { w: 84, h: 98, ax: 42, ay: 92 };
+  const MOODS = ['calm', 'worried', 'panic', 'over'];
+  function mascotSvg(mood) {
+    const cx = 42;
+    let s = '';
+    // Straw (behind the lid), dome lid with a shine, chubby body, rim on top.
+    s += el('rect', Object.assign({ x: cx + 3, y: 5, width: 8, height: 36, rx: 3, fill: P.matcha, transform: 'rotate(14 ' + (cx + 7) + ' 41)' }, stroke(SW)));
+    s += el('path', Object.assign({ d: 'M' + (cx - 23) + ' 39 A23 21 0 0 1 ' + (cx + 23) + ' 39 Z', fill: P.cream }, stroke(SW)));
+    s += line('M' + (cx - 15) + ' 32 Q' + (cx - 11) + ' 25 ' + (cx - 4) + ' 23', 3, '#fff');
+    s += el('path', Object.assign({ d: 'M' + (cx - 22) + ' 42 Q' + (cx - 28) + ' 68 ' + (cx - 17) + ' 87 Q' + cx + ' 93 ' + (cx + 17) + ' 87 Q' + (cx + 28) + ' 68 ' + (cx + 22) + ' 42 Z', fill: P.milk }, stroke(SW)));
+    for (const [x, y] of [[-12, 81], [-4, 85], [5, 84], [13, 79], [-18, 74], [19, 72]]) {
+      s += el('circle', { cx: cx + x, cy: y, r: 3.7, fill: INK }) + el('circle', { cx: cx + x - 1.1, cy: y - 1.2, r: 1.1, fill: '#fff' });
+    }
+    s += el('rect', Object.assign({ x: cx - 26, y: 36, width: 52, height: 9, rx: 4.5, fill: P.berry }, stroke(SW)));
+
+    // Tiny stick arms with round hands; left arm points, mirrored for the right.
+    const ARMS = {
+      calm: [[-22, 62], [-31, 74]],
+      worried: [[-22, 60], [-32, 63], [-34, 53]],
+      panic: [[-22, 56], [-33, 46], [-32, 31]],
+      over: [[-22, 66], [-36, 72]],
+    };
+    for (const side of [-1, 1]) {
+      const pts = ARMS[mood].map(([x, y]) => [cx - side * x, y]);
+      s += line('M' + pts.map((p) => p.join(' ')).join(' L'), 3.4);
+      const [hx, hy] = pts[pts.length - 1];
+      s += el('circle', Object.assign({ cx: hx, cy: hy, r: 3.6, fill: P.milk }, stroke(2.6)));
+    }
+
+    const ey = 58;
+    const ex = 9;
+    s += cheek(cx - 16, 66) + cheek(cx + 16, 66);
+    if (mood === 'calm') {
+      s += eye(cx - ex, ey) + eye(cx + ex, ey);
+      s += line('M' + (cx - 5) + ' 66 Q' + cx + ' 71 ' + (cx + 5) + ' 66');
+    } else if (mood === 'worried') {
+      s += eye(cx - ex, ey) + eye(cx + ex, ey);
+      s += line('M' + (cx - 14) + ' 50 L' + (cx - 5) + ' 46.5', 2.6) + line('M' + (cx + 14) + ' 50 L' + (cx + 5) + ' 46.5', 2.6);
+      s += line('M' + (cx - 6) + ' 68 q3 -3 6 0 q3 3 6 0', 2.6);
+      s += el('path', Object.assign({ d: 'M' + (cx + 26) + ' 41 Q' + (cx + 30) + ' 47 ' + (cx + 29.5) + ' 48.5 A3.4 3.4 0 1 1 ' + (cx + 22.5) + ' 48.5 Q' + (cx + 22) + ' 47 ' + (cx + 26) + ' 41 Z', fill: '#fff' }, stroke(2.2)));
+    } else if (mood === 'panic') {
+      for (const x of [cx - ex, cx + ex]) {
+        s += el('circle', Object.assign({ cx: x, cy: ey - 1, r: 6.8, fill: '#fff' }, stroke(2.4)));
+        s += el('circle', { cx: x, cy: ey - 0.5, r: 2.4, fill: INK });
+        s += el('circle', { cx: x - 0.8, cy: ey - 1.6, r: 0.8, fill: '#fff' });
+      }
+      s += line('M' + (cx - 15) + ' 47 Q' + (cx - 10) + ' 43 ' + (cx - 5) + ' 46', 2.6) + line('M' + (cx + 15) + ' 47 Q' + (cx + 10) + ' 43 ' + (cx + 5) + ' 46', 2.6);
+      s += el('ellipse', { cx, cy: 70, rx: 4.6, ry: 5.6, fill: INK });
+      s += el('ellipse', { cx, cy: 73, rx: 2.7, ry: 1.7, fill: P.berry });
+    } else {
+      for (const x of [cx - ex, cx + ex]) {
+        s += line('M' + (x - 4) + ' ' + (ey - 4) + ' L' + (x + 4) + ' ' + (ey + 4) + ' M' + (x + 4) + ' ' + (ey - 4) + ' L' + (x - 4) + ' ' + (ey + 4), 3);
+      }
+      s += line('M' + (cx - 6) + ' 68 q1.5 -2.5 3 0 q1.5 2.5 3 0 q1.5 -2.5 3 0 q1.5 2.5 3 0', 2.4);
+    }
+    return s;
+  }
+
+  // A cup sliding down a counter. 32 x 42, anchored at the bottom centre.
+  const CUP = { w: 32, h: 42, ax: 16, ay: 39 };
+  function cupSvg(tea) {
+    const cx = 16;
+    return el('rect', Object.assign({ x: cx + 1, y: 2, width: 5, height: 16, rx: 2, fill: P.cream, transform: 'rotate(12 ' + (cx + 3.5) + ' 18)' }, stroke(2.4))) +
+      el('path', Object.assign({ d: 'M' + (cx - 10) + ' 17 A10 9 0 0 1 ' + (cx + 10) + ' 17 Z', fill: P.cream }, stroke(2.6))) +
+      line('M' + (cx - 6) + ' 14 Q' + (cx - 4) + ' 11 ' + (cx - 1) + ' 10', 1.8, '#fff') +
+      el('path', Object.assign({ d: 'M' + (cx - 10.5) + ' 19 L' + (cx + 10.5) + ' 19 L' + (cx + 8) + ' 36 Q' + cx + ' 39.5 ' + (cx - 8) + ' 36 Z', fill: P[tea] }, stroke(SW))) +
+      [[-4, 33], [1, 35], [5, 32], [-1, 30]].map(([x, y]) => el('circle', { cx: cx + x, cy: y, r: 1.9, fill: INK })).join('') +
+      el('rect', Object.assign({ x: cx - 11.5, y: 15.5, width: 23, height: 5, rx: 2.5, fill: tea === 'berry' ? P.cream : P.berry }, stroke(2.4)));
+  }
+
+  // A tea puddle with a few pearls. 72 x 24, anchored at its centre.
+  const PUDDLE = { w: 72, h: 24, ax: 36, ay: 12 };
+  function puddleSvg(tea) {
+    return el('path', Object.assign({ d: 'M8 13 Q5 6 18 6 Q26 3 35 6 Q46 2 55 6 Q67 7 63 13 Q61 20 47 18 Q36 22 24 19 Q8 20 8 13 Z', fill: P[tea] }, stroke(SW))) +
+      el('ellipse', { cx: 24, cy: 9.5, rx: 6, ry: 1.6, fill: '#fff', opacity: 0.7 }) +
+      [[30, 13], [41, 11], [50, 14], [20, 14]].map(([x, y]) => el('circle', { cx: x, cy: y, r: 2.6, fill: INK })).join('');
+  }
+
+  // A sweat drop. 14 x 18, anchored at its centre.
+  const DROP = { w: 14, h: 18, ax: 7, ay: 10 };
+  const dropSvg = () => el('path', Object.assign({ d: 'M7 2.5 Q12 9.5 11.2 12 A4.6 4.6 0 1 1 2.8 12 Q2 9.5 7 2.5 Z', fill: '#fff' }, stroke(2.2))) +
+    el('circle', { cx: 5.6, cy: 12, r: 1, fill: P.berry, opacity: 0.6 });
+
+  // ---------------------------------------------------------------------
+  // Sprite cache: SVG -> image -> canvas raster at the current pixel scale.
+  // Until an image has loaded, a plain circle in its colour stands in, so the
+  // game never waits for art.
+  // ---------------------------------------------------------------------
+  const sprites = (() => {
+    const defs = new Map();
+    const cache = new Map();
+
+    function define(name, box, body, color) {
+      const w = box.w;
+      const h = box.h;
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w * 4 + '" height="' + h * 4 +
+        '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>';
+      const def = { w, h, ax: box.ax, ay: box.ay, color, img: null, ready: false };
+      defs.set(name, def);
+      try {
+        const img = new Image();
+        img.onload = () => { def.ready = true; };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        def.img = img;
+      } catch (e) { /* stay on the fallback shape */ }
+    }
+
+    function raster(name, scale, pxScale) {
+      const def = defs.get(name);
+      if (!def || !def.ready) return null;
+      const key = name + '@' + scale;
+      let c = cache.get(key);
+      if (!c) {
+        c = document.createElement('canvas');
+        c.width = Math.max(1, Math.ceil(def.w * scale * pxScale));
+        c.height = Math.max(1, Math.ceil(def.h * scale * pxScale));
+        const g = c.getContext('2d');
+        g.drawImage(def.img, 0, 0, c.width, c.height);
+        cache.set(key, c);
+      }
+      return c;
+    }
+
+    return {
+      define,
+      def: (name) => defs.get(name),
+      raster,
+      clear: () => cache.clear(),
+      // Rasterize every sprite now so nothing is drawn for the first time mid-game.
+      warm(scales, pxScale) {
+        for (const name of defs.keys()) for (const s of scales) raster(name, s, pxScale);
+      },
+      allReady: () => [...defs.values()].every((d) => d.ready),
+    };
+  })();
+
+  for (const name of ANIMAL_NAMES) {
+    const color = { frog: P.matcha, bunny: P.cream, panda: P.cream, cat: P.milk, pig: P.berry, koala: P.taro }[name];
+    for (const expr of EXPRESSIONS) sprites.define(name + '-' + expr, HEAD, ANIMALS[name](expr), color);
+  }
+  for (const mood of MOODS) sprites.define('mascot-' + mood, MASCOT, mascotSvg(mood), P.milk);
+  for (const tea of TEAS) {
+    sprites.define('cup-' + tea, CUP, cupSvg(tea), P[tea]);
+    sprites.define('puddle-' + tea, PUDDLE, puddleSvg(tea), P[tea]);
+  }
+  sprites.define('drop', DROP, dropSvg(), '#fff');
 
   // ---------------------------------------------------------------------
   // Canvas and layout
   // ---------------------------------------------------------------------
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });   // opaque: cheaper to composite
 
   let viewH = 640;   // virtual height
   let pxScale = 1;   // virtual units -> backing-store pixels
   let playTop = 0;
   let laneH = 0;
+  let mascotScale = 1;
+  const TITLE_MASCOT_SCALE = 1.5;
+  const MAX_DPR = 2;
+
 
   function resize() {
     const sw = Math.max(1, stage.clientWidth);
@@ -145,7 +492,7 @@
     viewH = Math.min(MAX_VIEW_H, Math.max(MIN_VIEW_H, VIEW_W * sh / sw));
     const cssW = Math.min(sw, sh * VIEW_W / viewH);
     const cssH = cssW * viewH / VIEW_W;
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
     canvas.style.width = cssW + 'px';
     canvas.style.height = cssH + 'px';
     canvas.width = Math.round(cssW * dpr);
@@ -153,14 +500,34 @@
     pxScale = canvas.width / VIEW_W;
     playTop = HUD_H + PLAY_PAD;
     laneH = (viewH - playTop - PLAY_PAD) / LANES;
+    mascotScale = Math.round(Math.min(1, laneH / 140) * 100) / 100;
+    sprites.clear();
+    warmSprites();
+    buildBackground();
     draw();
   }
 
+  // The floor and lane stripes never change, so they are drawn once per
+  // screen size and copied in each frame.
+  const bgCanvas = document.createElement('canvas');
+  function buildBackground() {
+    bgCanvas.width = canvas.width;
+    bgCanvas.height = canvas.height;
+    const g = bgCanvas.getContext('2d');
+    if (!g) return;
+    g.fillStyle = P.bg;
+    g.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    g.setTransform(pxScale, 0, 0, pxScale, 0, 0);
+    g.fillStyle = C.laneTint;
+    for (let i = 1; i < LANES; i += 2) g.fillRect(0, laneTop(i), VIEW_W, laneH);
+  }
+
+  function warmSprites() {
+    sprites.warm([1, mascotScale, TITLE_MASCOT_SCALE], pxScale);
+  }
+
   const laneTop = (i) => playTop + i * laneH;
-  const counterY = (i) => laneTop(i) + laneH * 0.6;
-  const counterH = () => laneH * 0.24;
-  const customerH = () => laneH * 0.44;
-  const cupH = () => Math.max(14, laneH * 0.16);
+  const counterY = (i) => laneTop(i) + laneH * 0.62;
 
   function laneAt(viewY) {
     const i = Math.floor((viewY - playTop) / laneH);
@@ -170,6 +537,7 @@
   const rand = (min, max) => min + Math.random() * (max - min);
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
+  const backOut = (v) => { const t = clamp01(v) - 1; return 1 + t * t * (2.7 * t + 1.7); };
 
   // ---------------------------------------------------------------------
   // Sound. Everything here is optional: without Web Audio, before the first
@@ -366,25 +734,31 @@
   // Game state
   // ---------------------------------------------------------------------
   let state = 'title';   // 'title' | 'playing' | 'over'
-  let customers = [];    // { lane, x, served, fade }  x = left edge
-  let cups = [];         // { lane, x }                x = left edge
-  let particles = [];    // { x, y, vx, vy, g, life, max, size, color }
-  let popups = [];       // { x, y, text, t }
+  let customers = [];    // { id, lane, x, animal, served, fade }  x = left edge
+  let cups = [];         // { lane, x, t }                         x = left edge
+  let particles = [];    // { x, y, vx, vy, g, life, max, size, color, drop }
+  let popups = [];       // { x, y, text, t, size }
   let score = 0;
   let combo = 0;         // serves in a row
   let best = loadBest();
   let newBest = false;
   let time = 0;          // seconds played this run
   let spawnTimer = 0;
+  let nextId = 1;
+  let openCount = DIFFICULTY.startCounters;
+  const isOpen = new Array(LANES).fill(false);
+  const openT = new Array(LANES).fill(9);     // seconds since a counter opened
+  const closedShake = new Array(LANES).fill(0);
   let overT = 0;         // real seconds since game over
   let overReason = '';
   let culprit = null;    // the customer that got through, or null for a lost cup
-  let spill = null;      // { x, y, w, h, t } puddle left by the splashed cup
-  let baristaLane = 1;
+  let spill = null;      // { x, y, tea, t } puddle left by the splashed cup
   let scorePop = 0;      // 1 -> 0 pulses for the HUD
   let comboPop = 0;
   let multPop = 0;
+  let clock = 0;         // real seconds since load, for idle animation
   const laneFlash = new Array(LANES).fill(0);
+  const mascot = { lane: DIFFICULTY.counterOrder[0], fromY: 0, hopT: 1, landT: 1, throwT: 1, dropT: 0 };
 
   function loadBest() {
     try {
@@ -406,6 +780,13 @@
     } catch (e) { /* vibration unavailable */ }
   }
 
+  function setOpenCount(n) {
+    openCount = n;
+    isOpen.fill(false);
+    for (let k = 0; k < n; k++) isOpen[DIFFICULTY.counterOrder[k]] = true;
+  }
+  setOpenCount(DIFFICULTY.startCounters);
+
   function startGame() {
     state = 'playing';
     customers = [];
@@ -416,39 +797,94 @@
     combo = 0;
     newBest = false;
     time = 0;
-    spawnTimer = FIRST_SPAWN;
+    spawnTimer = DIFFICULTY.firstSpawn;
     overT = 0;
     overReason = '';
     culprit = null;
     spill = null;
     scorePop = comboPop = multPop = 0;
     laneFlash.fill(0);
+    closedShake.fill(0);
+    openT.fill(9);
+    setOpenCount(DIFFICULTY.startCounters);
+    Object.assign(mascot, { lane: DIFFICULTY.counterOrder[0], hopT: 1, landT: 1, throwT: 1 });
     buzz(0);   // cut a fail vibration that is still running
     sound.startBeat();
   }
 
+  function ramp(r, t) {
+    const k = Math.min(1, t / r.seconds);
+    let v = r.start + (r.end - r.start) * Math.pow(k, r.curve);
+    if (t > r.seconds) v += r.after * (t - r.seconds);
+    return r.end >= r.start ? Math.min(r.limit, v) : Math.max(r.limit, v);
+  }
+  const customerSpeed = () => ramp(DIFFICULTY.customerSpeed, time);
+  const spawnInterval = () => ramp(DIFFICULTY.spawnInterval, time);
+  const cupSpeed = () => ramp(DIFFICULTY.cupSpeed, time);
+  // 0 at the start, 1 once the customer speed has reached its end value.
+  const level = () => {
+    const r = DIFFICULTY.customerSpeed;
+    return clamp01((customerSpeed() - r.start) / (r.end - r.start));
+  };
   const multiplier = () => Math.min(MAX_MULT, 1 + Math.floor(combo / COMBO_STEP));
-  const customerSpeed = () => Math.min(MAX_SPEED, START_SPEED + SPEED_GAIN * time);
-  const difficulty = () => (customerSpeed() - START_SPEED) / (MAX_SPEED - START_SPEED);   // 0..1
-  const spawnInterval = () => Math.max(MIN_SPAWN, START_SPAWN * Math.pow(SPAWN_DECAY, time));
+  const nextOpenScore = () => (openCount < LANES ? DIFFICULTY.openAtScore[openCount - DIFFICULTY.startCounters] : null);
+
+  function mood() {
+    if (state === 'over') return 'over';
+    if (state !== 'playing') return 'calm';
+    const l = level();
+    if (l >= DIFFICULTY.panicAt) return 'panic';
+    if (l >= DIFFICULTY.worriedAt) return 'worried';
+    return 'calm';
+  }
 
   function spawnCustomer() {
-    // Skip lanes whose doorway is still occupied so customers never overlap.
-    const open = [];
+    // Only open counters, and never on top of someone still at the entrance.
+    const free = [];
     for (let i = 0; i < LANES; i++) {
+      if (!isOpen[i]) continue;
       const blocked = customers.some((c) => c.lane === i && !c.served && c.x > VIEW_W - CUSTOMER_W - 12);
-      if (!blocked) open.push(i);
+      if (!blocked) free.push(i);
     }
-    if (!open.length) return false;
-    const lane = open[Math.floor(Math.random() * open.length)];
-    customers.push({ lane, x: VIEW_W, served: false, fade: 0 });
+    if (!free.length) return false;
+    const lane = free[Math.floor(Math.random() * free.length)];
+    customers.push({ id: nextId++, lane, x: VIEW_W + 4, animal: Math.floor(Math.random() * ANIMAL_NAMES.length), served: false, fade: 0 });
     return true;
   }
 
+  function mascotFootY(lane) {
+    return counterY(lane) + COUNTER_H;
+  }
+
   function throwCup(lane) {
-    cups.push({ lane, x: BAR_X });
-    baristaLane = lane;
+    if (!isOpen[lane]) {
+      closedShake[lane] = 1;
+      return;
+    }
+    cups.push({ lane, x: BAR_X, t: 0 });
     laneFlash[lane] = 1;
+    if (lane !== mascot.lane) {
+      mascot.fromY = mascotDrawY();
+      mascot.lane = lane;
+      mascot.hopT = 0;
+    }
+    mascot.throwT = 0;
+  }
+
+  function openNextCounter() {
+    const lane = DIFFICULTY.counterOrder[openCount];
+    setOpenCount(openCount + 1);
+    openT[lane] = 0;
+    laneFlash[lane] = 1.5;
+    const y = counterY(lane);
+    popups.push({ x: (BAR_X + COUNTER_END) / 2, y: y - 18, text: 'NEW COUNTER!', t: -0.1, size: 20 });
+    for (let i = 0; i < 16; i++) {
+      const life = rand(0.4, 0.8);
+      particles.push({
+        x: rand(BAR_X, COUNTER_END), y, vx: rand(-40, 40), vy: -rand(60, 180),
+        g: 380, life, max: life, size: rand(2.5, 4.5), color: P[TEAS[i % 4]],
+      });
+    }
   }
 
   function serve(c) {
@@ -462,32 +898,37 @@
     c.served = true;
     c.fade = SERVED_TIME;
 
-    const r = customerRect(c);
-    popups.push({ x: r.x + r.w / 2, y: r.y - 6, text: '+' + mult, t: 0 });
+    const x = c.x + CUSTOMER_W / 2;
+    const y = counterY(c.lane);
+    popups.push({ x, y: y - 62, text: '+' + mult, t: 0, size: 20 });
+    const tea = P[TEAS[c.lane]];
     for (let i = 0; i < 12; i++) {
       const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05);   // upward fan
       const speed = rand(60, 170);
       const life = rand(0.3, 0.55);
       particles.push({
-        x: c.x, y: counterY(c.lane) - cupH() * 0.3,
+        x: c.x, y: y - 14,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        g: 420, life, max: life, size: rand(3, 5.5), color: C.cup,
+        g: 420, life, max: life, size: rand(2.5, 4.5), color: i % 4 ? tea : INK,
       });
     }
     buzz(SERVE_BUZZ);
+
+    while (nextOpenScore() !== null && score >= nextOpenScore()) openNextCounter();
   }
 
-  // The cup bursts into droplets and leaves a puddle. dir: -1 sprays left, 1 right.
-  function splashCup(x, y, dir, puddle) {
-    for (let i = 0; i < 22; i++) {
+  // The cup bursts into tea and pearls and leaves a puddle. dir: -1 sprays left, 1 right.
+  function splashCup(x, y, dir, lane) {
+    const tea = TEAS[lane];
+    for (let i = 0; i < 24; i++) {
       const life = rand(0.55, 1.0);
       particles.push({
         x, y,
         vx: dir * rand(-30, 210), vy: -rand(50, 270),
-        g: 700, life, max: life, size: rand(2, 5.5), color: i % 3 ? C.cup : C.droplet,
+        g: 700, life, max: life, size: rand(2.5, 5.5), color: i % 4 ? P[tea] : INK,
       });
     }
-    spill = { x: puddle.x, y: puddle.y, w: puddle.w, h: puddle.h, t: 0 };
+    spill = { x, y: counterY(lane) + 2, tea, t: 0 };
   }
 
   function endGame(reason) {
@@ -518,9 +959,10 @@
     for (const c of customers) {
       if (!c.served) c.x -= speed * dt;
     }
-    for (const cup of cups) cup.x += CUP_SPEED * dt;
+    const cupV = cupSpeed();
+    for (const cup of cups) cup.x += cupV * dt;
 
-    // Cups: the nearest waiting customer on the lane catches the cup.
+    // Cups: the nearest waiting customer on the counter catches the cup.
     for (let i = cups.length - 1; i >= 0; i--) {
       const cup = cups[i];
       let catcher = null;
@@ -531,25 +973,23 @@
       if (catcher) {
         cups.splice(i, 1);
         serve(catcher);
-      } else if (cup.x > DOOR_X) {
+      } else if (cup.x > COUNTER_END) {
         // Nobody there: the cup flies off the far end and splashes.
         cups.splice(i, 1);
-        const y = counterY(cup.lane);
         culprit = null;
-        splashCup(DOOR_X + CUP_W / 2, y - cupH() * 0.3, -1, { x: DOOR_X - 12, y: y - 3, w: 28, h: 6 });
-        endGame('A cup slid off the counter.');
+        splashCup(COUNTER_END, counterY(cup.lane) - 12, -1, cup.lane);
+        endGame('A cup slid off the counter!');
         return;
       }
     }
 
     for (const c of customers) {
       if (!c.served && c.x <= BAR_X) {
-        // The customer got through and knocks over the cup waiting at the tap.
+        // The customer got through and knocks the next cup off the counter.
         c.x = BAR_X;
-        const y = counterY(c.lane);
         culprit = c;
-        splashCup(BAR_X + CUP_W / 2, y - cupH() * 0.3, 1, { x: BAR_X - 6, y: y - 3, w: 30, h: 6 });
-        endGame('A customer reached the end of the counter.');
+        splashCup(BAR_X + 6, counterY(c.lane) - 12, 1, c.lane);
+        endGame('A customer got to the end!');
         return;
       }
     }
@@ -563,20 +1003,22 @@
     for (const c of customers) {
       if (!c.served) c.x = Math.max(BAR_X, c.x - speed * dt);
     }
+    const cupV = cupSpeed();
     for (const cup of cups) {
-      let limit = DOOR_X;
+      let limit = COUNTER_END;
       for (const c of customers) {
         if (c.lane === cup.lane && !c.served && c.x + CUSTOMER_W > cup.x) limit = Math.min(limit, c.x - CUP_W);
       }
-      cup.x = Math.max(cup.x, Math.min(cup.x + CUP_SPEED * dt, limit));
+      cup.x = Math.max(cup.x, Math.min(cup.x + cupV * dt, limit));
     }
   }
 
-  function updateEffects(dt) {
+  function updateEffects(dt, realDt) {
     for (const c of customers) {
       if (c.served) c.fade -= dt;
     }
     customers = customers.filter((c) => !c.served || c.fade > 0);
+    for (const cup of cups) cup.t += dt;
 
     for (const p of particles) {
       p.life -= dt;
@@ -587,9 +1029,40 @@
     particles = particles.filter((p) => p.life > 0);
 
     for (const p of popups) p.t += dt;
-    popups = popups.filter((p) => p.t < POPUP_TIME);
+    popups = popups.filter((p) => p.t < POPUP_TIME * (p.size > 20 ? 1.8 : 1));
 
     if (spill) spill.t += dt;
+
+    for (let i = 0; i < LANES; i++) {
+      openT[i] += realDt;
+      laneFlash[i] = Math.max(0, laneFlash[i] - realDt * 5);
+      closedShake[i] = Math.max(0, closedShake[i] - realDt * 4);
+    }
+    scorePop = Math.max(0, scorePop - realDt * 6);
+    comboPop = Math.max(0, comboPop - realDt * 6);
+    multPop = Math.max(0, multPop - realDt * 3.5);
+
+    // Mascot: hop between counters, land, lean into each throw.
+    if (mascot.hopT < 1) {
+      mascot.hopT = Math.min(1, mascot.hopT + realDt / 0.09);
+      if (mascot.hopT >= 1) mascot.landT = 0;
+    }
+    mascot.landT = Math.min(1, mascot.landT + realDt / 0.14);
+    mascot.throwT = Math.min(1, mascot.throwT + realDt / 0.16);
+
+    // Panic: sweat drops fly off the mascot.
+    if (state === 'playing' && mood() === 'panic') {
+      mascot.dropT -= realDt;
+      if (mascot.dropT <= 0) {
+        mascot.dropT = 0.28;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const life = 0.55;
+        particles.push({
+          x: MASCOT_X + side * 20 * mascotScale, y: mascotDrawY() - 66 * mascotScale,
+          vx: side * rand(40, 80), vy: -rand(70, 120), g: 420, life, max: life, size: 1, color: '#fff', drop: true,
+        });
+      }
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -613,13 +1086,14 @@
       sound.toggleMute();   // never starts a game or throws a cup
       return;
     }
+    if (viewY < HUD_H && viewX < 120) secretTap();
     primaryAction(laneAt(viewY));
   }, { passive: false });
 
   // The mute button's touch target is larger than the box that is drawn.
   function overMuteButton(x, y) {
     const b = MUTE_BUTTON;
-    return sound.available && y >= 0 && y < HUD_H && x >= b.x - 10 && x <= b.x + b.w + 10;
+    return sound.available && y >= 0 && y < HUD_H && x >= b.x - 8 && x <= b.x + b.w + 8;
   }
 
   // Audio may only start from a completed user gesture.
@@ -628,11 +1102,15 @@
   }
 
   // Keyboard is only a desktop convenience: 1-4 serve a counter, Space/Enter
-  // start, M mutes.
+  // start, M mutes, D toggles the debug overlay, ] skips ahead while it shows.
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.key === 'm' || e.key === 'M') {
       if (sound.available) sound.toggleMute();
+    } else if (e.key === 'd' || e.key === 'D') {
+      debug = !debug;
+    } else if (e.key === ']' && debug && state === 'playing') {
+      time += 15;   // debug only: skip ahead 15 s of difficulty
     } else if (e.key >= '1' && e.key <= String(LANES)) {
       if (state === 'playing') throwCup(Number(e.key) - 1);
     } else if (e.key === ' ' || e.key === 'Enter') {
@@ -646,15 +1124,62 @@
   }
 
   // ---------------------------------------------------------------------
-  // Rendering: plain grey boxes only
+  // Hidden debug overlay: open the page with #debug, press D, or tap the
+  // score three times quickly.
   // ---------------------------------------------------------------------
-  function box(x, y, w, h, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
+  let debug = location.hash === '#debug';
+  let secretTaps = [];
+  let fps = 60;
+  window.addEventListener('hashchange', () => { debug = location.hash === '#debug'; });
+
+  function secretTap() {
+    const now = performance.now();
+    secretTaps = secretTaps.filter((t) => now - t < 700);
+    secretTaps.push(now);
+    if (secretTaps.length >= 3) {
+      debug = !debug;
+      secretTaps = [];
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------------
+  function drawSprite(name, x, y, sx, sy, rot, scale) {
+    scale = scale || 1;
+    const def = sprites.def(name);
+    const img = sprites.raster(name, scale, pxScale);
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(sx * scale, sy * scale);
+    if (img) {
+      ctx.drawImage(img, -def.ax, -def.ay, def.w, def.h);
+    } else {
+      // Art still loading: a plain shape in the right colour.
+      ctx.fillStyle = def.color;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = SW;
+      ctx.beginPath();
+      ctx.arc(def.w / 2 - def.ax, def.h * 0.55 - def.ay, Math.min(def.w, def.h) * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
   }
 
   function label(text, x, y, size, color, align, weight, scale) {
-    ctx.font = (weight || 700) + ' ' + size + 'px ' + FONT;
+    ctx.font = (weight || 800) + ' ' + size + 'px ' + FONT;
     ctx.fillStyle = color;
     ctx.textAlign = align || 'center';
     ctx.textBaseline = 'alphabetic';
@@ -670,70 +1195,166 @@
     }
   }
 
-  function customerRect(c) {
-    const h = customerH();
-    return { x: c.x, y: counterY(c.lane) - h + 4, w: CUSTOMER_W, h };
+  // Text with an ink outline, readable over anything.
+  function outlinedLabel(text, x, y, size, fill, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (scale && scale !== 1) ctx.scale(scale, scale);
+    ctx.font = '900 ' + size + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = INK;
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = fill;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
   }
 
-  function cupRect(cup) {
-    const h = cupH();
-    return { x: cup.x, y: counterY(cup.lane) - h * 0.6, w: CUP_W, h };
+  function mascotDrawY() {
+    const target = mascotFootY(mascot.lane);
+    if (mascot.hopT >= 1) return target;
+    const k = smooth(mascot.hopT);
+    return mascot.fromY + (target - mascot.fromY) * k - Math.sin(k * Math.PI) * 10;
+  }
+
+  function drawMascot() {
+    const m = mood();
+    let y = mascotDrawY();
+    let x = MASCOT_X;
+    let sx = 1;
+    let sy = 1;
+    let rot = 0;
+    const breathe = Math.sin(clock * (m === 'calm' ? 3.5 : 6));
+    sy += 0.03 * breathe;
+    sx -= 0.02 * breathe;
+
+    if (mascot.hopT < 1) {
+      const s = Math.sin(smooth(mascot.hopT) * Math.PI);
+      sy += 0.16 * s;
+      sx -= 0.1 * s;
+    }
+    if (mascot.landT < 1) {
+      const s = 1 - mascot.landT;
+      sy -= 0.16 * s;
+      sx += 0.12 * s;
+    }
+    if (mascot.throwT < 1) rot += 0.2 * Math.sin(mascot.throwT * Math.PI);
+
+    if (m === 'worried') {
+      x += Math.sin(clock * 37) * 0.6;
+    } else if (m === 'panic') {
+      rot += 0.09 * Math.sin(clock * 16);
+      y -= Math.abs(Math.sin(clock * 11)) * 3;
+    } else if (m === 'over') {
+      const k = smooth(overT / 0.25);
+      const g = Math.min(1, spill ? spill.t / 0.25 : 1);
+      drawSprite('puddle-milk', MASCOT_X + 8, mascotFootY(mascot.lane) - 2, 0.3 + 0.7 * smooth(g), 1, 0, mascotScale);
+      rot = -0.42 * k;
+      sx = 1;
+      sy = 1;
+    }
+    drawSprite('mascot-' + m, x, y, sx, sy, rot, mascotScale);
+  }
+
+  function customerSprite(c, near) {
+    return ANIMAL_NAMES[c.animal] + '-' + (c.served ? 'happy' : near ? 'mad' : 'wait');
   }
 
   function drawCustomer(c) {
-    const r = customerRect(c);
+    const baseY = counterY(c.lane) + 7;
+    const x = c.x + CUSTOMER_W / 2;
     if (!c.served) {
-      box(r.x, r.y, r.w, r.h, C.customer);
+      const near = c.x < BAR_X + (COUNTER_END - BAR_X) * DIFFICULTY.impatientAt;
+      // One hop per stretch of counter walked, squashed on landing.
+      const s = Math.abs(Math.sin(c.x / 7 + c.id));
+      const hop = s * (near ? 4 : 6);
+      const jitter = near ? Math.sin(clock * 45 + c.id) * 0.9 : 0;
+      drawSprite(customerSprite(c, near), x + jitter, baseY - hop,
+        1 + 0.07 * (1 - s), 1 - 0.07 * (1 - s), near ? 0.05 * Math.sin(clock * 20 + c.id) : 0);
       return;
     }
-    // Squash, stretch with a small hop, settle, then shrink away. Feet stay
-    // planted, and the box never fades through the grey of a waiting customer.
+    // Served: squash, stretch with a hop, settle, then shrink away happy.
     const t = clamp01(1 - c.fade / SERVED_TIME);
     const wave = Math.sin(t * Math.PI * 3) * (1 - t);
     const leave = 1 - smooth((t - 0.65) / 0.35);
-    const w = r.w * (1 + wave * 0.3) * leave;
-    const h = r.h * (1 - wave * 0.38) * leave;
     const hop = Math.max(0, -wave) * 16;
-    const x = r.x + (r.w - w) / 2;
-    const y = r.y + r.h - h - hop;
-    box(x, y, w, h, C.customerServed);
-    box(x - 3 * leave, y + h * 0.42, CUP_W * 0.8 * leave, cupH() * 0.8 * leave, C.cup);   // the cup they caught
+    drawSprite(customerSprite(c, false), x, baseY - hop, (1 + wave * 0.25) * leave, (1 - wave * 0.3) * leave, 0);
+    drawSprite('cup-' + TEAS[c.lane], x - 16 * leave, baseY - 4 - hop, 0.8 * leave, 0.8 * leave, -0.25);
+  }
+
+  function drawCup(cup) {
+    const launch = clamp01(1 - cup.t / 0.12);
+    drawSprite('cup-' + TEAS[cup.lane], cup.x + CUP_W / 2, counterY(cup.lane) + 3,
+      1 + 0.3 * launch, 1 - 0.15 * launch, 0.07 * Math.sin(cup.t * 28));
+  }
+
+  function drawCounter(i) {
+    const y = counterY(i);
+    const w = COUNTER_END - BAR_X;
+    if (!isOpen[i]) {
+      const shake = Math.sin(closedShake[i] * 30) * 4 * closedShake[i];
+      ctx.globalAlpha = 0.6;
+      roundRect(BAR_X + shake, y, w, COUNTER_H, 7);
+      ctx.fillStyle = C.closed;
+      ctx.fill();
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = C.inkSoft;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      label('CLOSED', BAR_X + w / 2 + shake, y + 13.5, 11, C.inkSoft, 'center', 800);
+      return;
+    }
+    // Pop into place when the counter opens.
+    const pop = openT[i] < 0.5 ? backOut(openT[i] / 0.35) : 1;
+    ctx.save();
+    ctx.translate(BAR_X + w / 2, y + COUNTER_H / 2);
+    ctx.scale(0.85 + 0.15 * pop, pop);
+    ctx.translate(-(BAR_X + w / 2), -(y + COUNTER_H / 2));
+    roundRect(BAR_X, y, w, COUNTER_H, 7);
+    ctx.fillStyle = P.milk;
+    ctx.fill();
+    ctx.fillStyle = C.counterTop;
+    ctx.fillRect(BAR_X + 3, y + 2, w - 6, 6);
+    ctx.lineWidth = SW;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawWorld() {
     for (let i = 0; i < LANES; i++) {
       const top = laneTop(i);
-      box(0, top, VIEW_W, laneH, i % 2 ? C.laneB : C.laneA);
-      box(DOOR_X, top, VIEW_W - DOOR_X, laneH, C.door);
       if (laneFlash[i] > 0) {
-        ctx.globalAlpha = 0.1 * laneFlash[i];
-        box(0, top, VIEW_W, laneH, '#ffffff');
+        ctx.globalAlpha = 0.14 * Math.min(1, laneFlash[i]);
+        ctx.fillStyle = P[TEAS[i]];
+        ctx.fillRect(0, top, VIEW_W, laneH);
         ctx.globalAlpha = 1;
       }
     }
 
     for (const c of customers) drawCustomer(c);
-
-    for (let i = 0; i < LANES; i++) {
-      const y = counterY(i);
-      box(BAR_X, y, DOOR_X - BAR_X, counterH(), C.counter);
-      box(BAR_X, y, DOOR_X - BAR_X, 3, C.counterTop);
+    for (let i = 0; i < LANES; i++) drawCounter(i);
+    if (spill) {
+      const k = smooth(spill.t / 0.25);
+      drawSprite('puddle-' + spill.tea, spill.x, spill.y, 0.3 + 0.7 * k, 1, 0, 0.8);
     }
-
-    for (const cup of cups) {
-      const r = cupRect(cup);
-      box(r.x, r.y, r.w, r.h, C.cup);
-    }
-
-    // The barista stands at the counter that was served last.
-    const bh = customerH();
-    box(12, counterY(baristaLane) + counterH() - bh, 32, bh, C.barista);
-
-    drawSpill();
+    for (const cup of cups) drawCup(cup);
+    drawMascot();
 
     for (const p of particles) {
       ctx.globalAlpha = clamp01(p.life / p.max * 1.6);
-      box(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size, p.color);
+      if (p.drop) {
+        drawSprite('drop', p.x, p.y, 1, 1, Math.atan2(p.vy, p.vx) - Math.PI / 2);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size / 2 + 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -741,62 +1362,81 @@
   // Drawn after the HUD so a "+N" from the top counter is not hidden behind it.
   function drawPopups() {
     for (const p of popups) {
-      const t = p.t / POPUP_TIME;
-      ctx.globalAlpha = 1 - t * t;
-      label(p.text, p.x, p.y - 34 * (1 - (1 - t) * (1 - t)), 20, C.text, 'center', 800,
-        1 + 0.6 * clamp01(1 - p.t / 0.12));
+      if (p.t < 0) continue;
+      const span = POPUP_TIME * (p.size > 20 ? 1.8 : 1);
+      const t = p.t / span;
+      ctx.globalAlpha = 1 - t * t * t;
+      const color = p.size > 20 ? P.matcha : P.berry;
+      outlinedLabel(p.text, p.x, p.y - 30 * (1 - (1 - t) * (1 - t)), p.size, color,
+        backOut(p.t / 0.18) * (1 + 0.4 * clamp01(1 - p.t / 0.12)));
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawSpill() {
-    if (!spill) return;
-    const k = smooth(spill.t / 0.25);   // the puddle spreads out
-    const w = spill.w * k;
-    box(spill.x + (spill.w - w) / 2, spill.y, w, spill.h, C.cup);
-  }
-
   function drawHud() {
-    box(0, 0, VIEW_W, HUD_H, C.hud);
-    label('SCORE', 16, 20, 11, C.textDim, 'left');
-    label(String(score), 16, 46, 26, C.text, 'left', 700, 1 + 0.18 * scorePop);
-    label('BEST', VIEW_W - 16, 20, 11, C.textDim, 'right');
-    label(String(best), VIEW_W - 16, 46, 26, C.text, 'right');
+    ctx.fillStyle = P.cream;
+    ctx.fillRect(0, 0, VIEW_W, HUD_H);
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, HUD_H - 3, VIEW_W, 3);
+
+    label('SCORE', 16, 20, 11, C.inkSoft, 'left');
+    label(String(score), 16, 45, 26, INK, 'left', 900, 1 + 0.18 * scorePop);
+    label('BEST', VIEW_W - 16, 20, 11, C.inkSoft, 'right');
+    label(String(best), VIEW_W - 16, 45, 26, INK, 'right', 900);
 
     // Combo: serves in a row, the multiplier they earn, progress to the next one.
-    const cx = VIEW_W / 2;
+    const cx = 150;
     const mult = multiplier();
-    label('COMBO ' + combo, cx, 20, 11, C.textDim, 'center', 700, 1 + 0.15 * comboPop);
-    label('\u00d7' + mult, cx, 44, 24, combo > 0 ? C.text : C.textDim, 'center', 800,
+    label('COMBO ' + combo, cx, 20, 11, C.inkSoft, 'center', 800, 1 + 0.15 * comboPop);
+    label('\u00d7' + mult, cx, 42, 22, combo > 0 ? C.blush : C.inkSoft, 'center', 900,
       1 + 0.2 * comboPop + 0.7 * multPop);
-    const barW = 48;
+    const barW = 50;
     const fill = mult >= MAX_MULT ? 1 : (combo % COMBO_STEP) / COMBO_STEP;
-    box(cx - barW / 2, 49, barW, 3, C.bar);
-    box(cx - barW / 2, 49, barW * fill, 3, C.text);
+    roundRect(cx - barW / 2, 46, barW, 5, 2.5);
+    ctx.fillStyle = C.track;
+    ctx.fill();
+    if (fill > 0) {
+      roundRect(cx - barW / 2, 46, Math.max(5, barW * fill), 5, 2.5);
+      ctx.fillStyle = P.berry;
+      ctx.fill();
+    }
 
     if (sound.available) {
       const b = MUTE_BUTTON;
       const on = !sound.isMuted();
-      box(b.x, b.y, b.w, b.h, C.bar);
-      label('SOUND', b.x + b.w / 2, b.y + 14, 9, C.textDim);
-      label(on ? 'ON' : 'OFF', b.x + b.w / 2, b.y + 31, 14, on ? C.text : C.textDim, 'center', 800);
+      roundRect(b.x, b.y, b.w, b.h, 10);
+      ctx.fillStyle = on ? P.matcha : C.closed;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      label('SOUND', b.x + b.w / 2, b.y + 14, 9, INK, 'center', 800);
+      label(on ? 'ON' : 'OFF', b.x + b.w / 2, b.y + 31, 14, INK, 'center', 900);
     }
   }
 
   // Redrawn above the game-over dimming so the cause stays readable.
   function drawCause() {
-    let r = null;
+    let x;
+    let y;
     if (culprit) {
-      r = customerRect(culprit);
-      box(r.x, r.y, r.w, r.h, C.customer);
-    } else if (spill && spill.t > 0.25) {
-      r = spill;
-      box(r.x, r.y, r.w, r.h, C.cup);
+      x = culprit.x + CUSTOMER_W / 2;
+      y = counterY(culprit.lane) - 22;
+      drawSprite(customerSprite(culprit, true), x, counterY(culprit.lane) + 7, 1, 1, 0);
+    } else if (spill) {
+      x = spill.x;
+      y = spill.y;
+      drawSprite('puddle-' + spill.tea, spill.x, spill.y, 1, 1, 0, 0.8);
+    } else {
+      return;
     }
-    if (!r) return;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = C.blush;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.arc(x, y, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   function drawOverlay() {
@@ -804,8 +1444,9 @@
     const alpha = state === 'title' ? 1 : smooth((overT - OVERLAY_DELAY) / OVERLAY_FADE);
     if (alpha <= 0) return;
 
-    ctx.globalAlpha = 0.78 * alpha;
-    box(0, HUD_H, VIEW_W, viewH - HUD_H, '#141414');
+    ctx.globalAlpha = 0.86 * alpha;
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, HUD_H, VIEW_W, viewH - HUD_H);
     ctx.globalAlpha = alpha;
     if (state === 'over') drawCause();
 
@@ -813,27 +1454,77 @@
     const cy = HUD_H + (viewH - HUD_H) / 2;
 
     if (state === 'title') {
-      label('BOBA PANIC', cx, cy - 88, 40, C.text);
-      label('Tap a counter to slide a boba cup', cx, cy - 42, 15, C.textDim, 'center', 500);
-      label('to the customers walking up to it.', cx, cy - 22, 15, C.textDim, 'center', 500);
-      label('Serve in a row to build a combo multiplier.', cx, cy + 8, 15, C.textDim, 'center', 500);
-      label('Game over if a customer reaches the end', cx, cy + 38, 15, C.textDim, 'center', 500);
-      label('or a cup slides off with no one to catch it.', cx, cy + 58, 15, C.textDim, 'center', 500);
-      label('TAP TO START', cx, cy + 114, 20, C.text);
+      const b = Math.abs(Math.sin(clock * 3));
+      drawSprite('mascot-calm', cx, cy - 104 - b * 12, 1 + 0.05 * (1 - b), 1 - 0.05 * (1 - b), 0, TITLE_MASCOT_SCALE);
+      ctx.save();
+      ctx.translate(cx, cy - 58);
+      ctx.rotate(-0.04);
+      outlinedLabel('BOBA PANIC', 0, 0, 42, P.berry);
+      ctx.restore();
+      label('Tap a counter to slide a boba cup', cx, cy - 12, 15, INK, 'center', 600);
+      label('to the customers hopping up to it.', cx, cy + 8, 15, INK, 'center', 600);
+      label('Serve in a row to build a combo.', cx, cy + 36, 15, INK, 'center', 600);
+      label('Don\u2019t let anyone reach the end,', cx, cy + 64, 15, INK, 'center', 600);
+      label('and don\u2019t send a cup to no one!', cx, cy + 84, 15, INK, 'center', 600);
+      outlinedLabel('TAP TO START', cx, cy + 136, 22, P.matcha, 1 + 0.04 * Math.sin(clock * 5));
     } else {
-      label('GAME OVER', cx, cy - 86, 40, C.text);
-      label(overReason, cx, cy - 52, 15, C.textDim, 'center', 500);
-      label('SCORE', cx, cy - 8, 12, C.textDim);
-      label(String(score), cx, cy + 40, 48, C.text);
-      label(newBest ? 'NEW BEST!' : 'BEST ' + best, cx, cy + 70, 15, newBest ? C.text : C.textDim);
-      label('TAP TO RESTART', cx, cy + 124, 20, C.text);
+      // Put the card in the half of the screen away from what went wrong.
+      const causeY = culprit ? counterY(culprit.lane) : spill ? spill.y : cy;
+      const top = HUD_H + 8;
+      const bottom = viewH - 8;
+      const cardH = 252;
+      let cardMid = causeY < cy ? (cy + bottom) / 2 : (top + cy) / 2;
+      cardMid = Math.max(top + cardH / 2, Math.min(bottom - cardH / 2, cardMid));
+      ctx.save();
+      ctx.translate(0, cardMid - (cy + 8));
+      roundRect(28, cy - 118, VIEW_W - 56, cardH, 22);
+      ctx.fillStyle = P.cream;
+      ctx.fill();
+      ctx.lineWidth = SW;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      outlinedLabel('GAME OVER', cx, cy - 82, 36, P.berry);
+      label(overReason, cx, cy - 44, 14, C.inkSoft, 'center', 700);
+      label('SCORE', cx, cy - 12, 12, C.inkSoft, 'center', 800);
+      label(String(score), cx, cy + 34, 48, INK, 'center', 900);
+      label(newBest ? 'NEW BEST!' : 'BEST ' + best, cx, cy + 62, 15, newBest ? C.blush : C.inkSoft, 'center', 900);
+      outlinedLabel('TAP TO RESTART', cx, cy + 104, 22, P.matcha, 1 + 0.04 * Math.sin(clock * 5));
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
 
+  function drawDebug() {
+    if (!debug) return;
+    const speed = customerSpeed();
+    const spawn = spawnInterval();
+    const next = nextOpenScore();
+    const rows = [
+      'time    ' + time.toFixed(1) + ' s   level ' + Math.round(level() * 100) + '%',
+      'speed   ' + speed.toFixed(1) + ' u/s  (walk ' + ((COUNTER_END - BAR_X) / speed).toFixed(1) + ' s)',
+      'spawn   every ' + spawn.toFixed(2) + ' s  (' + Math.round(60 / spawn) + '/min)',
+      'cup     ' + Math.round(cupSpeed()) + ' u/s',
+      'open    ' + openCount + '/' + LANES + (next !== null ? '  next at ' + next : ''),
+      'screen  ' + customers.filter((c) => !c.served).length + ' waiting, ' + cups.length + ' cups',
+      'mood    ' + mood() + '   fps ' + Math.round(fps),
+      'keys    D hide   ] skip 15 s',
+    ];
+    const h = rows.length * 14 + 10;
+    ctx.globalAlpha = 0.85;
+    roundRect(6, HUD_H + 4, 240, h, 8);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.font = '600 11px ' + MONO;
+    ctx.fillStyle = P.cream;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    rows.forEach((r, i) => ctx.fillText(r, 13, HUD_H + 19 + i * 14));
+  }
+
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    box(0, 0, canvas.width, canvas.height, C.page);
+    ctx.drawImage(bgCanvas, 0, 0);
 
     let shakeX = 0;
     let shakeY = 0;
@@ -849,7 +1540,20 @@
 
     ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
     drawOverlay();
+    drawDebug();
   }
+
+  // Read-only state for automated play-testing (see CLAUDE.md).
+  window.__bobaPanic = {
+    snapshot: () => ({
+      state, time, score, combo, openCount, reason: overReason,
+      open: isOpen.slice(),
+      customers: customers.filter((c) => !c.served).map((c) => ({ id: c.id, lane: c.lane, x: c.x })),
+      cups: cups.map((c) => ({ lane: c.lane, x: c.x })),
+      speed: customerSpeed(), spawn: spawnInterval(), cupSpeed: cupSpeed(),
+    }),
+    view: () => ({ width: VIEW_W, height: viewH, playTop, laneH, hud: HUD_H }),
+  };
 
   // ---------------------------------------------------------------------
   // Main loop
@@ -857,17 +1561,25 @@
   const MAX_FRAME = 0.05;   // never simulate more than this per frame
   const SUB_STEP = 1 / 120;
   let last = null;
+  let wasReady = false;
 
   function frame(now) {
     const dt = last === null ? 0 : Math.min(MAX_FRAME, (now - last) / 1000);
     last = now;
+    clock += dt;
+    if (dt > 0) fps += (1 / dt - fps) * 0.05;
+
+    if (!wasReady && sprites.allReady()) {
+      wasReady = true;
+      warmSprites();
+    }
 
     let effectsDt = dt;
     if (state === 'playing' && dt > 0) {
       const steps = Math.ceil(dt / SUB_STEP);
       for (let i = 0; i < steps && state === 'playing'; i++) step(dt / steps);
       if (state === 'playing') {
-        sound.tick(BEAT_BPM_MIN + (BEAT_BPM_MAX - BEAT_BPM_MIN) * difficulty());
+        sound.tick(BEAT_BPM_MIN + (BEAT_BPM_MAX - BEAT_BPM_MIN) * level());
       }
     } else if (state === 'over') {
       // Brief slow motion: the world creeps to a stop, the splash plays out.
@@ -876,12 +1588,7 @@
       effectsDt = dt * (SLOWMO_SCALE + (1 - SLOWMO_SCALE) * release);
       drift(dt * SLOWMO_SCALE * (1 - release));
     }
-    updateEffects(effectsDt);
-
-    for (let i = 0; i < LANES; i++) laneFlash[i] = Math.max(0, laneFlash[i] - dt * 5);
-    scorePop = Math.max(0, scorePop - dt * 6);
-    comboPop = Math.max(0, comboPop - dt * 6);
-    multPop = Math.max(0, multPop - dt * 3.5);
+    updateEffects(effectsDt, dt);
 
     draw();
     requestAnimationFrame(frame);
