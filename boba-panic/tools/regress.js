@@ -134,29 +134,34 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     ok(D.walkBase + D.walkPerCounter * 2 > D.walkBase + D.walkPerCounter, 'walking two counters takes longer than one');
     await g.page.waitForTimeout(500);
     s = await g.snap();
-    ok(s.cups.length === 0 && !s.barista.filling, 'a tap that walks the barista over pours nothing');
+    ok(s.cups.length === 0 && !s.barista.filling, 'a tap on a counter where nobody needs a cup only walks there');
 
-    // A tap at the barista's own counter sends a quick cup at once. Tap for a
-    // customer near the door, so the push sends them out (no empty cup).
+    // One tap on a counter sends a quick cup (walking there first if needed).
+    // Tap for a customer near the door, so the push sends them out (no empty cup).
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x > 280 && c.x < 330), 10000);
     const near = s.customers.find((c) => c.mode === 'walk' && c.x > 280 && c.x < 330);
-    if (s.barista.lane !== near.lane) {
-      await g.lane(near.lane);
-      await g.waitFor((s) => !s.barista.walking, 1000);
-    }
-    await g.hold(near.lane, 120);   // an ordinary finger tap
-    s = await g.snap();
-    ok(s.cups.some((c) => c.full && c.quick && c.lane === near.lane) && !s.barista.filling && s.wasted === 0, 'a tap at the barista\'s counter sends a quick cup at once');
+    await g.lane(near.lane);   // an ordinary finger tap
+    s = await g.waitFor((s) => s.cups.some((c) => c.full && c.lane === near.lane), 800);
+    ok(s.cups.some((c) => c.full && c.quick && c.lane === near.lane) && !s.barista.filling && s.wasted === 0, 'one tap on a counter sends a quick cup (walking there first if needed)');
     const before = s.score;
     s = await g.waitFor((s) => s.customers.every((c) => c.id !== near.id || c.mode !== 'walk'), 2000);
     ok(s.score > before && s.lives === 3, 'and the customer catches it (score ' + s.score + ')');
 
+    // The thumb pad at the bottom works like tapping the counters.
+    s = await g.waitFor((s) => !s.barista.walking, 1000);
+    const padLane = s.barista.lane === 1 ? 2 : 1;
+    await g.at(g.v.pad[padLane], g.v.buttonY);
+    s = await g.snap();
+    ok(s.barista.lane === padLane, 'thumb pad button ' + (padLane + 1) + ' walks the barista to counter ' + (padLane + 1));
+    await g.at(g.v.pad[0], g.v.buttonY);   // closed counter
+    s = await g.snap();
+    ok(s.barista.lane === padLane, 'a pad button for a closed counter does nothing');
+    await g.waitFor((s) => !s.barista.walking, 1000);
+
     // Serve the first customer once they are well inside the counter, so they stay to drink.
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x < 230), 10000);
     const first = s.customers.find((c) => c.mode === 'walk' && c.x < 230);
-    await g.lane(first.lane);
-    await g.waitFor((s) => !s.barista.walking, 1000);
-    await g.press(first.lane);
+    await g.press(first.lane);   // walks there if needed, and fills on arrival while held
     s = await g.waitFor((s) => s.barista.filling && s.barista.fill > 0 && s.barista.fill < 1, 1000);
     ok(s.barista.filling && s.barista.fill > 0 && s.barista.fill < 1, 'holding fills the cup (' + Math.round(s.barista.fill * 100) + '%)');
     await g.page.waitForTimeout(Math.round(D.fillTime * 1000) + 40);
@@ -243,9 +248,7 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     // An empty cup nobody catches.
     s = await g.waitFor((s) => !s.paused && s.customers.some((c) => c.mode === 'walk' && c.x < 220 && c.x > 120), 15000);
     const c2 = s.customers.find((c) => c.mode === 'walk' && c.x < 220 && c.x > 120);
-    await g.lane(c2.lane);
-    await g.waitFor((s) => !s.barista.walking, 1000);
-    await g.hold(c2.lane, Math.round(D.fillTime * 1000) + 60);
+    await g.lane(c2.lane);   // one tap: a quick cup
     await g.waitFor((s) => s.customers.some((c) => c.id === c2.id && c.mode !== 'walk'), 3000);
     await g.lane(c2.lane === 1 ? 2 : 1);   // walk away and stay there
     s = await g.waitFor((s) => s.lives < livesNow, 9000);

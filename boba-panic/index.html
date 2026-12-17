@@ -58,20 +58,22 @@
   // Target: a new player survives 30-60 s on the first try, an experienced
   // one 2-3 minutes. These values were tuned with simulated players (see
   // CLAUDE.md), then eased after real play-testing found the game too hard
-  // (quick cups, a calmer start): simulated medians are now about 95 s and 190 s.
+  // (one-tap serving, forgiving empty cups): simulated medians are now about
+  // 150 s and 175 s; experienced players mostly score far more.
   // =====================================================================
   const DIFFICULTY = {
     // Customer walking speed, in view units per second (a counter is 282 long).
-    customerSpeed: { start: 32, end: 46, seconds: 180, curve: 0.65, after: 0.25, limit: 120 },
+    customerSpeed: { start: 32, end: 52, seconds: 100, curve: 0.65, after: 0.25, limit: 120 },
     // Seconds between new customers.
-    spawnInterval: { start: 1.4, end: 1.0, seconds: 180, curve: 0.6, after: -0.004, limit: 0.4 },
+    spawnInterval: { start: 1.4, end: 0.85, seconds: 100, curve: 0.6, after: -0.004, limit: 0.4 },
     // Full cup sliding speed, in view units per second.
     cupSpeed: { start: 300, end: 380, seconds: 150, curve: 1, after: 0, limit: 380 },
     // Empty cups sliding back to the barista, in view units per second.
-    emptyCupSpeed: { start: 115, end: 150, seconds: 180, curve: 1, after: 0.2, limit: 220 },
-    emptyTeeter: 0.6,           // seconds an uncaught empty cup teeters on the edge before it falls
+    emptyCupSpeed: { start: 115, end: 150, seconds: 100, curve: 1, after: 0.2, limit: 220 },
+    emptyTeeter: 1.2,           // seconds an uncaught empty cup teeters on the edge before it falls
+    catchPassing: true,         // the barista also catches empty cups on counters it walks past
     // Seconds a served customer drinks before the empty cup comes back.
-    drinkTime: { start: 1.4, end: 0.9, seconds: 180, curve: 1, after: 0, limit: 0.9 },
+    drinkTime: { start: 1.4, end: 0.9, seconds: 100, curve: 1, after: 0, limit: 0.9 },
     firstSpawn: 0.8,            // seconds before the first customer
 
     // Serving.
@@ -79,6 +81,8 @@
     // better boba, worth more (and opens toppings and the perfect pour).
     fillTime: 0.4,              // seconds of holding to fill a cup
     quickCup: true,             // letting go before full sends a quick cup; false: the cup is wasted
+    sendOnArrival: true,        // a tap on another counter walks there and sends a quick cup on
+                                // arrival, if someone there still needs one
     fullBonus: 2,               // a full cup scores this many times the points of a quick cup
     meterQuick: 0.5,            // combo meter for a quick cup (meterServe for a full one)
     wasteFrom: 0.5,             // a press that walked the barista over is only a move unless it keeps
@@ -194,8 +198,10 @@
   const PICKUPS = ['helper', 'cat', 'musician', 'star', 'magnet', 'umbrella', 'mystery'];
   // Timed effects of pickups (the umbrella waits for a fail instead).
   const EFFECTS = ['helper', 'cat', 'musician', 'star', 'magnet', 'speedup'];
-  const TRAY_H = 54;         // bottom bar: combo meter and power-up slots
-  const SLOT = { w: 44, h: 40, gap: 6 };
+  const TRAY_H = 68;         // bottom bar: combo meter, thumb pad and power-up slots
+  const SLOT = { w: 40, h: 46, gap: 5 };   // power-up slots, right of the tray
+  const PAD = { w: 46, h: 46, gap: 5 };    // thumb pad: one button per counter, left of the tray
+  const TRAY_ROW = 17;       // buttons start this far below the top of the tray
 
   // Game feel.
   const SERVED_TIME = 0.45;   // squash-and-stretch bounce of a served customer
@@ -1058,6 +1064,7 @@
       held: false, heldLane: -1,                // a press being held, and on which counter
       filling: false, fill: 0, fullT: 0,        // fill: 0..1
       tapPour: false,                           // the press began at the barista's own counter
+      sendOnArrive: false,                      // a tap walked the barista over: send a cup on arrival
       layers: 0, layerFill: 0,                  // toppings on the cup, and progress of the next one
       stageT: 9,                                // seconds since the cup filled or the last layer landed
       pending: [],                              // second cups of a double straw: { lane, t, layers }
@@ -1208,12 +1215,21 @@
     // A press at the barista's own counter is a pour: a tap sends a quick cup,
     // holding fills a better one. A press elsewhere walks there.
     b.tapPour = lane === b.lane && !b.walking;
+    b.sendOnArrive = false;
     if (!b.tapPour) walkTo(lane);
+  }
+
+  // Does someone walking up this counter still need a cup (one not already on its way)?
+  function laneNeedsCup(lane) {
+    const coming = customers.filter((c) => c.lane === lane && c.mode === 'walk' && c.x < VIEW_W - 8).length;
+    const flying = cups.filter((c) => c.full && c.lane === lane).length + barista.pending.filter((q) => q.lane === lane).length;
+    return coming > flying;
   }
 
   function walkTo(lane) {
     const b = barista;
     if (b.lane === lane) return;
+    b.sendOnArrive = false;
     if (b.filling) {
       // The cup cannot come along.
       if (DIFFICULTY.quickCup) cancelCup();
@@ -1241,6 +1257,10 @@
     const b = barista;
     const D = DIFFICULTY;
     b.held = false;
+    if (b.walking && D.sendOnArrival && b.heldLane === b.lane) {
+      b.sendOnArrive = true;   // let go on the way: the cup goes when the barista gets there
+      return;
+    }
     const pouring = b.filling || (b.tapPour && !b.walking && b.heldLane === b.lane);
     if (!pouring || !isOpen[b.lane] || oops || state !== 'playing') return;
     if (b.filling && b.fill >= 1) {
@@ -1248,8 +1268,9 @@
       return;
     }
     if (D.quickCup) {
-      // A press that walked the barista over and let go soon after is just a move.
-      if (b.tapPour || b.fill >= D.wasteFrom) slideCup(0, effects.star.t > 0, true);
+      // A press that walked the barista over sends a cup only if someone needs it.
+      const send = b.tapPour || (D.sendOnArrival ? laneNeedsCup(b.lane) : b.fill >= D.wasteFrom);
+      if (send) slideCup(0, effects.star.t > 0, true);
       else cancelCup();
       return;
     }
@@ -1313,6 +1334,10 @@
         b.walking = false;
         b.pos = b.lane;
         b.landT = 0;
+        if (b.sendOnArrive) {
+          b.sendOnArrive = false;
+          if (isOpen[b.lane] && !oops && state === 'playing' && laneNeedsCup(b.lane)) slideCup(0, effects.star.t > 0, true);
+        }
       }
     }
     // Holding at the counter the barista stands at starts a cup.
@@ -1586,7 +1611,8 @@
   }
 
   // Who catches an empty cup or a coin at the end of a counter.
-  const catchesEmpty = (lane) => baristaAt(lane) || effects.magnet.t > 0 ||
+  const passing = (lane) => DIFFICULTY.catchPassing && barista.walking && Math.abs(barista.pos - lane) < 0.35;
+  const catchesEmpty = (lane) => baristaAt(lane) || passing(lane) || effects.magnet.t > 0 ||
     (effects.helper.t > 0 && effects.helper.lane === lane) || (effects.cat.t > 0 && effects.cat.lane === lane);
 
   function updateItems(dt) {
@@ -1935,6 +1961,7 @@
   // counter walks there too. A tap restarts at any moment after game over.
   // ---------------------------------------------------------------------
   let activePointer = null;
+  let activeOnPad = false;
 
   function pointerView(e) {
     const rect = canvas.getBoundingClientRect();
@@ -1962,7 +1989,10 @@
       usePower(slot);
       return;
     }
-    const lane = laneAt(v.y);
+    // The thumb pad works like tapping the counters, with the finger out of the way.
+    const padLane = padAt(v.x, v.y);
+    activeOnPad = padLane >= 0;
+    const lane = activeOnPad ? padLane : laneAt(v.y);
     if (lane < 0) return;
     activePointer = e.pointerId;
     press(lane);
@@ -1970,7 +2000,8 @@
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerId !== activePointer || state !== 'playing') return;
-    const lane = laneAt(pointerView(e).y);
+    const v = pointerView(e);
+    const lane = activeOnPad ? padAt(v.x, v.y) : laneAt(v.y);
     if (lane >= 0 && lane !== barista.heldLane) press(lane);
   });
 
@@ -1985,10 +2016,19 @@
   // Power-up slots sit at the right of the bottom tray, the last one at the edge.
   function slotX(i) {
     const n = DIFFICULTY.powerSlots;
-    return VIEW_W - 10 - (n - i) * SLOT.w - (n - 1 - i) * SLOT.gap;
+    return VIEW_W - 8 - (n - i) * SLOT.w - (n - 1 - i) * SLOT.gap;
+  }
+  const padX = (i) => 8 + i * (PAD.w + PAD.gap);
+  // The pad button under a point, or -1. Generous: the gaps count too.
+  function padAt(x, y) {
+    if (y < viewH - TRAY_H + TRAY_ROW - 6) return -1;
+    for (let i = 0; i < LANES; i++) {
+      if (x >= padX(i) - PAD.gap / 2 && x <= padX(i) + PAD.w + PAD.gap / 2) return i;
+    }
+    return -1;
   }
   function slotAt(x, y) {
-    if (y < viewH - TRAY_H) return -1;
+    if (y < viewH - TRAY_H + TRAY_ROW - 6) return -1;
     for (let i = 0; i < DIFFICULTY.powerSlots; i++) {
       if (x >= slotX(i) - SLOT.gap / 2 && x <= slotX(i) + SLOT.w + SLOT.gap / 2) return i;
     }
@@ -2329,8 +2369,13 @@
     const y = counterY(cup.lane) + 3;
     if (!cup.full) {
       if (cup.teeter) {
-        // Teetering on the edge, worse and worse.
+        // Teetering on the edge, worse and worse, with a ring counting down.
         const k = cup.teeter / DIFFICULTY.emptyTeeter;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = k > 0.6 && Math.sin(clock * 24) > 0 ? C.blush : P.berry;
+        ctx.beginPath();
+        ctx.arc(cup.x + CUP_W / 2 - 4 * k, y - 16, 19, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - k));
+        ctx.stroke();
         drawSprite('cup-empty', cup.x + CUP_W / 2 - 4 * k, y, 1, 1, -(0.25 + 0.35 * k) * (0.6 + 0.4 * Math.abs(Math.sin(clock * 30))));
         return;
       }
@@ -2506,46 +2551,67 @@
     ctx.fillStyle = INK;
     ctx.fillRect(0, top, VIEW_W, 3);
 
-    // Active power-ups and pickups: an icon with a ring that shrinks as its
-    // time runs out (the umbrella stays until it blocks a fail).
-    const active = activeEffects();
-    if (active.length) {
-      active.forEach((e, i) => {
-        const px = 28 + i * 30;
-        const py = top + 16;
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = C.track;
-        ctx.beginPath();
-        ctx.arc(px, py, 11.5, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = e.left < 1.2 && Math.sin(clock * 20) > 0 ? C.blush : INK;
-        ctx.beginPath();
-        ctx.arc(px, py, 11.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(e.left / e.total));
-        ctx.stroke();
-        drawSprite(e.sprite, px, py, 0.5, 0.5, 0);
-      });
-    } else {
-      label('METER \u2192 +1 LIFE', 16, top + 22, 11, C.inkSoft, 'left', 800);
-    }
-    const barX = 16;
-    const barW = slotX(0) - 30;
+    // Active power-ups and pickups float just above the tray, bottom right: an
+    // icon with a ring that shrinks as its time runs out (the umbrella stays
+    // until it blocks a fail).
+    activeEffects().forEach((e, i) => {
+      const px = VIEW_W - 20 - i * 28;
+      const py = top - 15;
+      ctx.fillStyle = P.cream;
+      ctx.beginPath();
+      ctx.arc(px, py, 12.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = C.track;
+      ctx.beginPath();
+      ctx.arc(px, py, 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = e.left < 1.2 && Math.sin(clock * 20) > 0 ? C.blush : INK;
+      ctx.beginPath();
+      ctx.arc(px, py, 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(e.left / e.total));
+      ctx.stroke();
+      drawSprite(e.sprite, px, py, 0.48, 0.48, 0);
+    });
+
+    // Combo meter: a thin bar across the top of the tray, a life at its end.
+    const barX = 10;
+    const barW = VIEW_W - 40;
     const fill = clamp01(meter / DIFFICULTY.meterSize);
-    roundRect(barX, top + 30, barW, 12, 6);
+    roundRect(barX, top + 6, barW, 7, 3.5);
     ctx.fillStyle = C.track;
     ctx.fill();
     if (fill > 0) {
-      roundRect(barX, top + 30, Math.max(12, barW * fill), 12, 6);
-      ctx.fillStyle = P.berry;
+      roundRect(barX, top + 6, Math.max(7, barW * fill), 7, 3.5);
+      ctx.fillStyle = meterPop > 0 ? C.blush : P.berry;
       ctx.fill();
     }
-    roundRect(barX, top + 30, barW, 12, 6);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = meterPop > 0 ? C.blush : INK;
-    ctx.stroke();
+    drawSprite('cup-berry', VIEW_W - 19, top + 14, 0.36, 0.36, 0);
+
+    // Thumb pad: one button per counter, top to bottom, left to right. Each
+    // shows the four counters with its own one marked.
+    const y = top + TRAY_ROW;
+    for (let i = 0; i < LANES; i++) {
+      const x = padX(i);
+      const down = barista.held && barista.heldLane === i && activeOnPad && activePointer !== null;
+      const here = barista.lane === i;
+      roundRect(x, y + (down ? 2 : 0), PAD.w, PAD.h, 10);
+      ctx.fillStyle = isOpen[i] ? (here ? P[TEAS[i]] : '#fff') : C.closed;
+      ctx.fill();
+      ctx.lineWidth = here ? 3 : 2;
+      ctx.strokeStyle = isOpen[i] ? INK : C.inkSoft;
+      if (!isOpen[i]) ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let k = 0; k < LANES; k++) {
+        const ly = y + (down ? 2 : 0) + 9 + k * 9;
+        roundRect(x + 9, ly, PAD.w - 18, k === i ? 6 : 3.5, 2);
+        ctx.fillStyle = k === i ? (isOpen[i] ? INK : C.inkSoft) : here ? 'rgba(74,44,26,0.25)' : C.track;
+        ctx.fill();
+      }
+    }
 
     for (let i = 0; i < DIFFICULTY.powerSlots; i++) {
       const x = slotX(i);
-      const y = top + 8;
       roundRect(x, y, SLOT.w, SLOT.h, 10);
       ctx.fillStyle = inventory[i] ? '#fff' : C.closed;
       ctx.fill();
@@ -2560,6 +2626,7 @@
       }
     }
   }
+
 
   // Redrawn above the game-over dimming so the cause stays readable.
   function drawCause() {
@@ -2602,8 +2669,8 @@
       outlinedLabel('BOBA PANIC', 0, 0, 42, P.berry);
       ctx.restore();
       const lines = [
-        'Tap a counter to walk there.',
-        'Tap again: a quick cup slides off.',
+        'Tap a counter: walk there and serve.',
+        'Or use the buttons at the bottom.',
         'Hold till full: better boba, \u00d7' + DIFFICULTY.fullBonus + ' points!',
         'Hold on for toppings, let go on time: PERFECT!',
         'Catch the empty cups coming back.',
@@ -2721,6 +2788,8 @@
     view: () => ({
       width: VIEW_W, height: viewH, playTop, laneH, hud: HUD_H, tray: TRAY_H,
       slots: Array.from({ length: DIFFICULTY.powerSlots }, (_, i) => slotX(i) + SLOT.w / 2),
+      pad: Array.from({ length: LANES }, (_, i) => padX(i) + PAD.w / 2),
+      buttonY: viewH - TRAY_H + TRAY_ROW + PAD.h / 2,
     }),
   };
 

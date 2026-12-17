@@ -21,20 +21,25 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - The barista (the mascot) stands at the end of one counter at a time and can
   only serve that counter. Tapping another counter walks the barista there:
   a short, visible walk, longer for counters further away.
-- Two ways to serve. A tap at the barista's own counter sends a quick cup at
-  once (open, half full). Holding fills the cup (shown filling up): let go once
-  it is full for a better boba with a dome lid, worth more points; keep holding
-  for toppings. The longer serve is optional, the quick send must always stay:
-  without it the game is too hard. Letting go before full sends a quick cup;
-  nothing is wasted. A press on another counter only walks there (unless held
-  on after arriving). With `quickCup` off in the config, letting go early
-  wastes the cup instead.
+- One tap serves: a tap on a counter sends a quick cup (open, half full), at
+  once at the barista's own counter, or on arrival after walking there. A
+  cup sent on arrival goes only if someone on that counter still needs one,
+  so walking over to collect empties never costs a life. Holding fills the
+  cup (shown filling up): let go once it is full for a better boba with a
+  dome lid, worth more points; keep holding for toppings. The longer serve is
+  optional, the quick send must always stay: without it the game is too hard.
+  Letting go before full sends a quick cup; nothing is wasted. With
+  `quickCup` off in the config, letting go early wastes the cup instead.
+- Thumb pad: buttons at the bottom, one per counter, work exactly like
+  tapping the counters, so the thumb can stay low and not hide the customers.
 - Customers walk along the counters toward the barista. A served customer
   slides back toward the door while drinking. Pushed out of the door, they
   leave happily for bonus points (and sometimes a coin). Otherwise they finish,
   send the empty cup sliding back and walk forward again.
-- Empty cups must be caught: the barista must be at that counter's end when one
-  arrives (it teeters on the edge for a moment), otherwise it breaks.
+- Empty cups must be caught: the barista must be at that counter's end, or
+  walk past it, while the cup teeters on the edge (with a countdown ring);
+  otherwise it breaks. Catching them was too hard in play-testing, so the
+  teeter is long.
 - 3 lives, shown as cup icons. A life is lost when a customer reaches the
   barista's end, a full cup slides off with nobody to catch it, or an empty cup
   breaks. Losing a life clears the counters after a short pause; losing the
@@ -74,8 +79,8 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   and then a short speed-up instead).
 - Coins: tips left by customers pushed out of the door; they slide back and
   are caught like pickups, for points.
-- Active power-ups and pickups show in the bottom tray as icons with a ring
-  that shrinks with the time left.
+- Active power-ups and pickups show just above the bottom tray as icons with
+  a ring that shrinks with the time left.
 
 ### Game feel
 
@@ -114,11 +119,11 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   `node boba-panic/tools/tune.js 400` runs the real game script headless with
   two simulated players (`new` and `pro` in `tools/sim.js`) and prints the
   median survival time of each, what cost their lives and how much they used
-  the risk-reward features. Last tuning: new about 95 s, pro about 190 s.
-  These are above the target on purpose: real play-testing found the game
-  too hard at new 60 s and pro 150 s in the simulator (when every cup had
-  to be held), so the simulated new player is probably better than a real
-  first-time player.
+  the risk-reward features. Last tuning: new about 150 s, pro about 170 s
+  (pros score far more). These are above the target on purpose: real
+  play-testing found the game too hard twice (new 60 s with every cup held,
+  then new 95 s with hard-to-catch empties), so the simulated new player is
+  much better than a real first-time player.
   The simulated players are assumptions (reaction time, hold timing, slip
   rate, how often they miss a returning cup), not measurements: real
   play-testing overrides them.

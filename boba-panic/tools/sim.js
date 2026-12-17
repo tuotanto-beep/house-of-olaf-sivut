@@ -231,9 +231,9 @@ function run(profile, override, cap) {
       lane = others[Math.floor(Math.random() * others.length)];
     }
     down(lane);
-    tapped = !full && lane === s.barista.lane;
+    tapped = !full && (lane === s.barista.lane || cfg.sendOnArrival);
     if (tapped) {
-      releaseAt = rt + 0.08;   // a tap: a quick cup
+      releaseAt = rt + 0.08;   // a tap: a quick cup (on arrival, if the barista has to walk)
     } else if (!full) {
       // Walk over holding, then let go as soon as it counts as a pour.
       releaseAt = rt + walkTime(lane) + cfg.wasteFrom * fill + 0.06 + Math.abs(gauss()) * profile.holdSd;
