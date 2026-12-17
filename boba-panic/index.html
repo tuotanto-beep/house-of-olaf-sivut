@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Boba Panic</title>
+<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap one of four counters to slide a boba cup to the customers walking up to it; the run ends if a customer reaches the end or a cup slides off uncaught. It is an endless bar-serving game drawn with plain grey boxes on a dark background, with a score and a best score.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1c1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1c1c1c;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stage {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    right: env(safe-area-inset-right);
+    bottom: env(safe-area-inset-bottom);
+    left: env(safe-area-inset-left);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    display: block;
+    touch-action: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game"></canvas></div>
+<script>
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------------
+  // Tuning. All distances are in virtual units: the view is always
+  // VIEW_W wide and its height follows the screen's aspect ratio.
+  // ---------------------------------------------------------------------
+  const VIEW_W = 360;
+  const MIN_VIEW_H = 560;
+  const MAX_VIEW_H = 800;
+
+  const LANES = 4;
+  const HUD_H = 56;
+  const PLAY_PAD = 8;
+
+  const BAR_X = 56;        // player end of every counter
+  const DOOR_X = 344;      // far end of every counter (customers enter here)
+  const CUSTOMER_W = 32;
+  const CUP_W = 16;
+
+  const CUP_SPEED = 380;   // units per second
+
+  // Endless difficulty ramp, driven by seconds played.
+  const START_SPEED = 28;  // customer walking speed at the start
+  const SPEED_GAIN = 0.4;  // added per second played
+  const MAX_SPEED = 80;
+  const START_SPAWN = 1.8; // seconds between customers at the start
+  const SPAWN_DECAY = 0.992; // interval multiplier per second played
+  const MIN_SPAWN = 0.6;
+  const FIRST_SPAWN = 0.6;
+
+  const SERVED_FADE = 0.25;   // seconds a served customer stays visible
+  const RESTART_DELAY = 0.4;  // ignore taps right after game over
+  const BEST_KEY = 'boba-panic.best';
+
+  const C = {
+    page: '#1c1c1c',
+    hud: '#202020',
+    laneA: '#2c2c2c',
+    laneB: '#313131',
+    door: '#1f1f1f',
+    counter: '#565656',
+    counterTop: '#6a6a6a',
+    customer: '#9c9c9c',
+    cup: '#e4e4e4',
+    barista: '#787878',
+    text: '#ececec',
+    textDim: '#9a9a9a',
+  };
+  const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+  // ---------------------------------------------------------------------
+  // Canvas and layout
+  // ---------------------------------------------------------------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  let viewH = 640;   // virtual height
+  let pxScale = 1;   // virtual units -> backing-store pixels
+  let playTop = 0;
+  let laneH = 0;
+
+  function resize() {
+    const sw = Math.max(1, stage.clientWidth);
+    const sh = Math.max(1, stage.clientHeight);
+    viewH = Math.min(MAX_VIEW_H, Math.max(MIN_VIEW_H, VIEW_W * sh / sw));
+    const cssW = Math.min(sw, sh * VIEW_W / viewH);
+    const cssH = cssW * viewH / VIEW_W;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    pxScale = canvas.width / VIEW_W;
+    playTop = HUD_H + PLAY_PAD;
+    laneH = (viewH - playTop - PLAY_PAD) / LANES;
+    draw();
+  }
+
+  const laneTop = (i) => playTop + i * laneH;
+  const counterY = (i) => laneTop(i) + laneH * 0.6;
+  const counterH = () => laneH * 0.24;
+  const customerH = () => laneH * 0.44;
+  const cupH = () => Math.max(14, laneH * 0.16);
+
+  function laneAt(viewY) {
+    const i = Math.floor((viewY - playTop) / laneH);
+    return i >= 0 && i < LANES ? i : -1;
+  }
+
+  // ---------------------------------------------------------------------
+  // Game state
+  // ---------------------------------------------------------------------
+  let state = 'title';   // 'title' | 'playing' | 'over'
+  let customers = [];    // { lane, x, served, fade }  x = left edge
+  let cups = [];         // { lane, x }                x = left edge
+  let score = 0;
+  let best = loadBest();
+  let newBest = false;
+  let time = 0;          // seconds played this run
+  let spawnTimer = 0;
+  let overAt = 0;        // performance.now() at game over
+  let overReason = '';
+  let culprit = null;    // { kind: 'customer' | 'cup', lane, x }
+  let baristaLane = 1;
+  const laneFlash = new Array(LANES).fill(0);
+
+  function loadBest() {
+    try {
+      const v = parseInt(localStorage.getItem(BEST_KEY), 10);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function saveBest() {
+    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function startGame() {
+    state = 'playing';
+    customers = [];
+    cups = [];
+    score = 0;
+    newBest = false;
+    time = 0;
+    spawnTimer = FIRST_SPAWN;
+    overReason = '';
+    culprit = null;
+    laneFlash.fill(0);
+  }
+
+  function endGame(reason, who) {
+    state = 'over';
+    overAt = performance.now();
+    overReason = reason;
+    culprit = who;
+    if (score > best) {
+      best = score;
+      newBest = true;
+      saveBest();
+    }
+  }
+
+  const customerSpeed = () => Math.min(MAX_SPEED, START_SPEED + SPEED_GAIN * time);
+  const spawnInterval = () => Math.max(MIN_SPAWN, START_SPAWN * Math.pow(SPAWN_DECAY, time));
+
+  function spawnCustomer() {
+    // Skip lanes whose doorway is still occupied so customers never overlap.
+    const open = [];
+    for (let i = 0; i < LANES; i++) {
+      const blocked = customers.some((c) => c.lane === i && !c.served && c.x > VIEW_W - CUSTOMER_W - 12);
+      if (!blocked) open.push(i);
+    }
+    if (!open.length) return false;
+    const lane = open[Math.floor(Math.random() * open.length)];
+    customers.push({ lane, x: VIEW_W, served: false, fade: 0 });
+    return true;
+  }
+
+  function throwCup(lane) {
+    cups.push({ lane, x: BAR_X });
+    baristaLane = lane;
+    laneFlash[lane] = 1;
+  }
+
+  function step(dt) {
+    time += dt;
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnTimer = spawnCustomer() ? spawnTimer + spawnInterval() : 0.1;
+    }
+
+    const speed = customerSpeed();
+    for (const c of customers) {
+      if (c.served) c.fade -= dt;
+      else c.x -= speed * dt;
+    }
+    for (const cup of cups) cup.x += CUP_SPEED * dt;
+
+    // Cups: the nearest waiting customer on the lane catches the cup.
+    for (let i = cups.length - 1; i >= 0; i--) {
+      const cup = cups[i];
+      let catcher = null;
+      for (const c of customers) {
+        if (c.lane !== cup.lane || c.served) continue;
+        if (c.x <= cup.x + CUP_W && (!catcher || c.x < catcher.x)) catcher = c;
+      }
+      if (catcher) {
+        catcher.served = true;
+        catcher.fade = SERVED_FADE;
+        cups.splice(i, 1);
+        score++;
+      } else if (cup.x > DOOR_X) {
+        cup.x = DOOR_X;
+        endGame('A cup slid off the counter.', { kind: 'cup', lane: cup.lane, x: cup.x });
+        return;
+      }
+    }
+
+    for (const c of customers) {
+      if (!c.served && c.x <= BAR_X) {
+        c.x = BAR_X;
+        endGame('A customer reached the end of the counter.', { kind: 'customer', lane: c.lane, x: c.x });
+        return;
+      }
+    }
+
+    customers = customers.filter((c) => !c.served || c.fade > 0);
+  }
+
+  // ---------------------------------------------------------------------
+  // Input: one tap = one action
+  // ---------------------------------------------------------------------
+  function primaryAction(lane) {
+    if (state === 'playing') {
+      if (lane >= 0) throwCup(lane);
+    } else if (state === 'title') {
+      startGame();
+    } else if (performance.now() - overAt >= RESTART_DELAY * 1000) {
+      startGame();
+    }
+  }
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const viewY = (e.clientY - rect.top) * (viewH / rect.height);
+    primaryAction(laneAt(viewY));
+  }, { passive: false });
+
+  // Keyboard is only a desktop convenience: 1-4 serve a counter, Space/Enter start.
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.key >= '1' && e.key <= String(LANES)) {
+      if (state === 'playing') throwCup(Number(e.key) - 1);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (state !== 'playing') primaryAction(-1);
+    }
+  });
+
+  for (const type of ['contextmenu', 'gesturestart', 'dblclick']) {
+    window.addEventListener(type, (e) => e.preventDefault());
+  }
+
+  // ---------------------------------------------------------------------
+  // Rendering: plain grey boxes only
+  // ---------------------------------------------------------------------
+  function box(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  function label(text, x, y, size, color, align, weight) {
+    ctx.font = (weight || 700) + ' ' + size + 'px ' + FONT;
+    ctx.fillStyle = color;
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, x, y);
+  }
+
+  function customerRect(c) {
+    const h = customerH();
+    return { x: c.x, y: counterY(c.lane) - h + 4, w: CUSTOMER_W, h };
+  }
+
+  function cupRect(cup) {
+    const h = cupH();
+    return { x: cup.x, y: counterY(cup.lane) - h * 0.6, w: CUP_W, h };
+  }
+
+  function drawLanes() {
+    for (let i = 0; i < LANES; i++) {
+      const top = laneTop(i);
+      box(0, top, VIEW_W, laneH, i % 2 ? C.laneB : C.laneA);
+      box(DOOR_X, top, VIEW_W - DOOR_X, laneH, C.door);
+      if (laneFlash[i] > 0) {
+        ctx.globalAlpha = 0.1 * laneFlash[i];
+        box(0, top, VIEW_W, laneH, '#ffffff');
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    for (const c of customers) {
+      const r = customerRect(c);
+      if (c.served) {
+        ctx.globalAlpha = Math.max(0, c.fade / SERVED_FADE);
+        box(r.x, r.y, r.w, r.h, C.cup);
+        ctx.globalAlpha = 1;
+      } else {
+        box(r.x, r.y, r.w, r.h, C.customer);
+      }
+    }
+
+    for (let i = 0; i < LANES; i++) {
+      const y = counterY(i);
+      box(BAR_X, y, DOOR_X - BAR_X, counterH(), C.counter);
+      box(BAR_X, y, DOOR_X - BAR_X, 3, C.counterTop);
+    }
+
+    for (const cup of cups) {
+      const r = cupRect(cup);
+      box(r.x, r.y, r.w, r.h, C.cup);
+    }
+
+    // The barista stands at the counter that was served last.
+    const bh = customerH();
+    box(12, counterY(baristaLane) + counterH() - bh, 32, bh, C.barista);
+  }
+
+  // Shown on top of the game-over dimming so the cause stays readable.
+  function drawCulprit() {
+    if (state !== 'over' || !culprit) return;
+    const isCup = culprit.kind === 'cup';
+    const r = isCup ? cupRect(culprit) : customerRect(culprit);
+    box(r.x, r.y, r.w, r.h, isCup ? C.cup : C.customer);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+  }
+
+  function drawHud() {
+    box(0, 0, VIEW_W, HUD_H, C.hud);
+    label('SCORE', 16, 20, 11, C.textDim, 'left');
+    label(String(score), 16, 46, 26, C.text, 'left');
+    label('BEST', VIEW_W - 16, 20, 11, C.textDim, 'right');
+    label(String(best), VIEW_W - 16, 46, 26, C.text, 'right');
+  }
+
+  function drawOverlay() {
+    if (state === 'playing') return;
+    ctx.globalAlpha = 0.78;
+    box(0, HUD_H, VIEW_W, viewH - HUD_H, '#141414');
+    ctx.globalAlpha = 1;
+    drawCulprit();
+
+    const cx = VIEW_W / 2;
+    const cy = HUD_H + (viewH - HUD_H) / 2;
+
+    if (state === 'title') {
+      label('BOBA PANIC', cx, cy - 78, 40, C.text);
+      label('Tap a counter to slide a boba cup', cx, cy - 30, 15, C.textDim, 'center', 500);
+      label('to the customers walking up to it.', cx, cy - 10, 15, C.textDim, 'center', 500);
+      label('Game over if a customer reaches the end', cx, cy + 22, 15, C.textDim, 'center', 500);
+      label('or a cup slides off with no one to catch it.', cx, cy + 42, 15, C.textDim, 'center', 500);
+      label('TAP TO START', cx, cy + 100, 20, C.text);
+    } else {
+      label('GAME OVER', cx, cy - 86, 40, C.text);
+      label(overReason, cx, cy - 52, 15, C.textDim, 'center', 500);
+      label('SCORE', cx, cy - 8, 12, C.textDim);
+      label(String(score), cx, cy + 40, 48, C.text);
+      label(newBest ? 'NEW BEST!' : 'BEST ' + best, cx, cy + 70, 15, newBest ? C.text : C.textDim);
+      label('TAP TO RESTART', cx, cy + 124, 20, C.text);
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
+    box(0, 0, VIEW_W, viewH, C.page);
+    drawLanes();
+    drawHud();
+    drawOverlay();
+  }
+
+  // ---------------------------------------------------------------------
+  // Main loop
+  // ---------------------------------------------------------------------
+  const MAX_FRAME = 0.05;   // never simulate more than this per frame
+  const SUB_STEP = 1 / 120;
+  let last = null;
+
+  function frame(now) {
+    const dt = last === null ? 0 : Math.min(MAX_FRAME, (now - last) / 1000);
+    last = now;
+
+    if (state === 'playing' && dt > 0) {
+      const steps = Math.ceil(dt / SUB_STEP);
+      for (let i = 0; i < steps && state === 'playing'; i++) step(dt / steps);
+    }
+    for (let i = 0; i < LANES; i++) laneFlash[i] = Math.max(0, laneFlash[i] - dt * 5);
+
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  document.addEventListener('visibilitychange', () => { last = null; });
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
