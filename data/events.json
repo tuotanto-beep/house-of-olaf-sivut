@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 14:38",
+  "updated": "2026-12-17 12:01",
   "events": [
     {
       "id": "123355",
@@ -257,6 +257,30 @@
       "description": "Suomalaisen metallin kokeneet tekijät yhdistävät melodisen ja modernin teknisen metallin omaksi tunnistettavaksi soundikseen. Yhtyeen odotettu kakkosalbumi ”The Shadows We Buried” julkaistaan Nuclear Blastin kautta 29.1.2027. Albumi soi livenä täydellä voimalla keväällä 2027.",
       "slug_pysyva": "crownshift-2027-04-09",
       "slug": "crownshift-2027-04-09"
+    },
+    {
+      "id": "123590",
+      "source": "tiketti",
+      "date": "2027-04-10",
+      "name": "Havukruunu - Surujen Suomi",
+      "artist": "Havukruunu + Cryptic Hatred",
+      "subtitle": "Surujen Suomi Tour 2027",
+      "price": "alk. 25 €",
+      "doors": "19:00",
+      "age": "K-18",
+      "status": "available",
+      "on_sale_since": "2026-12-17",
+      "genres": [
+        "Metal/Heavy"
+      ],
+      "url": "https://www.tiketti.fi/havukruunu-surujen-suomi-house-of-olaf-savonlinna-lippuja/123590",
+      "image": "https://houseofolaf.com/static/keikat/havukruunu.jpg",
+      "venue": "House of Olaf",
+      "food": false,
+      "door_price": "29,50 €",
+      "description_long": "Suomessa ja maailmalla jatkuvasti kasvavaa kulttisuosiota nauttiva Havukruunu on omalaatuinen nimi, jonka musiikin vetovoima pohjautuu perinteisen heavy metalin yhdistämisestä vahvoihin black metal -vaikutteisiin. Tämä itsepäisesti omaa polkuaan kulkeva yhtye tunnetaan ilmaisuvoimastaan, joka pääsee parhaiten oikeuksiinsa live-esiintymisissä. Havukruunu on julkaissut urallaan neljä pitkäsoittoa, joista viimeisin Tavastland ilmestyi vuonna 2025. Levy palkittiin seuraavana vuonna Vuoden metalli -Emmalla. Yhtyeen seuraava julkaisu on livelevy, joka ilmestyy pitkäperjantaina 26. maaliskuuta 2027. Vuosi 2027 on Havukruunun toisen täyspitkän albumin Kelle Surut Soi (2017) 10-vuotisjuhlavuosi. Merkkipaalua kunnioittaakseen yhtye tuo settilistaan takaisin pitkään poissa olleita kappaleita kyseiseltä levyltä. Kieroutuneina apumiehinä maamme väkivahvan ja armottoman väestön riivaamisessa toimii koko kiertueen ajan Cryptic Hatred. Cryptic Hatred juhlii kiertueella 2. huhtikuuta ilmestyvää albumiaan Existential Aggression. Tulevalla levyllä on mukana tiukkaa ja raakaa energiaa sekä riffipainotteisuutta ja tarkkaa ilmaisua. Cryptic Hatred on kehittänyt ilmaisuaan kaikissa suunnissa. Tulevasta levystä on tehty iso, väkevä ja väkivaltainen sekä samalla kolkko ja aggressiivinen.",
+      "description": "Suomessa ja maailmalla jatkuvasti kasvavaa kulttisuosiota nauttiva Havukruunu on omalaatuinen nimi, jonka musiikin vetovoima pohjautuu perinteisen heavy metalin yhdistämisestä vahvoihin black metal -vaikutteisiin. Tämä itsepäisesti omaa polkuaan kulkeva yhtye tunnetaan ilmaisuvoimastaan, joka pääsee parhaiten…",
+      "slug": "havukruunu-cryptic-hatred-2027-04-10"
     },
     {
       "id": "122052",
