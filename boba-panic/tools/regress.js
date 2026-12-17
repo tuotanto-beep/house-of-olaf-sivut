@@ -136,8 +136,8 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     s = await g.snap();
     ok(s.cups.length === 0 && !s.barista.filling, 'a tap that walks the barista over pours nothing');
 
-    // A tap at the barista's own counter pours a cup that slides by itself. Tap
-    // for a customer near the door, so the push sends them out (no empty cup).
+    // A tap at the barista's own counter sends a quick cup at once. Tap for a
+    // customer near the door, so the push sends them out (no empty cup).
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x > 280 && c.x < 330), 10000);
     const near = s.customers.find((c) => c.mode === 'walk' && c.x > 280 && c.x < 330);
     if (s.barista.lane !== near.lane) {
@@ -146,11 +146,10 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     }
     await g.hold(near.lane, 120);   // an ordinary finger tap
     s = await g.snap();
-    ok(s.barista.filling && s.barista.autoPour && s.cups.length === 0, 'a tap at the barista\'s counter starts a cup that keeps pouring');
-    s = await g.waitFor((s) => s.cups.some((c) => c.full), 1000);
-    ok(s.cups.some((c) => c.full && c.lane === near.lane) && s.wasted === 0, 'when full it slides by itself, nothing wasted');
+    ok(s.cups.some((c) => c.full && c.quick && c.lane === near.lane) && !s.barista.filling && s.wasted === 0, 'a tap at the barista\'s counter sends a quick cup at once');
+    const before = s.score;
     s = await g.waitFor((s) => s.customers.every((c) => c.id !== near.id || c.mode !== 'walk'), 2000);
-    ok(s.score > 0 && s.lives === 3, 'and the customer catches it (score ' + s.score + ')');
+    ok(s.score > before && s.lives === 3, 'and the customer catches it (score ' + s.score + ')');
 
     // Serve the first customer once they are well inside the counter, so they stay to drink.
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x < 230), 10000);
@@ -163,7 +162,7 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     await g.page.waitForTimeout(Math.round(D.fillTime * 1000) + 40);
     await g.release();
     s = await g.snap();
-    ok(s.cups.some((c) => c.full && c.lane === first.lane), 'letting go of a full cup slides it');
+    ok(s.cups.some((c) => c.full && !c.quick && c.lane === first.lane), 'holding until full sends a better (full) cup');
     s = await g.waitFor((s) => { const c = s.customers.find((c) => c.id === first.id); return c && c.mode !== 'walk'; }, 3000);
     const served = s.customers.find((c) => c.id === first.id);
     ok(served && (served.mode === 'pushed' || served.mode === 'drink') && s.score > 0, 'the customer catches it and slides back toward the door');

@@ -21,13 +21,14 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - The barista (the mascot) stands at the end of one counter at a time and can
   only serve that counter. Tapping another counter walks the barista there:
   a short, visible walk, longer for counters further away.
-- Serving takes time: a cup fills for a moment (shown filling up) before it
-  slides. A tap at the barista's own counter pours a cup that finishes and
-  slides by itself. Holding gives control: let go once it is full to slide it,
-  or keep holding for toppings. A press on another counter only walks there
-  (unless held on after arriving). Tapping another counter during an automatic
-  pour finishes the cup first, then walks. With `autoPour` off in the config,
-  letting go early wastes the cup instead (the original rule).
+- Two ways to serve. A tap at the barista's own counter sends a quick cup at
+  once (open, half full). Holding fills the cup (shown filling up): let go once
+  it is full for a better boba with a dome lid, worth more points; keep holding
+  for toppings. The longer serve is optional, the quick send must always stay:
+  without it the game is too hard. Letting go before full sends a quick cup;
+  nothing is wasted. A press on another counter only walks there (unless held
+  on after arriving). With `quickCup` off in the config, letting go early
+  wastes the cup instead.
 - Customers walk along the counters toward the barista. A served customer
   slides back toward the door while drinking. Pushed out of the door, they
   leave happily for bonus points (and sometimes a coin). Otherwise they finish,
@@ -48,6 +49,7 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - Consecutive serves build a combo counter; the combo raises a score
   multiplier, shown on screen. Any mistake (a lost life, a wasted cup) resets
   the combo, the topping bonus and the combo meter.
+- Full cups score `fullBonus` times a quick cup and fill the meter more.
 - Toppings: holding on after the cup is full adds layers (pearls, then jelly,
   then cream). Each layer served adds to the multiplier until the next mistake.
 - Some customers want a topping, shown in a speech bubble: a cup whose top
@@ -112,10 +114,11 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   `node boba-panic/tools/tune.js 400` runs the real game script headless with
   two simulated players (`new` and `pro` in `tools/sim.js`) and prints the
   median survival time of each, what cost their lives and how much they used
-  the risk-reward features. Last tuning: new about 95 s, pro about 210 s.
+  the risk-reward features. Last tuning: new about 95 s, pro about 190 s.
   These are above the target on purpose: real play-testing found the game
-  too hard at new 60 s and pro 150 s in the simulator, so the simulated
-  new player is probably better than a real first-time player.
+  too hard at new 60 s and pro 150 s in the simulator (when every cup had
+  to be held), so the simulated new player is probably better than a real
+  first-time player.
   The simulated players are assumptions (reaction time, hold timing, slip
   rate, how often they miss a returning cup), not measurements: real
   play-testing overrides them.

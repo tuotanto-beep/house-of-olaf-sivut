@@ -57,29 +57,32 @@
   //
   // Target: a new player survives 30-60 s on the first try, an experienced
   // one 2-3 minutes. These values were tuned with simulated players (see
-  // CLAUDE.md), then eased after real play-testing found the game too hard:
-  // simulated medians are now about 95 s and 210 s.
+  // CLAUDE.md), then eased after real play-testing found the game too hard
+  // (quick cups, a calmer start): simulated medians are now about 95 s and 190 s.
   // =====================================================================
   const DIFFICULTY = {
     // Customer walking speed, in view units per second (a counter is 282 long).
-    customerSpeed: { start: 30, end: 44, seconds: 180, curve: 0.7, after: 0.25, limit: 120 },
+    customerSpeed: { start: 32, end: 46, seconds: 180, curve: 0.65, after: 0.25, limit: 120 },
     // Seconds between new customers.
-    spawnInterval: { start: 1.6, end: 1.05, seconds: 180, curve: 0.6, after: -0.004, limit: 0.4 },
+    spawnInterval: { start: 1.4, end: 1.0, seconds: 180, curve: 0.6, after: -0.004, limit: 0.4 },
     // Full cup sliding speed, in view units per second.
     cupSpeed: { start: 300, end: 380, seconds: 150, curve: 1, after: 0, limit: 380 },
     // Empty cups sliding back to the barista, in view units per second.
-    emptyCupSpeed: { start: 110, end: 150, seconds: 180, curve: 1, after: 0.2, limit: 220 },
-    emptyTeeter: 0.65,          // seconds an uncaught empty cup teeters on the edge before it falls
+    emptyCupSpeed: { start: 115, end: 150, seconds: 180, curve: 1, after: 0.2, limit: 220 },
+    emptyTeeter: 0.6,           // seconds an uncaught empty cup teeters on the edge before it falls
     // Seconds a served customer drinks before the empty cup comes back.
     drinkTime: { start: 1.4, end: 0.9, seconds: 180, curve: 1, after: 0, limit: 0.9 },
     firstSpawn: 0.8,            // seconds before the first customer
 
     // Serving.
-    fillTime: 0.4,              // seconds to fill a cup
-    autoPour: true,             // let go before the cup is full and it finishes and slides by itself
-                                // (no toppings, no perfect pour); false: letting go early wastes it
+    // A tap sends a quick cup at once. Holding until the cup is full makes a
+    // better boba, worth more (and opens toppings and the perfect pour).
+    fillTime: 0.4,              // seconds of holding to fill a cup
+    quickCup: true,             // letting go before full sends a quick cup; false: the cup is wasted
+    fullBonus: 2,               // a full cup scores this many times the points of a quick cup
+    meterQuick: 0.5,            // combo meter for a quick cup (meterServe for a full one)
     wasteFrom: 0.5,             // a press that walked the barista over is only a move unless it keeps
-                                // holding this share of the fill after arriving (with autoPour false:
+                                // holding this share of the fill after arriving (with quickCup false:
                                 // letting go before this share is a tap, after it wastes the cup)
     walkBase: 0.08,             // seconds for the barista to change counter ...
     walkPerCounter: 0.12,       // ... plus this for every counter passed
@@ -498,6 +501,18 @@
       el('rect', Object.assign({ x: cx - 11.5, y: 15.5, width: 23, height: 5, rx: 2.5, fill: tea === 'berry' ? P.cream : P.berry }, stroke(2.4)));
   }
 
+  // A quick cup: sent before it was full, so open, half full, no lid.
+  function quickCupSvg(tea) {
+    const cx = 16;
+    const body = 'M' + (cx - 10.5) + ' 19 L' + (cx + 10.5) + ' 19 L' + (cx + 8) + ' 36 Q' + cx + ' 39.5 ' + (cx - 8) + ' 36 Z';
+    return el('rect', Object.assign({ x: cx + 1, y: 5, width: 4.5, height: 22, rx: 2, fill: MASCOT_EXTRA.straw, transform: 'rotate(14 ' + (cx + 3) + ' 24)' }, stroke(2.2))) +
+      el('path', { d: body, fill: '#fff' }) +
+      el('path', { d: 'M' + (cx - 9.3) + ' 27 Q' + (cx - 4) + ' 25.5 ' + cx + ' 27 Q' + (cx + 4) + ' 28.5 ' + (cx + 9.3) + ' 27 L' + (cx + 8) + ' 36 Q' + cx + ' 39.5 ' + (cx - 8) + ' 36 Z', fill: P[tea] }) +
+      [[-3, 34], [2.5, 34.5]].map(([x, y]) => el('circle', { cx: cx + x, cy: y, r: 1.9, fill: INK })).join('') +
+      el('path', Object.assign({ d: body, fill: 'none' }, stroke(SW))) +
+      el('rect', Object.assign({ x: cx - 11.5, y: 17, width: 23, height: 4, rx: 2, fill: tea === 'berry' ? P.cream : P.berry }, stroke(2.2)));
+  }
+
   // A tea puddle with a few pearls. 72 x 24, anchored at its centre.
   const PUDDLE = { w: 72, h: 24, ax: 36, ay: 12 };
   function puddleSvg(tea) {
@@ -657,6 +672,7 @@
   for (const mood of MOODS) sprites.define('mascot-' + mood, MASCOT, mascotSvg(mood), P.milk);
   for (const tea of TEAS) {
     sprites.define('cup-' + tea, CUP, cupSvg(tea), P[tea]);
+    sprites.define('quick-' + tea, CUP, quickCupSvg(tea), P[tea]);
     sprites.define('puddle-' + tea, PUDDLE, puddleSvg(tea), P[tea]);
   }
   sprites.define('cup-empty', CUP, cupSvg('milk', true), '#fff');
@@ -1042,8 +1058,6 @@
       held: false, heldLane: -1,                // a press being held, and on which counter
       filling: false, fill: 0, fullT: 0,        // fill: 0..1
       tapPour: false,                           // the press began at the barista's own counter
-      autoPour: false,                          // let go early: the cup finishes and slides by itself
-      queuedLane: -1,                           // a counter to walk to once the auto pour is done
       layers: 0, layerFill: 0,                  // toppings on the cup, and progress of the next one
       stageT: 9,                                // seconds since the cup filled or the last layer landed
       pending: [],                              // second cups of a double straw: { lane, t, layers }
@@ -1191,18 +1205,10 @@
       closedShake[lane] = 1;
       return;
     }
-    if (lane === b.lane && !b.walking) {
-      b.tapPour = true;
-      b.autoPour = false;     // holding again: back in control (toppings, perfect pour)
-      b.queuedLane = -1;
-      return;
-    }
-    b.tapPour = false;
-    if (b.autoPour) {
-      b.queuedLane = lane;    // finish this cup first, then go
-      return;
-    }
-    walkTo(lane);
+    // A press at the barista's own counter is a pour: a tap sends a quick cup,
+    // holding fills a better one. A press elsewhere walks there.
+    b.tapPour = lane === b.lane && !b.walking;
+    if (!b.tapPour) walkTo(lane);
   }
 
   function walkTo(lane) {
@@ -1210,73 +1216,65 @@
     if (b.lane === lane) return;
     if (b.filling) {
       // The cup cannot come along.
-      if (DIFFICULTY.autoPour) cancelCup();
+      if (DIFFICULTY.quickCup) cancelCup();
       else wasteCup();
     }
-    barista.from = barista.pos;
-    barista.lane = lane;
-    barista.walking = true;
-    barista.walkT = 0;
-    barista.walkDur = walkDuration(barista.pos, lane);
+    b.from = b.pos;
+    b.lane = lane;
+    b.walking = true;
+    b.walkT = 0;
+    b.walkDur = walkDuration(b.pos, lane);
   }
 
   function cancelCup() {
     const b = barista;
     b.filling = false;
     b.fill = 0;
-    b.autoPour = false;
     b.layers = 0;
     b.layerFill = 0;
   }
 
-  // Letting go slides a full cup (with any toppings). Letting go before it is
-  // full lets it finish and slide by itself (or wastes it, with autoPour off).
-  // Letting go right as the cup fills (or a layer lands) is perfect.
+  // Letting go slides the cup. Before it is full that is a quick cup (or, with
+  // quickCup off, a wasted one); once full it is a better boba, with any
+  // toppings. Letting go right as it fills (or a layer lands) is perfect.
   function release() {
     const b = barista;
     const D = DIFFICULTY;
     b.held = false;
-    if (!b.filling) {
-      // A tap so quick the cup had not started yet still pours.
-      if (D.autoPour && b.tapPour && !b.walking && b.heldLane === b.lane && isOpen[b.lane] && !oops && state === 'playing') {
-        b.filling = true;
-        b.fill = 0;
-        b.autoPour = true;
-      }
+    const pouring = b.filling || (b.tapPour && !b.walking && b.heldLane === b.lane);
+    if (!pouring || !isOpen[b.lane] || oops || state !== 'playing') return;
+    if (b.filling && b.fill >= 1) {
+      slideCup(b.layers, b.stageT <= D.perfectWindow || effects.star.t > 0, false);
       return;
     }
-    if (b.fill < 1 && D.autoPour) {
-      if (b.tapPour || b.fill >= D.wasteFrom) b.autoPour = true;
-      else cancelCup();   // pressed another counter and let go soon after arriving: just a move
+    if (D.quickCup) {
+      // A press that walked the barista over and let go soon after is just a move.
+      if (b.tapPour || b.fill >= D.wasteFrom) slideCup(0, effects.star.t > 0, true);
+      else cancelCup();
       return;
     }
-    if (b.fill < DIFFICULTY.wasteFrom) {
-      b.filling = false;   // just a tap: nothing lost, but show how to pour
-      b.fill = 0;
+    if (!b.filling || b.fill < D.wasteFrom) {
+      cancelCup();   // just a tap: nothing lost, but show how to pour
       if (clock - holdHintAt > 1.5) {
         holdHintAt = clock;
         popups.push({ x: BAR_X + 60, y: counterY(b.lane) - 40, text: 'HOLD TO POUR', t: 0, size: 15, color: P.taro });
       }
       return;
     }
-    if (b.fill < 1) {
-      wasteCup();
-      return;
-    }
-    slideCup(b.layers, b.stageT <= DIFFICULTY.perfectWindow || effects.star.t > 0);
+    wasteCup();
   }
 
-  function slideCup(layers, perfect) {
+  function slideCup(layers, perfect, quick) {
     const b = barista;
     const lane = b.lane;
-    cups.push({ id: nextId++, lane, x: BAR_X, full: true, t: 0, layers, perfect });
-    if (powers.double > 0) b.pending.push({ lane, t: DIFFICULTY.doubleDelay, layers });
+    cups.push({ id: nextId++, lane, x: BAR_X, full: true, t: 0, layers, perfect, quick });
+    if (powers.double > 0) b.pending.push({ lane, t: DIFFICULTY.doubleDelay, layers, quick });
     laneFlash[lane] = 1;
     b.filling = false;
     b.fill = 0;
     b.layers = 0;
     b.layerFill = 0;
-    b.autoPour = false;
+    b.tapPour = false;
     b.throwT = 0;
     if (perfect) {
       sound.sparkle();
@@ -1329,12 +1327,6 @@
           b.fullT = 0;
           b.stageT = 0;
           buzz(8);
-          if (b.autoPour) {
-            b.autoPour = false;
-            slideCup(0, effects.star.t > 0);
-            if (b.queuedLane >= 0) walkTo(b.queuedLane);
-            b.queuedLane = -1;
-          }
         }
       } else if (b.held && b.layers < TOPPINGS.length) {
         // Still holding a full cup: toppings go on, one layer at a time.
@@ -1387,7 +1379,7 @@
     comboBonus += cup.layers * D.toppingMult;   // toppings raise the multiplier from this serve on
     const mult = multiplier();
     const wished = c.want !== null && c.want !== undefined && cup.layers === c.want + 1;
-    let points = mult + (cup.perfect ? D.perfectPoints : 0);
+    let points = mult * (cup.quick ? 1 : D.fullBonus) + (cup.perfect ? D.perfectPoints : 0);
     if (wished) points *= D.wantPoints;
     points = Math.round(points);
     score += points;
@@ -1396,7 +1388,8 @@
     if (multiplier() > before) multPop = 1;
     if (wished) popups.push({ x: c.x + CUSTOMER_W / 2 + 26, y: counterY(c.lane) - 76, text: '\u00d7' + D.wantPoints + ' WISH!', t: 0, size: 14, color: P.taro });
     c.want = null;
-    addMeter(D.meterServe + (cup.perfect ? D.meterPerfect : 0) + cup.layers * D.meterLayer);
+    c.quick = cup.quick;
+    addMeter((cup.quick ? D.meterQuick : D.meterServe) + (cup.perfect ? D.meterPerfect : 0) + cup.layers * D.meterLayer);
 
     c.mode = 'pushed';
     c.t = 0;
@@ -1627,7 +1620,7 @@
         const coming = customers.filter((c) => c.lane === h.lane && c.mode === 'walk').length;
         const flying = cups.filter((c) => c.full && c.lane === h.lane).length;
         if (coming > flying) {
-          cups.push({ id: nextId++, lane: h.lane, x: BAR_X, full: true, t: 0, layers: 0, perfect: effects.star.t > 0, bonus: true });
+          cups.push({ id: nextId++, lane: h.lane, x: BAR_X, full: true, t: 0, layers: 0, perfect: effects.star.t > 0, quick: true, bonus: true });
           laneFlash[h.lane] = 1;
           helperTimer = D.helperRate;
         }
@@ -1687,8 +1680,6 @@
     lastLoss = reason;
     barista.filling = false;   // a cup being filled is dropped
     barista.fill = 0;
-    barista.autoPour = false;
-    barista.queuedLane = -1;
     barista.layers = 0;
     barista.layerFill = 0;
     barista.pending = [];
@@ -1757,7 +1748,7 @@
       q.t -= dt;
       if (q.t <= 0) {
         barista.pending.splice(i, 1);
-        cups.push({ id: nextId++, lane: q.lane, x: BAR_X, full: true, t: 0, layers: q.layers, perfect: false, bonus: true });
+        cups.push({ id: nextId++, lane: q.lane, x: BAR_X, full: true, t: 0, layers: q.layers, perfect: false, quick: q.quick, bonus: true });
         laneFlash[q.lane] = 1;
       }
     }
@@ -2281,14 +2272,14 @@
       const wave = Math.sin(t * Math.PI * 3) * (1 - t);
       const hop = Math.max(0, -wave) * 14;
       drawSprite(customerSprite(c), x, baseY - hop, 1 + wave * 0.25, 1 - wave * 0.3, -0.08);
-      drawSprite(tea, x - 18, baseY - 4 - hop, 0.8, 0.8, -0.25);
+      drawSprite(c.quick ? 'quick-' + TEAS[c.lane] : tea, x - 18, baseY - 4 - hop, 0.8, 0.8, -0.25);
       return;
     }
     if (c.mode === 'drink') {
       // Sipping: the cup tips up to the mouth and back.
       const sip = 0.5 + 0.5 * Math.sin(c.t * 9 + c.id);
       drawSprite(customerSprite(c), x, baseY - sip * 2, 1 + 0.03 * sip, 1 - 0.03 * sip, 0);
-      drawSprite(tea, x - 15, baseY - 8 - sip * 6, 0.8, 0.8, -0.5 - 0.5 * sip);
+      drawSprite(c.quick ? 'quick-' + TEAS[c.lane] : tea, x - 15, baseY - 8 - sip * 6, 0.8, 0.8, -0.5 - 0.5 * sip);
       return;
     }
     // Leaving happily through the door, with a skip in each step.
@@ -2353,6 +2344,10 @@
       ctx.globalAlpha = 1 - cup.t / 0.35;
       drawSprite('glow', x, y - 18, 0.6, 0.6, 0);
       ctx.globalAlpha = 1;
+    }
+    if (cup.quick) {
+      drawSprite('quick-' + TEAS[cup.lane], x, y, 1 + 0.3 * launch, 1 - 0.15 * launch, 0.07 * Math.sin(cup.t * 28));
+      return;
     }
     drawTeaCup(cup.lane, x, y, 1 + 0.3 * launch, 1 - 0.15 * launch, 0.07 * Math.sin(cup.t * 28), cup.layers, 0);
   }
@@ -2608,9 +2603,9 @@
       ctx.restore();
       const lines = [
         'Tap a counter to walk there.',
-        'Tap again to pour a cup and slide it.',
-        'Hold on past full for toppings: more combo!',
-        'Let go right as it fills: PERFECT!',
+        'Tap again: a quick cup slides off.',
+        'Hold till full: better boba, \u00d7' + DIFFICULTY.fullBonus + ' points!',
+        'Hold on for toppings, let go on time: PERFECT!',
         'Catch the empty cups coming back.',
         'Golden customers bring power-ups.',
       ];
@@ -2714,10 +2709,9 @@
       barista: {
         lane: barista.lane, pos: barista.pos, walking: barista.walking, held: barista.held,
         filling: barista.filling, fill: barista.fill, layers: barista.layers, stageT: barista.stageT,
-        autoPour: barista.autoPour,
       },
       customers: customers.map((c) => ({ id: c.id, lane: c.lane, x: c.x, mode: c.mode, want: c.want, golden: c.golden })),
-      cups: cups.map((c) => ({ id: c.id, lane: c.lane, x: c.x, full: c.full, teeter: c.teeter || 0, layers: c.layers || 0, perfect: !!c.perfect })),
+      cups: cups.map((c) => ({ id: c.id, lane: c.lane, x: c.x, full: c.full, quick: !!c.quick, teeter: c.teeter || 0, layers: c.layers || 0, perfect: !!c.perfect })),
       speed: customerSpeed(), spawn: spawnInterval(), cupSpeed: cupSpeed(),
       emptyCupSpeed: emptyCupSpeed(), drinkTime: drinkTime(),
       items: items.map((it) => ({ id: it.id, lane: it.lane, x: it.x, kind: it.kind })),

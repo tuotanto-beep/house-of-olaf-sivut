@@ -27,6 +27,7 @@ function batch(profile, n) {
       ' cup', pct(sum((r) => r.lost.cup), lost), ' empty', pct(sum((r) => r.lost.empty), lost),
       ' | perfect', pct(sum((r) => r.perfect), serves), ' layers/serve', (sum((r) => r.layers) / serves).toFixed(2),
       ' wasted/run', (sum((r) => r.wasted) / all.length).toFixed(1), ' power-ups/run', (sum((r) => r.powers) / all.length).toFixed(1),
-      ' pickups/run', (sum((r) => r.pickups) / all.length).toFixed(1));
+      ' pickups/run', (sum((r) => r.pickups) / all.length).toFixed(1),
+      ' quick cups', pct(sum((r) => r.quick || 0), serves));
   }
 })();
