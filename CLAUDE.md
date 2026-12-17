@@ -23,7 +23,8 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   a short, visible walk, longer for counters further away.
 - Serving takes time: press and hold to fill the cup (shown filling up), let
   go to slide it. Letting go before it is full wastes the cup (a mistake, no
-  life lost); a press too short to have started a cup is just a tap.
+  life lost); a press as short as an ordinary tap is just a tap, and at the
+  barista's own counter it shows a "hold to pour" hint.
 - Customers walk along the counters toward the barista. A served customer
   slides back toward the door while drinking. Pushed out of the door, they
   leave happily for bonus points (and sometimes a coin). Otherwise they finish,

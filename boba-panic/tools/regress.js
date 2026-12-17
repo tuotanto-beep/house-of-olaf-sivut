@@ -132,11 +132,11 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     ok(s.barista.pos === 2, 'and arrives');
     const D = await g.page.evaluate(() => window.__bobaPanic.config());
     ok(D.walkBase + D.walkPerCounter * 2 > D.walkBase + D.walkPerCounter, 'walking two counters takes longer than one');
-    await g.hold(2, 30);
+    await g.hold(2, 150);   // an ordinary finger tap
     await g.page.waitForTimeout(50);
     s = await g.snap();
-    ok(s.cups.length === 0 && s.wasted === 0, 'a quick tap at the barista\'s counter pours nothing and wastes nothing');
-    await g.hold(2, 250);
+    ok(s.cups.length === 0 && s.wasted === 0, 'a tap (150 ms) at the barista\'s counter pours nothing and wastes nothing');
+    await g.hold(2, 300);
     await g.page.waitForTimeout(50);
     s = await g.snap();
     ok(s.cups.length === 0 && s.wasted === 1 && s.lives === 3, 'letting go early wastes the cup (no life lost)');

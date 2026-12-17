@@ -75,7 +75,7 @@
 
     // Serving.
     fillTime: 0.4,              // seconds of holding to fill a cup
-    wasteFrom: 0.25,            // let go before this share of the fill and it was only a tap: no cup wasted
+    wasteFrom: 0.5,             // let go before this share of the fill (0.2 s) and it was only a tap: no cup wasted
     walkBase: 0.08,             // seconds for the barista to change counter ...
     walkPerCounter: 0.12,       // ... plus this for every counter passed
     pushBack: 110,              // how far a served customer slides back toward the door
@@ -1014,6 +1014,7 @@
   let causeAt = null;    // { x, y } where the last life was lost, ringed on the game-over screen
   let lastLoss = '';     // why the last life was lost
   let wastedCount = 0;   // cups wasted this run
+  let holdHintAt = -9;   // when the "hold to pour" hint last showed
   let oops = null;       // after losing a life (not the last): { t, cleared }
   let failT = 9;         // real seconds since the last lost life, for the shake
   let scorePop = 0;      // 1 -> 0 pulses for the HUD
@@ -1201,8 +1202,12 @@
     b.held = false;
     if (!b.filling) return;
     if (b.fill < DIFFICULTY.wasteFrom) {
-      b.filling = false;   // just a tap
+      b.filling = false;   // just a tap: nothing lost, but show how to pour
       b.fill = 0;
+      if (clock - holdHintAt > 1.5) {
+        holdHintAt = clock;
+        popups.push({ x: BAR_X + 60, y: counterY(b.lane) - 40, text: 'HOLD TO POUR', t: 0, size: 15, color: P.taro });
+      }
       return;
     }
     if (b.fill < 1) {
