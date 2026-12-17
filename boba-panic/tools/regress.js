@@ -132,14 +132,25 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     ok(s.barista.pos === 2, 'and arrives');
     const D = await g.page.evaluate(() => window.__bobaPanic.config());
     ok(D.walkBase + D.walkPerCounter * 2 > D.walkBase + D.walkPerCounter, 'walking two counters takes longer than one');
-    await g.hold(2, 150);   // an ordinary finger tap
-    await g.page.waitForTimeout(50);
+    await g.page.waitForTimeout(500);
     s = await g.snap();
-    ok(s.cups.length === 0 && s.wasted === 0, 'a tap (150 ms) at the barista\'s counter pours nothing and wastes nothing');
-    await g.hold(2, 300);
-    await g.page.waitForTimeout(50);
+    ok(s.cups.length === 0 && !s.barista.filling, 'a tap that walks the barista over pours nothing');
+
+    // A tap at the barista's own counter pours a cup that slides by itself. Tap
+    // for a customer near the door, so the push sends them out (no empty cup).
+    s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x > 280 && c.x < 330), 10000);
+    const near = s.customers.find((c) => c.mode === 'walk' && c.x > 280 && c.x < 330);
+    if (s.barista.lane !== near.lane) {
+      await g.lane(near.lane);
+      await g.waitFor((s) => !s.barista.walking, 1000);
+    }
+    await g.hold(near.lane, 120);   // an ordinary finger tap
     s = await g.snap();
-    ok(s.cups.length === 0 && s.wasted === 1 && s.lives === 3, 'letting go early wastes the cup (no life lost)');
+    ok(s.barista.filling && s.barista.autoPour && s.cups.length === 0, 'a tap at the barista\'s counter starts a cup that keeps pouring');
+    s = await g.waitFor((s) => s.cups.some((c) => c.full), 1000);
+    ok(s.cups.some((c) => c.full && c.lane === near.lane) && s.wasted === 0, 'when full it slides by itself, nothing wasted');
+    s = await g.waitFor((s) => s.customers.every((c) => c.id !== near.id || c.mode !== 'walk'), 2000);
+    ok(s.score > 0 && s.lives === 3, 'and the customer catches it (score ' + s.score + ')');
 
     // Serve the first customer once they are well inside the counter, so they stay to drink.
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x < 230), 10000);

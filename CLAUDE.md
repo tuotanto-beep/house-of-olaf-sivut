@@ -21,10 +21,13 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - The barista (the mascot) stands at the end of one counter at a time and can
   only serve that counter. Tapping another counter walks the barista there:
   a short, visible walk, longer for counters further away.
-- Serving takes time: press and hold to fill the cup (shown filling up), let
-  go to slide it. Letting go before it is full wastes the cup (a mistake, no
-  life lost); a press as short as an ordinary tap is just a tap, and at the
-  barista's own counter it shows a "hold to pour" hint.
+- Serving takes time: a cup fills for a moment (shown filling up) before it
+  slides. A tap at the barista's own counter pours a cup that finishes and
+  slides by itself. Holding gives control: let go once it is full to slide it,
+  or keep holding for toppings. A press on another counter only walks there
+  (unless held on after arriving). Tapping another counter during an automatic
+  pour finishes the cup first, then walks. With `autoPour` off in the config,
+  letting go early wastes the cup instead (the original rule).
 - Customers walk along the counters toward the barista. A served customer
   slides back toward the door while drinking. Pushed out of the door, they
   leave happily for bonus points (and sometimes a coin). Otherwise they finish,
@@ -109,13 +112,16 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   `node boba-panic/tools/tune.js 400` runs the real game script headless with
   two simulated players (`new` and `pro` in `tools/sim.js`) and prints the
   median survival time of each, what cost their lives and how much they used
-  the risk-reward features. Last tuning: new about 60 s, pro about 150 s.
+  the risk-reward features. Last tuning: new about 95 s, pro about 210 s.
+  These are above the target on purpose: real play-testing found the game
+  too hard at new 60 s and pro 150 s in the simulator, so the simulated
+  new player is probably better than a real first-time player.
   The simulated players are assumptions (reaction time, hold timing, slip
   rate, how often they miss a returning cup), not measurements: real
   play-testing overrides them.
 - `node boba-panic/tools/tune.js 200 '{}' '{"err":0,"emptyMiss":0}'` shows where
-  the ramp alone ends a run for players who never slip (now about 85 s and
-  155 s), so that long runs end through pressure, not only through random slips.
+  the ramp alone ends a run for players who never slip, so that long runs end
+  through pressure, not only through random slips.
 
 ### Debug overlay
 

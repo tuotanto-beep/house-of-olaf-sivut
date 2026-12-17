@@ -21,9 +21,10 @@ const script = new vm.Script(src);
 const PROFILES = {
   // emptyMiss: chance an empty cup coming back is only noticed late.
   // collect: chance the player goes for a pickup or coin when there is time.
+  // taps: pours with a tap (the cup finishes by itself) when already at the counter.
   // A first-time player: slow to notice, serves in the order noticed, holds
   // a bit long, rarely tries toppings, slips now and then (more under pressure).
-  new: { collect: 0.4, emptyMiss: 0.3, react: 0.7, reactSd: 0.2, gap: 0.3, aim: 0.15, holdSd: 0.09, err: 0.05, stress: 0.3, lanes: 0.25, toppings: 0.15, margin: 0.35, urgent: false },
+  new: { taps: true, collect: 0.4, emptyMiss: 0.3, react: 0.7, reactSd: 0.2, gap: 0.3, aim: 0.15, holdSd: 0.09, err: 0.05, stress: 0.3, lanes: 0.25, toppings: 0.15, margin: 0.35, urgent: false },
   // Someone who has played a lot: quick, most urgent first, times the
   // release well, adds toppings when there is time, rare slips.
   pro: { collect: 0.9, emptyMiss: 0.02, react: 0.3, reactSd: 0.08, gap: 0.12, aim: 0.04, holdSd: 0.03, err: 0.004, stress: 0.25, lanes: 0.15, toppings: 0.8, margin: 0.2, urgent: true },
@@ -84,6 +85,7 @@ function run(profile, override, cap) {
   let seenItems = new Set();
   let busyUntil = 0;
   let releaseAt = -1;
+  let tapped = false;
   let lives = cfg.lives;
 
   const noticedAt = (key, late) => {
@@ -109,7 +111,10 @@ function run(profile, override, cap) {
     if (releaseAt >= 0) {
       if (rt >= releaseAt) {
         const b = s.barista;
-        if (b.filling && b.fill < 1 && b.fill >= cfg.wasteFrom) stats.wasted++;
+        if (b.filling && b.fill < 1) {
+          if (cfg.autoPour && (b.fill >= cfg.wasteFrom || tapped)) stats.serves++;   // finishes by itself
+          else if (!cfg.autoPour && b.fill >= cfg.wasteFrom) stats.wasted++;
+        }
         if (b.filling && b.fill >= 1) {
           stats.serves++;
           stats.layers += b.layers;
@@ -117,7 +122,7 @@ function run(profile, override, cap) {
         }
         up();
         releaseAt = -1;
-        busyUntil = rt + profile.gap * (0.8 + Math.random() * 0.4);
+        busyUntil = rt + profile.gap * (0.8 + Math.random() * 0.4) + (tapped ? cfg.fillTime : 0);
       }
       continue;
     }
@@ -223,8 +228,14 @@ function run(profile, override, cap) {
       lane = others[Math.floor(Math.random() * others.length)];
     }
     down(lane);
-    const hold = fill + layers * cfg.toppingTime + profile.aim + gauss() * profile.holdSd;
-    releaseAt = rt + walkTime(lane) + Math.max(0.03, hold) + 1 / 60;
+    tapped = profile.taps && cfg.autoPour && layers === 0 && lane === s.barista.lane;
+    if (tapped) {
+      // Tap and let the cup pour and slide by itself.
+      releaseAt = rt + 0.08;
+    } else {
+      const hold = fill + layers * cfg.toppingTime + profile.aim + gauss() * profile.holdSd;
+      releaseAt = rt + walkTime(lane) + Math.max(0.03, hold) + 1 / 60;
+    }
   }
 }
 
