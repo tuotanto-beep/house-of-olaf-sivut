@@ -22,7 +22,22 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - Game over if a cup slides off with no one to catch it.
 - Endless mode: customer speed and spawn rate increase gradually.
 - Show the score and the best score.
-- Instant restart on tap.
+- Instant restart with one tap: a tap restarts at any moment after game over,
+  with no delay or guard, even while the game-over effects are still playing.
+
+### Combo
+
+- Consecutive serves build a combo counter.
+- The combo raises a score multiplier, shown on screen.
+- A miss resets the combo.
+
+### Game feel
+
+- On a successful serve: the customer does a quick squash-and-stretch bounce,
+  the points pop up as floating "+1" text, and there is a small particle burst.
+- On game over: brief slow motion, screen shake, and the cup splashes.
+- Haptic vibration on serve and on fail where the browser supports it.
+- Effects use grey boxes and text only, and never delay input.
 
 ### Constraints
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Boba Panic</title>
-<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap one of four counters to slide a boba cup to the customers walking up to it; the run ends if a customer reaches the end or a cup slides off uncaught. It is an endless bar-serving game drawn with plain grey boxes on a dark background, with a score and a best score.">
+<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap one of four counters to slide a boba cup to the customers walking up to it; serves in a row build a combo multiplier, and the run ends if a customer reaches the end or a cup slides off uncaught. It is an endless bar-serving game drawn with plain grey boxes on a dark background, with a score, a combo counter and a best score.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c1c1c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -75,8 +75,23 @@
   const MIN_SPAWN = 0.6;
   const FIRST_SPAWN = 0.6;
 
-  const SERVED_FADE = 0.25;   // seconds a served customer stays visible
-  const RESTART_DELAY = 0.4;  // ignore taps right after game over
+  // Combo: every COMBO_STEP serves in a row raise the score multiplier by one.
+  const COMBO_STEP = 5;
+  const MAX_MULT = 8;
+
+  // Game feel.
+  const SERVED_TIME = 0.45;   // squash-and-stretch bounce, then shrink away
+  const POPUP_TIME = 0.7;     // floating "+N" text
+  const SLOWMO_SCALE = 0.2;   // time scale right after a fail
+  const SLOWMO_HOLD = 0.35;   // real seconds held at SLOWMO_SCALE
+  const SLOWMO_EASE = 0.3;    // real seconds to ease out of slow motion
+  const SHAKE_TIME = 0.45;
+  const SHAKE_AMP = 9;
+  const OVERLAY_DELAY = 0.55; // game-over panel waits for the slow motion
+  const OVERLAY_FADE = 0.3;
+  const SERVE_BUZZ = 15;            // ms
+  const FAIL_BUZZ = [80, 50, 160];  // ms on, off, on
+
   const BEST_KEY = 'boba-panic.best';
 
   const C = {
@@ -88,12 +103,17 @@
     counter: '#565656',
     counterTop: '#6a6a6a',
     customer: '#9c9c9c',
+    customerServed: '#c6c6c6',
     cup: '#e4e4e4',
+    droplet: '#b4b4b4',
     barista: '#787878',
     text: '#ececec',
     textDim: '#9a9a9a',
+    bar: '#3c3c3c',
   };
   const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+  const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ---------------------------------------------------------------------
   // Canvas and layout
@@ -135,21 +155,32 @@
     return i >= 0 && i < LANES ? i : -1;
   }
 
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
+
   // ---------------------------------------------------------------------
   // Game state
   // ---------------------------------------------------------------------
   let state = 'title';   // 'title' | 'playing' | 'over'
   let customers = [];    // { lane, x, served, fade }  x = left edge
   let cups = [];         // { lane, x }                x = left edge
+  let particles = [];    // { x, y, vx, vy, g, life, max, size, color }
+  let popups = [];       // { x, y, text, t }
   let score = 0;
+  let combo = 0;         // serves in a row
   let best = loadBest();
   let newBest = false;
   let time = 0;          // seconds played this run
   let spawnTimer = 0;
-  let overAt = 0;        // performance.now() at game over
+  let overT = 0;         // real seconds since game over
   let overReason = '';
-  let culprit = null;    // { kind: 'customer' | 'cup', lane, x }
+  let culprit = null;    // the customer that got through, or null for a lost cup
+  let spill = null;      // { x, y, w, h, t } puddle left by the splashed cup
   let baristaLane = 1;
+  let scorePop = 0;      // 1 -> 0 pulses for the HUD
+  let comboPop = 0;
+  let multPop = 0;
   const laneFlash = new Array(LANES).fill(0);
 
   function loadBest() {
@@ -165,31 +196,34 @@
     try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* storage unavailable */ }
   }
 
+  // Haptics where the browser supports them (not on iOS).
+  function buzz(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) { /* vibration unavailable */ }
+  }
+
   function startGame() {
     state = 'playing';
     customers = [];
     cups = [];
+    particles = [];
+    popups = [];
     score = 0;
+    combo = 0;
     newBest = false;
     time = 0;
     spawnTimer = FIRST_SPAWN;
+    overT = 0;
     overReason = '';
     culprit = null;
+    spill = null;
+    scorePop = comboPop = multPop = 0;
     laneFlash.fill(0);
+    buzz(0);   // cut a fail vibration that is still running
   }
 
-  function endGame(reason, who) {
-    state = 'over';
-    overAt = performance.now();
-    overReason = reason;
-    culprit = who;
-    if (score > best) {
-      best = score;
-      newBest = true;
-      saveBest();
-    }
-  }
-
+  const multiplier = () => Math.min(MAX_MULT, 1 + Math.floor(combo / COMBO_STEP));
   const customerSpeed = () => Math.min(MAX_SPEED, START_SPEED + SPEED_GAIN * time);
   const spawnInterval = () => Math.max(MIN_SPAWN, START_SPAWN * Math.pow(SPAWN_DECAY, time));
 
@@ -212,6 +246,58 @@
     laneFlash[lane] = 1;
   }
 
+  function serve(c) {
+    const mult = multiplier();
+    score += mult;
+    combo++;
+    scorePop = comboPop = 1;
+    if (multiplier() > mult) multPop = 1;
+
+    c.served = true;
+    c.fade = SERVED_TIME;
+
+    const r = customerRect(c);
+    popups.push({ x: r.x + r.w / 2, y: r.y - 6, text: '+' + mult, t: 0 });
+    for (let i = 0; i < 12; i++) {
+      const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05);   // upward fan
+      const speed = rand(60, 170);
+      const life = rand(0.3, 0.55);
+      particles.push({
+        x: c.x, y: counterY(c.lane) - cupH() * 0.3,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        g: 420, life, max: life, size: rand(3, 5.5), color: C.cup,
+      });
+    }
+    buzz(SERVE_BUZZ);
+  }
+
+  // The cup bursts into droplets and leaves a puddle. dir: -1 sprays left, 1 right.
+  function splashCup(x, y, dir, puddle) {
+    for (let i = 0; i < 22; i++) {
+      const life = rand(0.55, 1.0);
+      particles.push({
+        x, y,
+        vx: dir * rand(-30, 210), vy: -rand(50, 270),
+        g: 700, life, max: life, size: rand(2, 5.5), color: i % 3 ? C.cup : C.droplet,
+      });
+    }
+    spill = { x: puddle.x, y: puddle.y, w: puddle.w, h: puddle.h, t: 0 };
+  }
+
+  function endGame(reason) {
+    state = 'over';
+    overT = 0;
+    overReason = reason;
+    combo = 0;   // a miss resets the combo
+    comboPop = 1;
+    if (score > best) {
+      best = score;
+      newBest = true;
+      saveBest();
+    }
+    buzz(FAIL_BUZZ);
+  }
+
   function step(dt) {
     time += dt;
 
@@ -222,8 +308,7 @@
 
     const speed = customerSpeed();
     for (const c of customers) {
-      if (c.served) c.fade -= dt;
-      else c.x -= speed * dt;
+      if (!c.served) c.x -= speed * dt;
     }
     for (const cup of cups) cup.x += CUP_SPEED * dt;
 
@@ -236,37 +321,76 @@
         if (c.x <= cup.x + CUP_W && (!catcher || c.x < catcher.x)) catcher = c;
       }
       if (catcher) {
-        catcher.served = true;
-        catcher.fade = SERVED_FADE;
         cups.splice(i, 1);
-        score++;
+        serve(catcher);
       } else if (cup.x > DOOR_X) {
-        cup.x = DOOR_X;
-        endGame('A cup slid off the counter.', { kind: 'cup', lane: cup.lane, x: cup.x });
+        // Nobody there: the cup flies off the far end and splashes.
+        cups.splice(i, 1);
+        const y = counterY(cup.lane);
+        culprit = null;
+        splashCup(DOOR_X + CUP_W / 2, y - cupH() * 0.3, -1, { x: DOOR_X - 12, y: y - 3, w: 28, h: 6 });
+        endGame('A cup slid off the counter.');
         return;
       }
     }
 
     for (const c of customers) {
       if (!c.served && c.x <= BAR_X) {
+        // The customer got through and knocks over the cup waiting at the tap.
         c.x = BAR_X;
-        endGame('A customer reached the end of the counter.', { kind: 'customer', lane: c.lane, x: c.x });
+        const y = counterY(c.lane);
+        culprit = c;
+        splashCup(BAR_X + CUP_W / 2, y - cupH() * 0.3, 1, { x: BAR_X - 6, y: y - 3, w: 30, h: 6 });
+        endGame('A customer reached the end of the counter.');
         return;
       }
     }
+  }
 
+  // After a fail the world keeps creeping in slow motion, but nothing is
+  // resolved any more: no serves, no score, no second fail.
+  function drift(dt) {
+    if (dt <= 0) return;
+    const speed = customerSpeed();
+    for (const c of customers) {
+      if (!c.served) c.x = Math.max(BAR_X, c.x - speed * dt);
+    }
+    for (const cup of cups) {
+      let limit = DOOR_X;
+      for (const c of customers) {
+        if (c.lane === cup.lane && !c.served && c.x + CUSTOMER_W > cup.x) limit = Math.min(limit, c.x - CUP_W);
+      }
+      cup.x = Math.max(cup.x, Math.min(cup.x + CUP_SPEED * dt, limit));
+    }
+  }
+
+  function updateEffects(dt) {
+    for (const c of customers) {
+      if (c.served) c.fade -= dt;
+    }
     customers = customers.filter((c) => !c.served || c.fade > 0);
+
+    for (const p of particles) {
+      p.life -= dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    particles = particles.filter((p) => p.life > 0);
+
+    for (const p of popups) p.t += dt;
+    popups = popups.filter((p) => p.t < POPUP_TIME);
+
+    if (spill) spill.t += dt;
   }
 
   // ---------------------------------------------------------------------
-  // Input: one tap = one action
+  // Input: one tap = one action. A tap restarts at any moment after a fail.
   // ---------------------------------------------------------------------
   function primaryAction(lane) {
     if (state === 'playing') {
       if (lane >= 0) throwCup(lane);
-    } else if (state === 'title') {
-      startGame();
-    } else if (performance.now() - overAt >= RESTART_DELAY * 1000) {
+    } else {
       startGame();
     }
   }
@@ -302,12 +426,21 @@
     ctx.fillRect(x, y, w, h);
   }
 
-  function label(text, x, y, size, color, align, weight) {
+  function label(text, x, y, size, color, align, weight, scale) {
     ctx.font = (weight || 700) + ' ' + size + 'px ' + FONT;
     ctx.fillStyle = color;
     ctx.textAlign = align || 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(text, x, y);
+    if (scale && scale !== 1) {
+      // Scale around the middle of the text line so a pop stays in place.
+      ctx.save();
+      ctx.translate(x, y - size * 0.35);
+      ctx.scale(scale, scale);
+      ctx.fillText(text, 0, size * 0.35);
+      ctx.restore();
+    } else {
+      ctx.fillText(text, x, y);
+    }
   }
 
   function customerRect(c) {
@@ -320,7 +453,27 @@
     return { x: cup.x, y: counterY(cup.lane) - h * 0.6, w: CUP_W, h };
   }
 
-  function drawLanes() {
+  function drawCustomer(c) {
+    const r = customerRect(c);
+    if (!c.served) {
+      box(r.x, r.y, r.w, r.h, C.customer);
+      return;
+    }
+    // Squash, stretch with a small hop, settle, then shrink away. Feet stay
+    // planted, and the box never fades through the grey of a waiting customer.
+    const t = clamp01(1 - c.fade / SERVED_TIME);
+    const wave = Math.sin(t * Math.PI * 3) * (1 - t);
+    const leave = 1 - smooth((t - 0.65) / 0.35);
+    const w = r.w * (1 + wave * 0.3) * leave;
+    const h = r.h * (1 - wave * 0.38) * leave;
+    const hop = Math.max(0, -wave) * 16;
+    const x = r.x + (r.w - w) / 2;
+    const y = r.y + r.h - h - hop;
+    box(x, y, w, h, C.customerServed);
+    box(x - 3 * leave, y + h * 0.42, CUP_W * 0.8 * leave, cupH() * 0.8 * leave, C.cup);   // the cup they caught
+  }
+
+  function drawWorld() {
     for (let i = 0; i < LANES; i++) {
       const top = laneTop(i);
       box(0, top, VIEW_W, laneH, i % 2 ? C.laneB : C.laneA);
@@ -332,16 +485,7 @@
       }
     }
 
-    for (const c of customers) {
-      const r = customerRect(c);
-      if (c.served) {
-        ctx.globalAlpha = Math.max(0, c.fade / SERVED_FADE);
-        box(r.x, r.y, r.w, r.h, C.cup);
-        ctx.globalAlpha = 1;
-      } else {
-        box(r.x, r.y, r.w, r.h, C.customer);
-      }
-    }
+    for (const c of customers) drawCustomer(c);
 
     for (let i = 0; i < LANES; i++) {
       const y = counterY(i);
@@ -357,44 +501,90 @@
     // The barista stands at the counter that was served last.
     const bh = customerH();
     box(12, counterY(baristaLane) + counterH() - bh, 32, bh, C.barista);
+
+    drawSpill();
+
+    for (const p of particles) {
+      ctx.globalAlpha = clamp01(p.life / p.max * 1.6);
+      box(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size, p.color);
+    }
+    ctx.globalAlpha = 1;
   }
 
-  // Shown on top of the game-over dimming so the cause stays readable.
-  function drawCulprit() {
-    if (state !== 'over' || !culprit) return;
-    const isCup = culprit.kind === 'cup';
-    const r = isCup ? cupRect(culprit) : customerRect(culprit);
-    box(r.x, r.y, r.w, r.h, isCup ? C.cup : C.customer);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+  // Drawn after the HUD so a "+N" from the top counter is not hidden behind it.
+  function drawPopups() {
+    for (const p of popups) {
+      const t = p.t / POPUP_TIME;
+      ctx.globalAlpha = 1 - t * t;
+      label(p.text, p.x, p.y - 34 * (1 - (1 - t) * (1 - t)), 20, C.text, 'center', 800,
+        1 + 0.6 * clamp01(1 - p.t / 0.12));
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSpill() {
+    if (!spill) return;
+    const k = smooth(spill.t / 0.25);   // the puddle spreads out
+    const w = spill.w * k;
+    box(spill.x + (spill.w - w) / 2, spill.y, w, spill.h, C.cup);
   }
 
   function drawHud() {
     box(0, 0, VIEW_W, HUD_H, C.hud);
     label('SCORE', 16, 20, 11, C.textDim, 'left');
-    label(String(score), 16, 46, 26, C.text, 'left');
+    label(String(score), 16, 46, 26, C.text, 'left', 700, 1 + 0.18 * scorePop);
     label('BEST', VIEW_W - 16, 20, 11, C.textDim, 'right');
     label(String(best), VIEW_W - 16, 46, 26, C.text, 'right');
+
+    // Combo: serves in a row, the multiplier they earn, progress to the next one.
+    const cx = VIEW_W / 2;
+    const mult = multiplier();
+    label('COMBO ' + combo, cx, 20, 11, C.textDim, 'center', 700, 1 + 0.15 * comboPop);
+    label('\u00d7' + mult, cx, 44, 24, combo > 0 ? C.text : C.textDim, 'center', 800,
+      1 + 0.2 * comboPop + 0.7 * multPop);
+    const barW = 48;
+    const fill = mult >= MAX_MULT ? 1 : (combo % COMBO_STEP) / COMBO_STEP;
+    box(cx - barW / 2, 49, barW, 3, C.bar);
+    box(cx - barW / 2, 49, barW * fill, 3, C.text);
+  }
+
+  // Redrawn above the game-over dimming so the cause stays readable.
+  function drawCause() {
+    let r = null;
+    if (culprit) {
+      r = customerRect(culprit);
+      box(r.x, r.y, r.w, r.h, C.customer);
+    } else if (spill && spill.t > 0.25) {
+      r = spill;
+      box(r.x, r.y, r.w, r.h, C.cup);
+    }
+    if (!r) return;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
   }
 
   function drawOverlay() {
     if (state === 'playing') return;
-    ctx.globalAlpha = 0.78;
+    const alpha = state === 'title' ? 1 : smooth((overT - OVERLAY_DELAY) / OVERLAY_FADE);
+    if (alpha <= 0) return;
+
+    ctx.globalAlpha = 0.78 * alpha;
     box(0, HUD_H, VIEW_W, viewH - HUD_H, '#141414');
-    ctx.globalAlpha = 1;
-    drawCulprit();
+    ctx.globalAlpha = alpha;
+    if (state === 'over') drawCause();
 
     const cx = VIEW_W / 2;
     const cy = HUD_H + (viewH - HUD_H) / 2;
 
     if (state === 'title') {
-      label('BOBA PANIC', cx, cy - 78, 40, C.text);
-      label('Tap a counter to slide a boba cup', cx, cy - 30, 15, C.textDim, 'center', 500);
-      label('to the customers walking up to it.', cx, cy - 10, 15, C.textDim, 'center', 500);
-      label('Game over if a customer reaches the end', cx, cy + 22, 15, C.textDim, 'center', 500);
-      label('or a cup slides off with no one to catch it.', cx, cy + 42, 15, C.textDim, 'center', 500);
-      label('TAP TO START', cx, cy + 100, 20, C.text);
+      label('BOBA PANIC', cx, cy - 88, 40, C.text);
+      label('Tap a counter to slide a boba cup', cx, cy - 42, 15, C.textDim, 'center', 500);
+      label('to the customers walking up to it.', cx, cy - 22, 15, C.textDim, 'center', 500);
+      label('Serve in a row to build a combo multiplier.', cx, cy + 8, 15, C.textDim, 'center', 500);
+      label('Game over if a customer reaches the end', cx, cy + 38, 15, C.textDim, 'center', 500);
+      label('or a cup slides off with no one to catch it.', cx, cy + 58, 15, C.textDim, 'center', 500);
+      label('TAP TO START', cx, cy + 114, 20, C.text);
     } else {
       label('GAME OVER', cx, cy - 86, 40, C.text);
       label(overReason, cx, cy - 52, 15, C.textDim, 'center', 500);
@@ -403,13 +593,26 @@
       label(newBest ? 'NEW BEST!' : 'BEST ' + best, cx, cy + 70, 15, newBest ? C.text : C.textDim);
       label('TAP TO RESTART', cx, cy + 124, 20, C.text);
     }
+    ctx.globalAlpha = 1;
   }
 
   function draw() {
-    ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
-    box(0, 0, VIEW_W, viewH, C.page);
-    drawLanes();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    box(0, 0, canvas.width, canvas.height, C.page);
+
+    let shakeX = 0;
+    let shakeY = 0;
+    if (state === 'over' && overT < SHAKE_TIME && !REDUCED_MOTION) {
+      const amp = SHAKE_AMP * Math.pow(1 - overT / SHAKE_TIME, 2);
+      shakeX = rand(-amp, amp);
+      shakeY = rand(-amp, amp);
+    }
+    ctx.setTransform(pxScale, 0, 0, pxScale, shakeX * pxScale, shakeY * pxScale);
+    drawWorld();
     drawHud();
+    drawPopups();
+
+    ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
     drawOverlay();
   }
 
@@ -424,11 +627,23 @@
     const dt = last === null ? 0 : Math.min(MAX_FRAME, (now - last) / 1000);
     last = now;
 
+    let effectsDt = dt;
     if (state === 'playing' && dt > 0) {
       const steps = Math.ceil(dt / SUB_STEP);
       for (let i = 0; i < steps && state === 'playing'; i++) step(dt / steps);
+    } else if (state === 'over') {
+      // Brief slow motion: the world creeps to a stop, the splash plays out.
+      overT += dt;
+      const release = smooth((overT - SLOWMO_HOLD) / SLOWMO_EASE);
+      effectsDt = dt * (SLOWMO_SCALE + (1 - SLOWMO_SCALE) * release);
+      drift(dt * SLOWMO_SCALE * (1 - release));
     }
+    updateEffects(effectsDt);
+
     for (let i = 0; i < LANES; i++) laneFlash[i] = Math.max(0, laneFlash[i] - dt * 5);
+    scorePop = Math.max(0, scorePop - dt * 6);
+    comboPop = Math.max(0, comboPop - dt * 6);
+    multPop = Math.max(0, multPop - dt * 3.5);
 
     draw();
     requestAnimationFrame(frame);
