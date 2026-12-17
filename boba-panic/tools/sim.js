@@ -214,7 +214,9 @@ function run(profile, override, cap) {
     // toppings on top of that when there is more slack, and always the one asked for.
     const slack = (target.x - BAR_X) / speed;
     const busyEmpty = empty && empty.tArrive < fill + 0.6;
-    const full = !cfg.quickCup || (Math.random() < profile.full && slack > walkTime(target.lane) + fill + 1 && !busyEmpty);
+    // An experienced player only takes the time when nobody else is waiting.
+    const calm = !profile.urgent || (need.length <= 1 && (!empty || empty.tArrive > 2.5));
+    const full = !cfg.quickCup || (calm && Math.random() < profile.full && slack > walkTime(target.lane) + fill + 1 && !busyEmpty);
     let layers = 0;
     if (full && Math.random() < profile.toppings) {
       if (target.want !== null && target.want !== undefined) layers = target.want + 1;
@@ -229,6 +231,13 @@ function run(profile, override, cap) {
       const others = [];
       s.open.forEach((o, i) => { if (o && i !== lane) others.push(i); });
       lane = others[Math.floor(Math.random() * others.length)];
+    }
+    if (lane !== s.barista.lane && !cfg.sendOnArrival) {
+      // Walk over first (one tap), then pour once there.
+      down(lane);
+      up();
+      busyUntil = rt + profile.gap * 0.5;
+      continue;
     }
     down(lane);
     tapped = !full && (lane === s.barista.lane || cfg.sendOnArrival);

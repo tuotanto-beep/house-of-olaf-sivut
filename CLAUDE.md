@@ -21,15 +21,16 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - The barista (the mascot) stands at the end of one counter at a time and can
   only serve that counter. Tapping another counter walks the barista there:
   a short, visible walk, longer for counters further away.
-- One tap serves: a tap on a counter sends a quick cup (open, half full), at
-  once at the barista's own counter, or on arrival after walking there. A
-  cup sent on arrival goes only if someone on that counter still needs one,
-  so walking over to collect empties never costs a life. Holding fills the
-  cup (shown filling up): let go once it is full for a better boba with a
-  dome lid, worth more points; keep holding for toppings. The longer serve is
-  optional, the quick send must always stay: without it the game is too hard.
-  Letting go before full sends a quick cup; nothing is wasted. With
-  `quickCup` off in the config, letting go early wastes the cup instead.
+- Moving and serving are separate. A tap on another counter always only
+  walks the barista there, one tap, never a drink (even if held). Then a tap
+  at the barista's own counter sends a quick cup at once (open, half full).
+  Holding there fills the cup (shown filling up): let go once it is full for a
+  better boba with a dome lid, worth more points; keep holding for toppings.
+  The longer serve is optional, the quick send must always stay: without it
+  the game is too hard. Letting go before full sends a quick cup; nothing is
+  wasted. Config switches: `quickCup` off makes letting go early waste the cup;
+  `sendOnArrival` on makes a tap on another counter also send a cup on arrival
+  (the user did not want that).
 - Thumb pad: buttons at the bottom, one per counter, work exactly like
   tapping the counters, so the thumb can stay low and not hide the customers.
 - Customers walk along the counters toward the barista. A served customer
@@ -119,11 +120,12 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   `node boba-panic/tools/tune.js 400` runs the real game script headless with
   two simulated players (`new` and `pro` in `tools/sim.js`) and prints the
   median survival time of each, what cost their lives and how much they used
-  the risk-reward features. Last tuning: new about 150 s, pro about 170 s
-  (pros score far more). These are above the target on purpose: real
-  play-testing found the game too hard twice (new 60 s with every cup held,
-  then new 95 s with hard-to-catch empties), so the simulated new player is
-  much better than a real first-time player.
+  the risk-reward features. Last tuning: new about 105 s, pro about 225 s.
+  These are above the target on purpose: real play-testing found the game
+  too hard twice (new 60 s with every cup held, then new 95 s with
+  hard-to-catch empties), so the simulated new player is much better than a
+  real first-time player. The simulated pro only holds for full cups and
+  toppings when nobody else is waiting.
   The simulated players are assumptions (reaction time, hold timing, slip
   rate, how often they miss a returning cup), not measurements: real
   play-testing overrides them.

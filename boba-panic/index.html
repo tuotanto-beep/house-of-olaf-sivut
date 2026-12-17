@@ -58,22 +58,22 @@
   // Target: a new player survives 30-60 s on the first try, an experienced
   // one 2-3 minutes. These values were tuned with simulated players (see
   // CLAUDE.md), then eased after real play-testing found the game too hard
-  // (one-tap serving, forgiving empty cups): simulated medians are now about
-  // 150 s and 175 s; experienced players mostly score far more.
+  // (quick cups, forgiving empty cups): simulated medians are now about
+  // 105 s and 225 s.
   // =====================================================================
   const DIFFICULTY = {
     // Customer walking speed, in view units per second (a counter is 282 long).
-    customerSpeed: { start: 32, end: 52, seconds: 100, curve: 0.65, after: 0.25, limit: 120 },
+    customerSpeed: { start: 32, end: 48, seconds: 150, curve: 0.65, after: 0.25, limit: 120 },
     // Seconds between new customers.
-    spawnInterval: { start: 1.4, end: 0.85, seconds: 100, curve: 0.6, after: -0.004, limit: 0.4 },
+    spawnInterval: { start: 1.4, end: 0.95, seconds: 150, curve: 0.6, after: -0.004, limit: 0.4 },
     // Full cup sliding speed, in view units per second.
     cupSpeed: { start: 300, end: 380, seconds: 150, curve: 1, after: 0, limit: 380 },
     // Empty cups sliding back to the barista, in view units per second.
-    emptyCupSpeed: { start: 115, end: 150, seconds: 100, curve: 1, after: 0.2, limit: 220 },
+    emptyCupSpeed: { start: 115, end: 150, seconds: 150, curve: 1, after: 0.2, limit: 220 },
     emptyTeeter: 1.2,           // seconds an uncaught empty cup teeters on the edge before it falls
     catchPassing: true,         // the barista also catches empty cups on counters it walks past
     // Seconds a served customer drinks before the empty cup comes back.
-    drinkTime: { start: 1.4, end: 0.9, seconds: 100, curve: 1, after: 0, limit: 0.9 },
+    drinkTime: { start: 1.4, end: 0.9, seconds: 150, curve: 1, after: 0, limit: 0.9 },
     firstSpawn: 0.8,            // seconds before the first customer
 
     // Serving.
@@ -81,8 +81,8 @@
     // better boba, worth more (and opens toppings and the perfect pour).
     fillTime: 0.4,              // seconds of holding to fill a cup
     quickCup: true,             // letting go before full sends a quick cup; false: the cup is wasted
-    sendOnArrival: true,        // a tap on another counter walks there and sends a quick cup on
-                                // arrival, if someone there still needs one
+    sendOnArrival: false,       // false: a tap on another counter only walks there, never pours;
+                                // true: it also sends a quick cup on arrival, if someone needs one
     fullBonus: 2,               // a full cup scores this many times the points of a quick cup
     meterQuick: 0.5,            // combo meter for a quick cup (meterServe for a full one)
     wasteFrom: 0.5,             // a press that walked the barista over is only a move unless it keeps
@@ -1341,7 +1341,9 @@
       }
     }
     // Holding at the counter the barista stands at starts a cup.
-    if (b.held && !b.filling && !b.walking && b.heldLane === b.lane && isOpen[b.lane] && !oops && state === 'playing') {
+    // A press that walked the barista over pours only with sendOnArrival on.
+    if (b.held && !b.filling && !b.walking && b.heldLane === b.lane && (b.tapPour || DIFFICULTY.sendOnArrival) &&
+        isOpen[b.lane] && !oops && state === 'playing') {
       b.filling = true;
       b.fill = 0;
     }
@@ -2669,12 +2671,12 @@
       outlinedLabel('BOBA PANIC', 0, 0, 42, P.berry);
       ctx.restore();
       const lines = [
-        'Tap a counter: walk there and serve.',
-        'Or use the buttons at the bottom.',
+        'Tap a counter to walk there,',
+        'tap again to send a cup.',
         'Hold till full: better boba, \u00d7' + DIFFICULTY.fullBonus + ' points!',
         'Hold on for toppings, let go on time: PERFECT!',
         'Catch the empty cups coming back.',
-        'Golden customers bring power-ups.',
+        'The buttons at the bottom work too.',
       ];
       lines.forEach((t, i) => label(t, cx, cy - 14 + i * 22, 14.5, INK, 'center', 600));
       outlinedLabel('TAP TO START', cx, cy + 140, 22, P.matcha, 1 + 0.04 * Math.sin(clock * 5));

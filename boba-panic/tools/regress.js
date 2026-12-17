@@ -63,6 +63,10 @@ function installBot() {
         target = null;
       }
       if (target && cfg.pickups && item && item.t < 1.6 && item.lane !== target.lane) target = null;   // stay free for the pickup
+      if (target && target.lane !== s.barista.lane) {
+        go(target.lane);   // walk over first, pour once there
+        target = null;
+      }
       if (target) {
         ev('pointerdown', target.lane);
         holding = true;
@@ -136,13 +140,20 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     s = await g.snap();
     ok(s.cups.length === 0 && !s.barista.filling, 'a tap on a counter where nobody needs a cup only walks there');
 
-    // One tap on a counter sends a quick cup (walking there first if needed).
-    // Tap for a customer near the door, so the push sends them out (no empty cup).
+    // Moving is one tap; a tap at the barista's own counter sends a quick cup.
+    // Serve a customer near the door, so the push sends them out (no empty cup).
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x > 280 && c.x < 330), 10000);
     const near = s.customers.find((c) => c.mode === 'walk' && c.x > 280 && c.x < 330);
+    if (s.barista.lane !== near.lane) {
+      await g.press(near.lane);   // held well past the walk: still only a move
+      await g.page.waitForTimeout(700);
+      await g.release();
+      s = await g.snap();
+      ok(s.barista.lane === near.lane && !s.barista.walking && s.cups.length === 0 && !s.barista.filling, 'a press on another counter only walks there, even held long');
+    }
     await g.lane(near.lane);   // an ordinary finger tap
-    s = await g.waitFor((s) => s.cups.some((c) => c.full && c.lane === near.lane), 800);
-    ok(s.cups.some((c) => c.full && c.quick && c.lane === near.lane) && !s.barista.filling && s.wasted === 0, 'one tap on a counter sends a quick cup (walking there first if needed)');
+    s = await g.waitFor((s) => s.cups.some((c) => c.full && c.lane === near.lane), 300);
+    ok(s.cups.some((c) => c.full && c.quick && c.lane === near.lane) && !s.barista.filling && s.wasted === 0, 'then a tap there sends a quick cup at once');
     const before = s.score;
     s = await g.waitFor((s) => s.customers.every((c) => c.id !== near.id || c.mode !== 'walk'), 2000);
     ok(s.score > before && s.lives === 3, 'and the customer catches it (score ' + s.score + ')');
@@ -161,7 +172,11 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     // Serve the first customer once they are well inside the counter, so they stay to drink.
     s = await g.waitFor((s) => s.customers.some((c) => c.mode === 'walk' && c.x < 230), 10000);
     const first = s.customers.find((c) => c.mode === 'walk' && c.x < 230);
-    await g.press(first.lane);   // walks there if needed, and fills on arrival while held
+    if (s.barista.lane !== first.lane) {
+      await g.lane(first.lane);
+      await g.waitFor((s) => !s.barista.walking, 1000);
+    }
+    await g.press(first.lane);
     s = await g.waitFor((s) => s.barista.filling && s.barista.fill > 0 && s.barista.fill < 1, 1000);
     ok(s.barista.filling && s.barista.fill > 0 && s.barista.fill < 1, 'holding fills the cup (' + Math.round(s.barista.fill * 100) + '%)');
     await g.page.waitForTimeout(Math.round(D.fillTime * 1000) + 40);
@@ -248,7 +263,11 @@ async function open(browser, { hash = '', noAudio = false } = {}) {
     // An empty cup nobody catches.
     s = await g.waitFor((s) => !s.paused && s.customers.some((c) => c.mode === 'walk' && c.x < 220 && c.x > 120), 15000);
     const c2 = s.customers.find((c) => c.mode === 'walk' && c.x < 220 && c.x > 120);
-    await g.lane(c2.lane);   // one tap: a quick cup
+    if ((await g.snap()).barista.lane !== c2.lane) {
+      await g.lane(c2.lane);
+      await g.waitFor((s) => !s.barista.walking, 1000);
+    }
+    await g.lane(c2.lane);   // a tap: a quick cup
     await g.waitFor((s) => s.customers.some((c) => c.id === c2.id && c.mode !== 'walk'), 3000);
     await g.lane(c2.lane === 1 ? 2 : 1);   // walk away and stay there
     s = await g.waitFor((s) => s.lives < livesNow, 9000);
