@@ -322,64 +322,73 @@
   const ANIMAL_NAMES = Object.keys(ANIMALS);
   const EXPRESSIONS = ['wait', 'mad', 'happy'];
 
-  // The mascot: a chubby boba cup. 84 x 98, anchored between its feet.
-  const MASCOT = { w: 84, h: 98, ax: 42, ay: 92 };
+  // The mascot: a chubby boba cup, following boba-panic/design/mascot-moods-v2.svg.
+  // Drawn in the design's own coordinates (cup centred at 0,0), then scaled
+  // down by MASCOT_ART in the game. Outlines are widened by the same factor so
+  // they stay 3 px on screen like every other character.
+  const MASCOT_ART = 0.72;
+  const MW = SW / MASCOT_ART;                  // design units for a 3 px outline
+  const MASCOT_EXTRA = { lid: '#FFE3EC', straw: '#7BC47F', sweat: '#8AD0F0' };
+  const MASCOT = { w: 136, h: 136, ax: 68, ay: 127 };   // anchor: the bottom of the cup
   const MOODS = ['calm', 'worried', 'panic', 'over'];
   function mascotSvg(mood) {
-    const cx = 42;
+    const w = (k) => k * MW / 3;               // a stroke width from the design, scaled like the outline
+    const ink = (d, k) => line(d, w(k || 3));
+    const sweat = (d) => el('path', Object.assign({ d, fill: MASCOT_EXTRA.sweat }, stroke(w(2))));
+    const cup = 'M-34 -34 L34 -34 L27 36 Q0 46 -27 36 Z';
+    const teaTop = mood === 'over' ? 14 : -8;  // the tea level drops when it spills
     let s = '';
-    // Straw (behind the lid), dome lid with a shine, chubby body, rim on top.
-    s += el('rect', Object.assign({ x: cx + 3, y: 5, width: 8, height: 36, rx: 3, fill: P.matcha, transform: 'rotate(14 ' + (cx + 7) + ' 41)' }, stroke(SW)));
-    s += el('path', Object.assign({ d: 'M' + (cx - 23) + ' 39 A23 21 0 0 1 ' + (cx + 23) + ' 39 Z', fill: P.cream }, stroke(SW)));
-    s += line('M' + (cx - 15) + ' 32 Q' + (cx - 11) + ' 25 ' + (cx - 4) + ' 23', 3, '#fff');
-    s += el('path', Object.assign({ d: 'M' + (cx - 22) + ' 42 Q' + (cx - 28) + ' 68 ' + (cx - 17) + ' 87 Q' + cx + ' 93 ' + (cx + 17) + ' 87 Q' + (cx + 28) + ' 68 ' + (cx + 22) + ' 42 Z', fill: P.milk }, stroke(SW)));
-    for (const [x, y] of [[-12, 81], [-4, 85], [5, 84], [13, 79], [-18, 74], [19, 72]]) {
-      s += el('circle', { cx: cx + x, cy: y, r: 3.7, fill: INK }) + el('circle', { cx: cx + x - 1.1, cy: y - 1.2, r: 1.1, fill: '#fff' });
-    }
-    s += el('rect', Object.assign({ x: cx - 26, y: 36, width: 52, height: 9, rx: 4.5, fill: P.berry }, stroke(SW)));
+    s += el('path', Object.assign({ d: 'M-36 -40 Q0 -74 36 -40 Z', fill: MASCOT_EXTRA.lid }, stroke(MW)));
+    s += line('M8 -50 L18 -78', 8, MASCOT_EXTRA.straw);
+    s += el('path', Object.assign({ d: cup, fill: P.cream }, stroke(MW)));
+    s += el('path', { d: 'M' + (teaTop < 0 ? -32 : -31) + ' ' + teaTop + ' L' + (teaTop < 0 ? 32 : 31) + ' ' + teaTop + ' L27 36 Q0 46 -27 36 Z', fill: P.milk });
+    s += el('path', Object.assign({ d: cup, fill: 'none' }, stroke(MW)));
+    s += el('rect', Object.assign({ x: -40, y: -45, width: 80, height: 13, rx: 6, fill: P.berry }, stroke(MW)));
 
-    // Tiny stick arms with round hands; left arm points, mirrored for the right.
     const ARMS = {
-      calm: [[-22, 62], [-31, 74]],
-      worried: [[-22, 60], [-32, 63], [-34, 53]],
-      panic: [[-22, 56], [-33, 46], [-32, 31]],
-      over: [[-22, 66], [-36, 72]],
+      calm: ['M-32 8 Q-44 12 -42 22', 'M32 8 Q44 12 42 22'],
+      worried: ['M-32 8 Q-46 8 -46 -2', 'M32 8 Q46 8 46 -2'],
+      panic: ['M-33 4 Q-48 -4 -47 -22', 'M33 4 Q48 -4 47 -22'],
+      over: ['M-32 8 Q-44 14 -40 24', 'M32 8 Q44 14 40 24'],
     };
-    for (const side of [-1, 1]) {
-      const pts = ARMS[mood].map(([x, y]) => [cx - side * x, y]);
-      s += line('M' + pts.map((p) => p.join(' ')).join(' L'), 3.4);
-      const [hx, hy] = pts[pts.length - 1];
-      s += el('circle', Object.assign({ cx: hx, cy: hy, r: 3.6, fill: P.milk }, stroke(2.6)));
-    }
+    s += ink(ARMS[mood][0]) + ink(ARMS[mood][1]);
 
-    const ey = 58;
-    const ex = 9;
-    s += cheek(cx - 16, 66) + cheek(cx + 16, 66);
-    if (mood === 'calm') {
-      s += eye(cx - ex, ey) + eye(cx + ex, ey);
-      s += line('M' + (cx - 5) + ' 66 Q' + cx + ' 71 ' + (cx + 5) + ' 66');
-    } else if (mood === 'worried') {
-      s += eye(cx - ex, ey) + eye(cx + ex, ey);
-      s += line('M' + (cx - 14) + ' 50 L' + (cx - 5) + ' 46.5', 2.6) + line('M' + (cx + 14) + ' 50 L' + (cx + 5) + ' 46.5', 2.6);
-      s += line('M' + (cx - 6) + ' 68 q3 -3 6 0 q3 3 6 0', 2.6);
-      s += el('path', Object.assign({ d: 'M' + (cx + 26) + ' 41 Q' + (cx + 30) + ' 47 ' + (cx + 29.5) + ' 48.5 A3.4 3.4 0 1 1 ' + (cx + 22.5) + ' 48.5 Q' + (cx + 22) + ' 47 ' + (cx + 26) + ' 41 Z', fill: '#fff' }, stroke(2.2)));
-    } else if (mood === 'panic') {
-      for (const x of [cx - ex, cx + ex]) {
-        s += el('circle', Object.assign({ cx: x, cy: ey - 1, r: 6.8, fill: '#fff' }, stroke(2.4)));
-        s += el('circle', { cx: x, cy: ey - 0.5, r: 2.4, fill: INK });
-        s += el('circle', { cx: x - 0.8, cy: ey - 1.6, r: 0.8, fill: '#fff' });
-      }
-      s += line('M' + (cx - 15) + ' 47 Q' + (cx - 10) + ' 43 ' + (cx - 5) + ' 46', 2.6) + line('M' + (cx + 15) + ' 47 Q' + (cx + 10) + ' 43 ' + (cx + 5) + ' 46', 2.6);
-      s += el('ellipse', { cx, cy: 70, rx: 4.6, ry: 5.6, fill: INK });
-      s += el('ellipse', { cx, cy: 73, rx: 2.7, ry: 1.7, fill: P.berry });
-    } else {
-      for (const x of [cx - ex, cx + ex]) {
-        s += line('M' + (x - 4) + ' ' + (ey - 4) + ' L' + (x + 4) + ' ' + (ey + 4) + ' M' + (x + 4) + ' ' + (ey - 4) + ' L' + (x - 4) + ' ' + (ey + 4), 3);
-      }
-      s += line('M' + (cx - 6) + ' 68 q1.5 -2.5 3 0 q1.5 2.5 3 0 q1.5 -2.5 3 0 q1.5 2.5 3 0', 2.4);
+    const pearls = mood === 'over' ? [[-10, 32], [6, 33]] : [[-14, 30], [0, 33], [14, 30], [-7, 21], [8, 22]];
+    for (const [x, y] of pearls) s += el('circle', { cx: x, cy: y, r: 5, fill: INK });
+
+    if (mood === 'calm' || mood === 'worried') {
+      const r = mood === 'calm' ? 7 : 6;
+      const hr = mood === 'calm' ? 2.5 : 2;
+      s += el('circle', { cx: -12, cy: 2, r, fill: INK }) + el('circle', { cx: 12, cy: 2, r, fill: INK });
+      s += el('circle', { cx: -14, cy: 0, r: hr, fill: '#fff' }) + el('circle', { cx: 10, cy: 0, r: hr, fill: '#fff' });
     }
-    return s;
+    if (mood === 'calm') {
+      s += ink('M-6 11 Q0 18 6 11');
+      s += el('circle', { cx: -24, cy: 11, r: 4.5, fill: P.berry, opacity: 0.7 }) + el('circle', { cx: 24, cy: 11, r: 4.5, fill: P.berry, opacity: 0.7 });
+    } else if (mood === 'worried') {
+      s += ink('M-20 -12 L-8 -8') + ink('M20 -12 L8 -8');
+      s += ink('M-7 14 Q-3 10 0 14 Q3 18 7 14');
+      s += sweat('M44 -34 Q38 -22 44 -18 Q50 -22 44 -34 Z');
+    } else if (mood === 'panic') {
+      for (const x of [-12, 12]) {
+        s += el('circle', Object.assign({ cx: x, cy: 0, r: 9, fill: '#fff' }, stroke(w(2.5))));
+        s += el('circle', { cx: x, cy: 1, r: 2.5, fill: INK });
+      }
+      s += el('ellipse', { cx: 0, cy: 15, rx: 5, ry: 6.5, fill: INK });
+      s += sweat('M-56 -40 Q-62 -28 -56 -24 Q-50 -28 -56 -40 Z') + sweat('M58 -44 Q52 -32 58 -28 Q64 -32 58 -44 Z');
+      s += ink('M-60 6 Q-66 12 -60 18', 2.5) + ink('M60 2 Q66 8 60 14', 2.5);
+    } else {
+      s += ink('M-17 -5 L-7 5 M-17 5 L-7 -5 M7 -5 L17 5 M7 5 L17 -5');
+      s += ink('M-8 12 Q-4 8 0 12 Q4 16 8 12');
+    }
+    return '<g transform="translate(68 86)">' + s + '</g>';
   }
+
+  // The tea the mascot spills on game over, anchored like the mascot.
+  const MASCOT_PUDDLE = { w: 132, h: 26, ax: 62, ay: 7 };
+  const mascotPuddleSvg = () => '<g transform="translate(62 -34)">' +
+    el('ellipse', Object.assign({ cx: 4, cy: 46, rx: 58, ry: 10, fill: P.milk }, stroke(MW))) +
+    [[-40, 44], [46, 47], [30, 42]].map(([x, y]) => el('circle', { cx: x, cy: y, r: 4.5, fill: INK })).join('') + '</g>';
 
   // A cup sliding down a counter. 32 x 42, anchored at the bottom centre.
   const CUP = { w: 32, h: 42, ax: 16, ay: 39 };
@@ -403,8 +412,7 @@
 
   // A sweat drop. 14 x 18, anchored at its centre.
   const DROP = { w: 14, h: 18, ax: 7, ay: 10 };
-  const dropSvg = () => el('path', Object.assign({ d: 'M7 2.5 Q12 9.5 11.2 12 A4.6 4.6 0 1 1 2.8 12 Q2 9.5 7 2.5 Z', fill: '#fff' }, stroke(2.2))) +
-    el('circle', { cx: 5.6, cy: 12, r: 1, fill: P.berry, opacity: 0.6 });
+  const dropSvg = () => el('path', Object.assign({ d: 'M7 2.5 Q12 9.5 11.2 12 A4.6 4.6 0 1 1 2.8 12 Q2 9.5 7 2.5 Z', fill: MASCOT_EXTRA.sweat }, stroke(2.2)));
 
   // ---------------------------------------------------------------------
   // Sprite cache: SVG -> image -> canvas raster at the current pixel scale.
@@ -468,7 +476,8 @@
     sprites.define('cup-' + tea, CUP, cupSvg(tea), P[tea]);
     sprites.define('puddle-' + tea, PUDDLE, puddleSvg(tea), P[tea]);
   }
-  sprites.define('drop', DROP, dropSvg(), '#fff');
+  sprites.define('drop', DROP, dropSvg(), MASCOT_EXTRA.sweat);
+  sprites.define('mascot-puddle', MASCOT_PUDDLE, mascotPuddleSvg(), P.milk);
 
   // ---------------------------------------------------------------------
   // Canvas and layout
@@ -482,7 +491,7 @@
   let playTop = 0;
   let laneH = 0;
   let mascotScale = 1;
-  const TITLE_MASCOT_SCALE = 1.5;
+  const TITLE_MASCOT_SCALE = Math.round(1.5 * MASCOT_ART * 100) / 100;
   const MAX_DPR = 2;
 
 
@@ -500,7 +509,7 @@
     pxScale = canvas.width / VIEW_W;
     playTop = HUD_H + PLAY_PAD;
     laneH = (viewH - playTop - PLAY_PAD) / LANES;
-    mascotScale = Math.round(Math.min(1, laneH / 140) * 100) / 100;
+    mascotScale = Math.round(Math.min(1, laneH / 140) * MASCOT_ART * 100) / 100;
     sprites.clear();
     warmSprites();
     buildBackground();
@@ -1058,7 +1067,7 @@
         const side = Math.random() < 0.5 ? -1 : 1;
         const life = 0.55;
         particles.push({
-          x: MASCOT_X + side * 20 * mascotScale, y: mascotDrawY() - 66 * mascotScale,
+          x: MASCOT_X + side * 50 * mascotScale, y: mascotDrawY() - 85 * mascotScale,
           vx: side * rand(40, 80), vy: -rand(70, 120), g: 420, life, max: life, size: 1, color: '#fff', drop: true,
         });
       }
@@ -1245,13 +1254,13 @@
     if (m === 'worried') {
       x += Math.sin(clock * 37) * 0.6;
     } else if (m === 'panic') {
-      rot += 0.09 * Math.sin(clock * 16);
+      rot += -0.14 + 0.09 * Math.sin(clock * 16);
       y -= Math.abs(Math.sin(clock * 11)) * 3;
     } else if (m === 'over') {
       const k = smooth(overT / 0.25);
       const g = Math.min(1, spill ? spill.t / 0.25 : 1);
-      drawSprite('puddle-milk', MASCOT_X + 8, mascotFootY(mascot.lane) - 2, 0.3 + 0.7 * smooth(g), 1, 0, mascotScale);
-      rot = -0.42 * k;
+      drawSprite('mascot-puddle', MASCOT_X, mascotFootY(mascot.lane), 0.3 + 0.7 * smooth(g), 1, 0, mascotScale);
+      rot = 0.28 * k;
       sx = 1;
       sy = 1;
     }

@@ -39,7 +39,7 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   the points pop up as floating "+1" text, and there is a small particle burst.
 - On game over: brief slow motion, screen shake, and the cup splashes.
 - Haptic vibration on serve and on fail where the browser supports it.
-- Effects use grey boxes and text only, and never delay input.
+- Effects never delay input.
 
 ### Sound
 
@@ -94,6 +94,11 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
   4 moods tied to the game state: calm (start), worried (mid difficulty), panic
   (high difficulty: wide white eyes, arms up, sweat drops, slight wobble) and
   game over (X eyes, tilted, spilled tea puddle).
+- The mascot follows the reference design `boba-panic/design/mascot-moods-v2.svg`
+  (clear cup with a visible tea level, light pink dome #FFE3EC, straw #7BC47F,
+  curved stick arms, blue sweat drops #8AD0F0; panic leans left, game over leans
+  right and the tea level drops). The code draws it in the design's own
+  coordinates and scales it to the game, widening outlines to stay 3 px.
 - Customers: 6 round animal heads (frog, bunny, panda, cat, pig, koala), each
   with 3 expressions: waiting, impatient (near the end of the counter) and
   happy (when served).
