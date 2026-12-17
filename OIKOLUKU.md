@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **17.12.2026**: Ei korjattavaa. Tarkistettu Crownshift 9.4.2027 nyt Tiketissä (oma esittelyteksti, ostonapit, aikataulu) sekä etusivu. Viikonpäivät oikein. Actions: keikkahaut onnistuneet. houseofolaf.com vastaa 200.
 - **16.12.2026**: Ei korjattavaa. Tarkistettu Crownshift 9.4.2027 (ajastettu julkaisu 16.12. klo 12, "Liput myynnissä pian" -teksti korvautuu Tiketin tiedoilla automaattisesti) ja tietoturvapäivityksen tekstimuutokset (ei näkyviä muutoksia). Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **15.12.2026**: Ei korjattavaa. Ei uusia muutoksia sivuun tai keikkoihin; etusivu ja Turmion Kätilöiden keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **14.12.2026**: Ei korjattavaa. Ainoa muutos oli mobiilin hampurilaisvalikko (aria-tekstit Valikko/Menu kunnossa). Etusivu ja Miljoonasateen keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet (Pages pois käytöstä). houseofolaf.com vastaa 200.
