@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Boba Panic</title>
-<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap one of four counters to slide a boba cup to the customers walking up to it; serves in a row build a combo multiplier, and the run ends if a customer reaches the end or a cup slides off uncaught. It is an endless bar-serving game drawn with plain grey boxes on a dark background, with a score, a combo counter and a best score.">
+<meta name="claude:search" content="Boba Panic is a one-thumb arcade game for phones in portrait orientation. Tap one of four counters to slide a boba cup to the customers walking up to it; serves in a row build a combo multiplier, and the run ends if a customer reaches the end or a cup slides off uncaught. It is an endless bar-serving game drawn with plain grey boxes on a dark background, with a score, a combo counter and a best score. Sound is synthesized in the browser and can be muted.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c1c1c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,7 +92,19 @@
   const SERVE_BUZZ = 15;            // ms
   const FAIL_BUZZ = [80, 50, 160];  // ms on, off, on
 
+  // Sound: synthesized with the Web Audio API, no audio files.
+  const PLOP_BASE_HZ = 261.63;                 // C4, first serve of a combo
+  const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];  // semitones
+  const PLOP_TOP_DEGREE = 14;                  // two octaves up, then the top octave repeats
+  const BEAT_BPM_MIN = 96;                     // tempo at the start
+  const BEAT_BPM_MAX = 168;                    // tempo at full difficulty
+  const BASS_HZ = 130.81;                      // C3
+  // Two bars of eighth notes; numbers are semitones above BASS_HZ.
+  const BASS_LINE = [0, null, null, 0, 7, null, 4, null, 0, null, null, 0, 5, null, 7, null];
+  const MUTE_BUTTON = { x: 232, y: 9, w: 44, h: 38 };
+
   const BEST_KEY = 'boba-panic.best';
+  const MUTED_KEY = 'boba-panic.muted';
 
   const C = {
     page: '#1c1c1c',
@@ -160,6 +172,197 @@
   const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 
   // ---------------------------------------------------------------------
+  // Sound. Everything here is optional: without Web Audio, before the first
+  // tap, or when muted, every call is a no-op and the game plays the same.
+  // ---------------------------------------------------------------------
+  const sound = (() => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let sfxBus = null;
+    let beatBus = null;
+    let noise = null;
+    let muted = false;
+    let beatOn = false;
+    let nextStepAt = 0;
+    let stepIndex = 0;
+
+    try { muted = localStorage.getItem(MUTED_KEY) === '1'; } catch (e) { /* storage unavailable */ }
+
+    const ready = () => !!ctx && !muted && ctx.state === 'running';
+
+    // Browsers only let audio start from a user gesture, so this is called
+    // from the end of every tap, click and key press.
+    function unlock() {
+      if (!AudioCtx || muted) return;
+      try {
+        if (!ctx) {
+          ctx = new AudioCtx();
+          const limiter = ctx.createDynamicsCompressor();
+          const master = ctx.createGain();
+          master.gain.value = 0.6;
+          master.connect(limiter);
+          limiter.connect(ctx.destination);
+          sfxBus = ctx.createGain();
+          sfxBus.connect(master);
+          beatBus = ctx.createGain();
+          beatBus.connect(master);
+
+          noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+          const data = noise.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
+        if (ctx.state !== 'running') {
+          const p = ctx.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (e) {
+        ctx = null;   // audio is broken here: stay silent
+      }
+    }
+
+    // One oscillator with a pitch glide and a percussive volume envelope.
+    function blip(out, type, t, fromHz, toHz, glide, peak, length) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(fromHz, t);
+      osc.frequency.exponentialRampToValueAtTime(toHz, t + glide);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + length + 0.02);
+      return osc;
+    }
+
+    // A burst of filtered noise.
+    function hiss(out, t, filterType, fromHz, toHz, q, peak, length) {
+      const src = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      src.buffer = noise;
+      filter.type = filterType;
+      filter.Q.value = q;
+      filter.frequency.setValueAtTime(fromHz, t);
+      filter.frequency.exponentialRampToValueAtTime(toHz, t + length);
+      gain.gain.setValueAtTime(peak, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(out);
+      src.start(t, Math.random() * 0.5);
+      src.stop(t + length + 0.02);
+    }
+
+    // Serve number `streak` of the current combo (0 = first): one scale note
+    // higher each time. After two octaves the top octave keeps repeating.
+    function plop(streak) {
+      if (!ready()) return;
+      try {
+        const degree = streak <= PLOP_TOP_DEGREE
+          ? streak
+          : PLOP_TOP_DEGREE - 6 + ((streak - PLOP_TOP_DEGREE - 1) % 7);
+        const semitones = 12 * Math.floor(degree / 7) + MAJOR_SCALE[degree % 7];
+        const hz = PLOP_BASE_HZ * Math.pow(2, semitones / 12);
+        const t = ctx.currentTime;
+        blip(sfxBus, 'sine', t, hz * 0.55, hz, 0.045, 0.6, 0.2);         // the drop
+        blip(sfxBus, 'triangle', t, hz * 1.1, hz * 2, 0.045, 0.1, 0.12); // a little sparkle
+      } catch (e) { /* stay silent */ }
+    }
+
+    // Game over: a wet burst, a wobbly cartoon slide down, and a last drip.
+    function splat() {
+      if (!ready()) return;
+      try {
+        const t = ctx.currentTime;
+        hiss(sfxBus, t, 'lowpass', 3200, 180, 5, 0.7, 0.36);
+
+        const slide = blip(sfxBus, 'sawtooth', t, 380, 45, 0.5, 0.26, 0.55);
+        const wobble = ctx.createOscillator();
+        const depth = ctx.createGain();
+        wobble.frequency.value = 22;
+        depth.gain.value = 28;
+        wobble.connect(depth);
+        depth.connect(slide.frequency);
+        wobble.start(t);
+        wobble.stop(t + 0.6);
+
+        blip(sfxBus, 'sine', t + 0.62, 330, 700, 0.05, 0.3, 0.14);
+      } catch (e) { /* stay silent */ }
+    }
+
+    function playStep(i, t) {
+      const s = i % 8;
+      if (s === 0 || s === 4) blip(beatBus, 'sine', t, 220, 55, 0.11, 0.8, 0.2);              // kick
+      if (s === 2 || s === 6) hiss(beatBus, t, 'highpass', 1800, 1400, 0.7, 0.22, 0.11);      // snare
+      if (s % 2 === 1) hiss(beatBus, t, 'highpass', 7500, 7000, 0.7, s === 7 ? 0.1 : 0.06, 0.035); // hat
+      const note = BASS_LINE[i];
+      if (note !== null) {
+        const hz = BASS_HZ * Math.pow(2, note / 12);
+        blip(beatBus, 'triangle', t, hz, hz, 0.01, 0.22, 0.16);
+      }
+    }
+
+    function startBeat() {
+      beatOn = true;
+      stepIndex = 0;
+      nextStepAt = 0;   // the first tick places it
+      if (ctx) {
+        try {
+          beatBus.gain.cancelScheduledValues(ctx.currentTime);
+          beatBus.gain.setValueAtTime(1, ctx.currentTime);
+        } catch (e) { /* stay silent */ }
+      }
+    }
+
+    function stopBeat() {
+      beatOn = false;
+      if (ctx) {
+        try {
+          // Also silences the few notes that are already scheduled.
+          beatBus.gain.cancelScheduledValues(ctx.currentTime);
+          beatBus.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
+        } catch (e) { /* stay silent */ }
+      }
+    }
+
+    // Called every frame while playing: schedules the eighth notes that fall
+    // due shortly, at the current tempo.
+    function tick(bpm) {
+      if (!beatOn || !ready()) return;
+      try {
+        const now = ctx.currentTime;
+        if (nextStepAt < now - 0.05) nextStepAt = now + 0.03;   // just started, or fell behind
+        while (nextStepAt < now + 0.12) {
+          playStep(stepIndex, nextStepAt);
+          nextStepAt += 60 / bpm / 2;
+          stepIndex = (stepIndex + 1) % BASS_LINE.length;
+        }
+      } catch (e) { /* stay silent */ }
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      try { localStorage.setItem(MUTED_KEY, muted ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+      if (muted && ctx) {
+        try {
+          const p = ctx.suspend();
+          if (p && p.catch) p.catch(() => {});
+        } catch (e) { /* stay silent */ }
+      }
+      // Unmuting takes effect at the end of this same tap, through unlock().
+    }
+
+    return {
+      available: !!AudioCtx,
+      isMuted: () => muted,
+      unlock, plop, splat, startBeat, stopBeat, tick, toggleMute,
+    };
+  })();
+
+  // ---------------------------------------------------------------------
   // Game state
   // ---------------------------------------------------------------------
   let state = 'title';   // 'title' | 'playing' | 'over'
@@ -221,10 +424,12 @@
     scorePop = comboPop = multPop = 0;
     laneFlash.fill(0);
     buzz(0);   // cut a fail vibration that is still running
+    sound.startBeat();
   }
 
   const multiplier = () => Math.min(MAX_MULT, 1 + Math.floor(combo / COMBO_STEP));
   const customerSpeed = () => Math.min(MAX_SPEED, START_SPEED + SPEED_GAIN * time);
+  const difficulty = () => (customerSpeed() - START_SPEED) / (MAX_SPEED - START_SPEED);   // 0..1
   const spawnInterval = () => Math.max(MIN_SPAWN, START_SPAWN * Math.pow(SPAWN_DECAY, time));
 
   function spawnCustomer() {
@@ -248,6 +453,7 @@
 
   function serve(c) {
     const mult = multiplier();
+    sound.plop(combo);   // pitch follows the combo, so a miss resets it too
     score += mult;
     combo++;
     scorePop = comboPop = 1;
@@ -296,6 +502,8 @@
       saveBest();
     }
     buzz(FAIL_BUZZ);
+    sound.stopBeat();
+    sound.splat();
   }
 
   function step(dt) {
@@ -399,14 +607,33 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
+    const viewX = (e.clientX - rect.left) * (VIEW_W / rect.width);
     const viewY = (e.clientY - rect.top) * (viewH / rect.height);
+    if (overMuteButton(viewX, viewY)) {
+      sound.toggleMute();   // never starts a game or throws a cup
+      return;
+    }
     primaryAction(laneAt(viewY));
   }, { passive: false });
 
-  // Keyboard is only a desktop convenience: 1-4 serve a counter, Space/Enter start.
+  // The mute button's touch target is larger than the box that is drawn.
+  function overMuteButton(x, y) {
+    const b = MUTE_BUTTON;
+    return sound.available && y >= 0 && y < HUD_H && x >= b.x - 10 && x <= b.x + b.w + 10;
+  }
+
+  // Audio may only start from a completed user gesture.
+  for (const type of ['pointerup', 'touchend', 'click', 'keydown']) {
+    window.addEventListener(type, () => sound.unlock());
+  }
+
+  // Keyboard is only a desktop convenience: 1-4 serve a counter, Space/Enter
+  // start, M mutes.
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    if (e.key >= '1' && e.key <= String(LANES)) {
+    if (e.key === 'm' || e.key === 'M') {
+      if (sound.available) sound.toggleMute();
+    } else if (e.key >= '1' && e.key <= String(LANES)) {
       if (state === 'playing') throwCup(Number(e.key) - 1);
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
@@ -546,6 +773,14 @@
     const fill = mult >= MAX_MULT ? 1 : (combo % COMBO_STEP) / COMBO_STEP;
     box(cx - barW / 2, 49, barW, 3, C.bar);
     box(cx - barW / 2, 49, barW * fill, 3, C.text);
+
+    if (sound.available) {
+      const b = MUTE_BUTTON;
+      const on = !sound.isMuted();
+      box(b.x, b.y, b.w, b.h, C.bar);
+      label('SOUND', b.x + b.w / 2, b.y + 14, 9, C.textDim);
+      label(on ? 'ON' : 'OFF', b.x + b.w / 2, b.y + 31, 14, on ? C.text : C.textDim, 'center', 800);
+    }
   }
 
   // Redrawn above the game-over dimming so the cause stays readable.
@@ -631,6 +866,9 @@
     if (state === 'playing' && dt > 0) {
       const steps = Math.ceil(dt / SUB_STEP);
       for (let i = 0; i < steps && state === 'playing'; i++) step(dt / steps);
+      if (state === 'playing') {
+        sound.tick(BEAT_BPM_MIN + (BEAT_BPM_MAX - BEAT_BPM_MIN) * difficulty());
+      }
     } else if (state === 'over') {
       // Brief slow motion: the world creeps to a stop, the splash plays out.
       overT += dt;

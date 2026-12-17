@@ -39,8 +39,19 @@ repository is the House of Olaf website (in Finnish) and is not affected by them
 - Haptic vibration on serve and on fail where the browser supports it.
 - Effects use grey boxes and text only, and never delay input.
 
+### Sound
+
+- Web Audio API only: every sound is synthesized, no audio files.
+- Each consecutive successful serve plays a short "plop" one note higher on a
+  major scale; a miss resets the pitch.
+- A funny splat on game over.
+- A simple looping background beat whose tempo rises with the difficulty.
+- A mute button.
+- The game must play fully without sound: muted, before the first tap, or in a
+  browser without Web Audio. Nothing in the game may depend on audio.
+
 ### Constraints
 
 - All text in English: in-game text, code, comments and documentation.
-- Plain grey boxes for now: no art and no sound.
+- Plain grey boxes for now: no art.
 - An original game: do not copy the name, characters, art, music or levels of an existing game.
