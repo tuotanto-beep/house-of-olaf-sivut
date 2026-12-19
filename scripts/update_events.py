@@ -62,8 +62,14 @@ BOILER = re.compile(
 )
 
 
-def shorten(text: str, n: int) -> str:
-    """Lyhentää sanan rajalta. Lauseen loppuun osuessa ei lisätä "…" pisteen perään ("radioissa.…")."""
+def shorten(text: str, n: int, sentence: bool = False) -> str:
+    """Lyhentää sanan rajalta. Lauseen loppuun osuessa ei lisätä "…" pisteen perään ("radioissa.…").
+    sentence=True: katkaistaan viimeisen kokonaisen lauseen jälkeen, ettei pitkä esittely lopu kesken
+    lauseen ("vuoden 2025 Indie…"). Päivämäärän piste ("26. helmikuuta") ei ole lauseen loppu."""
+    if sentence:
+        ends = [m.end() for m in re.finditer(r"(?<!\d)[.!?][”\"’)]?(?=\s+[A-ZÄÖÅ”\"–-])", text[:n])]
+        if ends and ends[-1] > n * 0.6:
+            return text[:ends[-1]].strip()
     cut = text[:n].rsplit(" ", 1)[0].rstrip(",;:–- ")
     return cut if cut.endswith((".", "!", "?")) else cut + "…"
 
@@ -111,7 +117,7 @@ def clean_text(raw: str) -> dict:
     long = " ".join(paras[:8])
     long = re.sub(r"^[^!]{0,160}House of Olaf[^!]{0,60}!\s*", "", long, count=1, flags=re.I)
     if len(long) > 1600:
-        long = shorten(long, 1600)
+        long = shorten(long, 1600, sentence=True)
     out["description_long"] = long
     desc = " ".join(paras[:2])
     # ensimmäinen lause on usein mainosotsikko "ARTISTI House of Olafissa pe 1.1.2027!"
