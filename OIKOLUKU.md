@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **20.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Noora Louhimon keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut onnistuneet. houseofolaf.com vastaa 200.
 - **19.12.2026**: Pitkä esittely katkesi kesken lauseen 1600 merkin kohdalla (Huora & Lähiöbotox: "…vuoden 2025 Indie…"); skripti katkaisee nyt viimeisen kokonaisen lauseen jälkeen. Etusivu ja Havukruunun korjaus tarkistettu, viikonpäivät oikein. Actions: keikkahaut onnistuneet. houseofolaf.com vastaa 200.
 - **18.12.2026**: "pohjautuu perinteisen heavy metalin yhdistämisestä" → "yhdistämiseen" (Havukruunu + Cryptic Hatred 10.4.2027, data/overrides.json). Muuten uusi keikka kunnossa (la 10.4., pitkäperjantai 26.3.2027 oikein). Actions: keikkahaut onnistuneet. Huom: build varoittaa joulukampanjan aikana EN-käännöksen puuttumisesta tavalliselle otsikolle – harmiton, otsikko korvataan jouluotsikolla. houseofolaf.com vastaa 200.
 - **17.12.2026**: Ei korjattavaa. Tarkistettu Crownshift 9.4.2027 nyt Tiketissä (oma esittelyteksti, ostonapit, aikataulu) sekä etusivu. Viikonpäivät oikein. Actions: keikkahaut onnistuneet. houseofolaf.com vastaa 200.
