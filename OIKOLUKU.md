@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **23.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ("Huomenna on jouluaatto") ja Room Full of Hendrixin keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **22.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Mariskan keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **21.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu (joulukampanjan otsikko "Lahja, joka ehtii vielä") ja Pariisin Kevään keikkasivu oikoluettu, viikonpäivät oikein. Huomio: keikkasivun kappalejako voi jakaa lainauksen kahteen kappaleeseen (Pariisin Kevät, Huora & Lähiöbotox) – lauseet ehjiä, ei korjattu. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **20.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Noora Louhimon keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut onnistuneet. houseofolaf.com vastaa 200.
