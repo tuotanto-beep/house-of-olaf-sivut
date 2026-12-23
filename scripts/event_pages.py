@@ -224,9 +224,11 @@ def render(e: dict, events: list, site_url: str, analytics: str, json_ld_one: di
     desc = e.get("description_long") or e.get("description") or ""
     paras = [p.strip() for p in re.split(r"(?<=[.!?])\s{1,}(?=[A-ZÄÖÅ0-9])", desc) if p.strip()]
     chunks, cur = [], ""
+    def quote_open(t):  # lainaus kesken -> ei vaihdeta kappaletta keskellä lainausta
+        return t.count('"') % 2 or (t.count("”") + t.count("“")) % 2 or t.count("«") > t.count("»")
     for p in paras:  # kootaan 2–3 lauseen kappaleiksi
         cur = (cur + " " + p).strip()
-        if len(cur) > 260:
+        if len(cur) > 260 and not quote_open(cur):
             chunks.append(cur)
             cur = ""
     if cur:
