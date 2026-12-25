@@ -25,6 +25,5 @@ Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä
 - **5.12.2026** (käsin, Claude): Tiketin tekstien siivous korjattu skriptissä – englanninkieliset vakiotekstit (Cledos, Turmion Kätilöt), aikataulurivit ilman välilyöntejä (Room Full of Hendrix), myyntiinlähtölauseiden jäänteet (Huora & Lähiöbotox, Pariisin Kevät), tuplavälilyönnit (Pariisin Kevät, Noora Louhimo). Mariskan soittajaluettelo korjattu overrides.json:iin. Actions: onnistunut.
 
 ## Tarkistettavaa
-- Päivämäärään sidotut rakennusaikaiset muutokset (esim. joulukampanjan sivuotsikko 12.–24.12.) päivittyvät vain, kun sivu rakennetaan uudelleen; keikkahaku tallentaa sivun vain keikkatietojen muuttuessa. Harkitse, pitäisikö keikkahaun rakentaa ja tallentaa sivu myös päivän vaihtuessa.
 - GitHub Pages -julkaisu (pages.yml) kaatui 6.–11.12. ainakin 18 kertaa virheeseen "Fetching artifact metadata failed / No artifacts named github-pages", ja työnkulku on 12.12. poistettu käytöstä käsin. Sivu julkaistaan Netlifyn kautta. Jos Pages otetaan taas käyttöön ennen DNS-siirtoa, artefaktivirhe kannattaa ratkaista ensin (esim. upload-pages-artifact@v4 / deploy-pages@v5 tai uudelleenyritys). Oikolukija ei muuta työnkulkua itse.
 - Sara 20.2.2027: Tiketissä ei ole esittelytekstiä.
