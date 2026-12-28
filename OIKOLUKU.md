@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **28.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Miljoonasateen keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **27.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja OLGAn keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut (myös puolenyön ajo) ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **26.12.2026**: Ei korjattavaa. Pääistunto lisäsi keikkahakuun ajon heti puolenyön jälkeen, ja työnkulku tallentaa myös pelkät site/-muutokset, joten päivämäärään sidotut muutokset päivittyvät ajallaan. Etusivu (joulukampanja ja Lahjakortit-valikkokohta poistuneet) ja Saran keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **25.12.2026**: Joulukampanja päättyi etusivulta oikein, mutta sivun otsikko (title) oli yhä "Lahjakortti keikoille jouluksi", koska sivu rakennetaan vain keikkatietojen muuttuessa; rakennettu uudelleen, otsikko normaali. Muuten ei korjattavaa, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
