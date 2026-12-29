@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19 07:42",
+  "updated": "2026-12-29 11:18",
   "events": [
     {
       "id": "123355",
@@ -429,6 +429,27 @@
       "description": "Hurjaa suosiota nauttiva Vesterinen Yhtyeineen palaa konsertoimaan Olavinlinnaan kesällä 2027. Tällä kertaa yhtye saa vahvistusta jousisoittajista ja puhaltajista orkesterin koon kasvaessa peräti 18-henkiseksi.",
       "description_long": "Hurjaa suosiota nauttiva Vesterinen Yhtyeineen palaa konsertoimaan Olavinlinnaan kesällä 2027. Tällä kertaa yhtye saa vahvistusta jousisoittajista ja puhaltajista orkesterin koon kasvaessa peräti 18-henkiseksi.",
       "slug": "vesterinen-yhtyeineen-2027-08-06"
+    },
+    {
+      "date": "2027-08-07",
+      "_ohje": "Lisätty käsin 29.12.2026 (ei vielä järjestäjän sivulla). Kuva = Live at Olavinlinna -kansikuva, kunnes Fullsteam julkaisee oman. Tiedot: Kras Artists (Ensemble Le Muse).",
+      "id": "olavinlinna-2027-08-07",
+      "source": "lippu.fi",
+      "series": "Live at Olavinlinna",
+      "venue": "Olavinlinna",
+      "artist": "The Music of Ennio Morricone",
+      "subtitle": "Ensemble Le Muse feat. Angelica Depaoli",
+      "name": "Live at Olavinlinna: The Music of Ennio Morricone",
+      "status": "available",
+      "genres": [
+        "Klassinen"
+      ],
+      "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22546484/",
+      "image": "https://houseofolaf.com/static/olavinlinna/kansikuva-2027.jpg",
+      "description": "Ennio Morriconen tunnetuimmat elokuvasävellykset kuullaan Olavinlinnassa, kun naisista koostuva Ensemble Le Muse ja laulaja Angelica Depaoli esittävät The Music of Ennio Morricone -konsertin.",
+      "description_long": "Ennio Morriconen tunnetuimmat elokuvasävellykset kuullaan Olavinlinnassa, kun naisista koostuva Ensemble Le Muse ja laulaja Angelica Depaoli esittävät The Music of Ennio Morricone -konsertin.",
+      "on_sale_since": "2026-12-29",
+      "slug": "the-music-of-ennio-morricone-2027-08-07"
     },
     {
       "id": "olavinlinna-2027-08-13",
