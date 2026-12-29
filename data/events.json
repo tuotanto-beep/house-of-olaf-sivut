@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29 11:18",
+  "updated": "2026-12-29 16:51",
   "events": [
     {
       "id": "123355",
@@ -432,7 +432,7 @@
     },
     {
       "date": "2027-08-07",
-      "_ohje": "Lisätty käsin 29.12.2026 (ei vielä järjestäjän sivulla). Kuva = Live at Olavinlinna -kansikuva, kunnes Fullsteam julkaisee oman. Tiedot: Kras Artists (Ensemble Le Muse).",
+      "_ohje": "Lisätty käsin 29.12.2026. Kuva käyttäjältä 29.12. (rajattu 3:2, kuten muut linnan kortit). Tiedot: Kras Artists (Ensemble Le Muse).",
       "id": "olavinlinna-2027-08-07",
       "source": "lippu.fi",
       "series": "Live at Olavinlinna",
@@ -445,10 +445,11 @@
         "Klassinen"
       ],
       "url": "https://www.lippu.fi/event/live-at-olavinlinna-olavinlinna-22546484/",
-      "image": "https://houseofolaf.com/static/olavinlinna/kansikuva-2027.jpg",
+      "image": "https://houseofolaf.com/static/olavinlinna/morricone-2027-08-07.jpg",
       "description": "Ennio Morriconen tunnetuimmat elokuvasävellykset kuullaan Olavinlinnassa, kun naisista koostuva Ensemble Le Muse ja laulaja Angelica Depaoli esittävät The Music of Ennio Morricone -konsertin.",
       "description_long": "Ennio Morriconen tunnetuimmat elokuvasävellykset kuullaan Olavinlinnassa, kun naisista koostuva Ensemble Le Muse ja laulaja Angelica Depaoli esittävät The Music of Ennio Morricone -konsertin.",
       "on_sale_since": "2026-12-29",
+      "age": "Ikärajaton",
       "slug": "the-music-of-ennio-morricone-2027-08-07"
     },
     {
