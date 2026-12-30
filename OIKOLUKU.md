@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **30.12.2026**: Ei korjattavaa. Tarkistettu uusi Live at Olavinlinna -konsertti The Music of Ennio Morricone la 7.8.2027 (etusivun kortti ja keikkasivu) sekä etusivu. Viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **29.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Stigin keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **28.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Miljoonasateen keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **27.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja OLGAn keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut (myös puolenyön ajo) ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
