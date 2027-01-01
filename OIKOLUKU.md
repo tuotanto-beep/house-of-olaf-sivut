@@ -2,6 +2,7 @@
 
 Ajastettu oikolukija kirjaa tänne joka aamu tehdyt korjaukset (uusin ylimpänä).
 
+- **1.1.2027**: Ei korjattavaa. Vuodenvaihde näkyy oikein: kuukausiotsikot ilman vuosilukua (kuluva vuosi), alatunniste © 2027. Etusivu ja Room Full of Hendrixin keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **31.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Kake Randelinin keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **30.12.2026**: Ei korjattavaa. Tarkistettu uusi Live at Olavinlinna -konsertti The Music of Ennio Morricone la 7.8.2027 (etusivun kortti ja keikkasivu) sekä etusivu. Viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
 - **29.12.2026**: Ei korjattavaa. Ei uusia muutoksia; etusivu ja Stigin keikkasivu oikoluettu, viikonpäivät oikein. Actions: keikkahaut ja Linkkivahti onnistuneet. houseofolaf.com vastaa 200.
